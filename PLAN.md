@@ -189,7 +189,15 @@ B.Cu references In2, which is split into islands: a B.Cu trace crossing an islan
 its return path. USB runs on F.Cu over the solid GND throughout; B.Cu takes short and slow nets,
 or runs along island boundaries.
 
-The islands as routed (2026-11-18), each fed through vias, priority above the VS fill:
+Two boards share stackup, net classes and circuit (2026-11-19): `hardware/pcb` is 80 x 80 mm,
+`hardware/pcb-85x60` is 85 x 60 mm with the same top row (XIAO, both TMCs, motor headers) and
+the rest rearranged - M2 corner holes with room for a standoff, 10 x 10 mm kept free around each
+TMC for a heatsink, SD beside USB-C at the bottom edge, buck bottom right. The islands below are
+the 80 x 80 board's; the 85 x 60 one has the same four nets on In2, shaped to its layout (VS one
+piece, +5V from D1 past U8 to the buck, 3V3 with a tongue under the SD pull-ups).
+
+The islands as routed on the 80 x 80 board (2026-11-18), each fed through vias, priority above
+the VS fill:
 
 - **+5V**: the buck output - a strip right of centre (x 109.5-116 from y 86.5 down) to D1's anode
   vias, widening under the buck and L1. The servo headers sit over VS, so their +5V is a 1 mm

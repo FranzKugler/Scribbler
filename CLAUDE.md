@@ -41,8 +41,15 @@ data/       build output of web/, flashed as LittleFS (gitignored)
 docs/       first-flash page (GitHub Pages)
 scripts/    version stamping, manifests, icons
 server.js   mock of the device's REST API
-hardware/pcb/     KiCad project for the own board (Scribbler.kicad_pro)
+hardware/pcb/     KiCad project for the own board, 80 x 80 mm (Scribbler.kicad_pro)
+hardware/pcb-85x60/   the same circuit on an 85 x 60 mm board, its own KiCad project
 ```
+
+Two boards, one circuit: each folder holds a full KiCad project with its own copy of the
+schematic. A schematic change goes into both - copy `Scribbler.kicad_sch` across, then F8
+(Update PCB from Schematic) in each. Both use the symbol libraries in `hardware/pcb/` (absolute
+paths in the lib tables); the 85 x 60 project carries its own `libs/` only for the 3D models
+(`${KIPRJMOD}`). Same pins, same firmware.
 
 **KiCad files are never edited as text** (`*.kicad_sch`, `*.kicad_pcb`, `*.kicad_pro`, libraries,
 lib tables) — every change goes through the Konnect MCP tools, see the `konnect` skill. The
