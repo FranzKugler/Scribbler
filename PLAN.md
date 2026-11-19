@@ -68,6 +68,15 @@ XIAO's 5 V pin. **Diode or ideal-diode between that 5 V and the XIAO's 5 V pin**
 its 5 V pin to USB VBUS, so without it the board back-feeds into the PC's USB port whenever both
 are plugged in.
 
+**Load switch between VBUS and VS** (85 x 60 board 2026-11-19; the 80 x 80 board follows): the
+bulk capacitance on VS (~450 µF) is far above the 10 µF USB-C allows on VBUS before a contract,
+and the source sees it as a short at plug-in. P-MOSFET Q1 (AO4407A, -30 V, SOIC-8), source on
+VBUS, drain on VS, so its body diode blocks VBUS -> VS. The CH224A's PG (open drain, low once the
+negotiated voltage is good) pulls the gate down through R27 100k against R26 100k to VBUS:
+V_GS = -10 V at 20 V, inside the ±20 V limit. C33 150 nF from gate to drain (Miller) slows the
+turn-on to ~1 V/ms, ~20 ms from 0 to 20 V, ~0.45 A of inrush into the bulk caps. C33 must not go
+to GND: at hot-plug it would hold the gate at 0 V and switch Q1 on before PG says anything.
+
 **Pin budget on the XIAO ESP32-S3 Plus.** Needed:
 
 | Function | Pins |
@@ -181,7 +190,7 @@ impedance control ordered. Signals outside, planes inside:
 | prepreg | | 7628 | 0.2104 mm | 4.4 |
 | In1.Cu | **GND**, solid | copper 0.5 oz | 0.0152 mm | |
 | core | | FR4 | 1.065 mm | 4.6 |
-| In2.Cu | power: VS (20 V) everywhere, islands +5V, +5VD, +3.3V | copper 0.5 oz | 0.0152 mm | |
+| In2.Cu | power: VS (20 V) everywhere, islands +5V, +5VD, +3.3V (85 x 60: also VBUS) | copper 0.5 oz | 0.0152 mm | |
 | prepreg | | 7628 | 0.2104 mm | 4.4 |
 | B.Cu | signals | copper 1 oz | 0.035 mm | |
 
@@ -194,7 +203,10 @@ Two boards share stackup, net classes and circuit (2026-11-19): `hardware/pcb` i
 the rest rearranged - M2 corner holes with room for a standoff, 10 x 10 mm kept free around each
 TMC for a heatsink, SD beside USB-C at the bottom edge, buck bottom right. The islands below are
 the 80 x 80 board's; the 85 x 60 one has the same four nets on In2, shaped to its layout (VS one
-piece, +5V from D1 past U8 to the buck, 3V3 with a tongue under the SD pull-ups).
+piece, +5V from D1 past U8 to the buck, 3V3 with a tongue under the SD pull-ups), plus a
+**VBUS** island for the load switch: the lower left from just under the I2C lanes (y 89.3) down
+and east under the SD card to J1 - it carries J1's VBUS vias, the CH224A block, the TVS D2 and
+Q1's sources; Q1's drains go up into VS through four vias above the island's edge.
 
 The islands as routed on the 80 x 80 board (2026-11-18), each fed through vias, priority above
 the VS fill:
@@ -221,7 +233,7 @@ Net classes (mm; vias within JLCPCB's standard, drill ≥ 0.3, ring ≥ 0.15):
 | Default | 0.20 | 0.20 | 0.6 / 0.3 | signals |
 | USB | 0.30, pair gap 0.20 | 0.20 | 0.6 / 0.3 | `USB_D+`, `USB_D-` |
 | Motor | 0.80 | 0.25 | 0.8 / 0.4 | coil nets `/MOT_L_*`, `/MOT_R_*` |
-| Power_VS | 1.00 | 0.25 | 0.8 / 0.4 | `VS`, buck switch node - not 0.30: the TMC2240's VS pins sit 0.25 mm from its coil outputs |
+| Power_VS | 1.00 | 0.25 | 0.8 / 0.4 | `VS`, `VBUS` (USB-C side of the load switch Q1), buck switch node - not 0.30: the TMC2240's VS pins sit 0.25 mm from its coil outputs |
 | Power_5V | 1.00 | 0.20 | 0.8 / 0.4 | `+5V`, `+5VD` (servos) |
 | Power_3V3 | 0.50 | 0.20 | 0.6 / 0.3 | `+3.3V` |
 | GND | 0.50 | 0.20 | 0.6 / 0.3 | `GND` |

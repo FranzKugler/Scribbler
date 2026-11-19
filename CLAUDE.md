@@ -70,7 +70,8 @@ compare it with `Board.h`; nothing does that automatically. Keep STEP/DIR/ENN of
 (GPIO0, 3, 45, 46). GPIO43/44 stay free for a UART console.
 
 The PCB has four layers, JLCPCB's JLC04161H-7628 (1.6 mm): signals on F.Cu/B.Cu, solid GND on
-In1, power islands (VS, +5V, +5VD, +3.3V) on In2; net classes Default, USB (diff pair), Motor,
+In1, power islands (VS, +5V, +5VD, +3.3V; on the 85 x 60 board also VBUS before the load
+switch Q1) on In2; net classes Default, USB (diff pair), Motor,
 Power_VS, Power_5V, Power_3V3, GND - values and reasons in PLAN.md §0.6.
 Class values and patterns go through Konnect (≥ 0.13: `create_netclass`, `assign_net_to_class`,
 with KiCad closed - they write the `.kicad_pro`); diff-pair width/gap and the stackup's

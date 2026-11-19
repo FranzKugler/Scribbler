@@ -68,6 +68,7 @@ PATTERNS = [
     ('*ESP_USB_D*', 'USB'),
     ('/MOT*', 'Motor'),
     ('VS', 'Power_VS'),
+    ('VBUS', 'Power_VS'),          # 85 x 60 board: USB-C side of the load switch Q1
     ('Net-(U2-SW)', 'Power_VS'),
     ('+5V', 'Power_5V'),
     ('+5VD', 'Power_5V'),

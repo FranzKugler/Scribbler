@@ -644,6 +644,10 @@
       {
         "netclass": "USB",
         "pattern": "*ESP_USB_D*"
+      },
+      {
+        "netclass": "Power_VS",
+        "pattern": "VBUS"
       }
     ]
   },
