@@ -1015,6 +1015,8 @@ reaches the shaft, the other does not.
   The pen is drawn pressing with 2,21 N where the belts hold the whole bot on the wall with
   0,15…0,77 N. Both springs come down by about an order of magnitude and the plunger's rate with
   them; measure a real pen on a scale first.
+- **Reserve the force sensor on the board** (§7.13): a 4-pin I2C stub and a footprint, decided
+  while the board is being laid out rather than after it is ordered. Not populated.
 - **A detent for the bayonet** (§7.11). The lugs and the notches are drawn and exporting; what
   keeps the collar from turning back out of them is not.
 - **Order and measure the springs** (§7.4). Both are specified by rate rather than by part
@@ -1351,3 +1353,74 @@ Open, and to be settled before any spring is ordered (§7.4 specifies them by ra
 this can move): the target pen force and both spring rates. The float is settled at 5 mm and the
 geometry has followed it. A kitchen scale against a real pen on real paper settles the rest, and
 that can be done on the bench before the bot ever hangs.
+
+### 7.13 Measuring the pen force, and why a loop round it buys less than it looks
+
+Asked on 2026-11-24: a strain-gauge cell with an I2C converter needs no pin we do not already
+have — could the servo then control the pen force in closed loop, independently of where the bot
+hangs?
+
+**Electrically it is free and the timing is right.** The bus already carries the SSD1306 at 0x3C,
+the BMI270 at 0x68 and the PCA9685 at 0x40; a NAU7802 sits at 0x2A and an ADS1115 at 0x48, so
+neither clashes and neither costs a GPIO. And the board is being laid out from scratch right now
+(§7.9), so a footprint and a 4-pin stub cost nothing today and a respin later.
+
+**But the loop cannot do the thing it looks like it should do.** §7.12 is statics: the pen's share
+can never exceed what the belts press the whole bot on the wall with, and over a square drawing
+area from 0,25·d to 0,85·d that is
+
+| d | at the top | at the bottom | ratio | a fixed spring at half the minimum |
+|---|---|---|---|---|
+| 1000 mm | 0,92 N | 0,27 N | 3,4 | 0,14 N |
+| 2000 mm | 0,46 N | 0,14 N | 3,4 | 0,07 N |
+| 3000 mm | 0,31 N | 0,09 N | 3,4 | 0,05 N |
+
+The ratio is always 3,4, whatever the anchor distance — it is `0,85/0,25`. A loop can hold any
+setpoint below the *minimum* over the area, and so can a spring; a loop cannot raise the minimum,
+and **the minimum is what decides whether the pen draws.** Worse, the thing a loop is normally for
+— keeping a force constant against a varying plant — is what a soft spring already does for free.
+A fixed spring gives a constant force across the whole area by construction. Scheduling more force
+at the top of the area, where more is available, would make the line *less* even, not more.
+
+So: for the force itself, closed-loop control buys **nothing**.
+
+**What a sensor does buy**, in order of what it is worth:
+
+* **Contact and fault detection.** Today the bot has none at all. Is the pen touching? Is there a
+  pen in the station? Has a tip worn past the float? Has the bot come off its pads? Every one of
+  those is a silent failure that currently shows up as a ruined drawing, and a force reading
+  catches all of them.
+* **Per-pen force.** Four stations, and a marker and a fineliner do not want the same force. A
+  spring is one force for all four; with the servo as an actuator it becomes a setting per pen.
+  This is the one that only exists *because* there is a changer.
+* **It turns the estimates into numbers.** §7.4's chain has two assumed µ's in it and two spring
+  rates nobody has measured. A cell is the kitchen scale, permanently attached.
+
+**What it costs**, and this one is in §7.5 already: the plunger servo is unloaded in both end
+positions today, so it can be **de-energised** once it arrives and only the 10 mm of travel draws
+current. A servo holding a force cannot be switched off — it hunts, buzzes and heats for the
+length of a job, and an MG90S is not a servo one wants to do that with. The way out is to trim
+**at each pen-down and then let go**: what changes between pen-downs is slow (the bot has moved,
+so `F_wand` has), and what changes during a stroke is the wall's own bumps at up to 100 mm/s,
+which no servo loop follows anyway. **So the spring and the 5 mm of float stay either way.** The
+loop would only trim the slow part.
+
+**And a load cell is probably the wrong sensor.** The spring *is* a calibrated force transducer:
+at the ≈ 0,01 N/mm the float wants, 0,02 N of force is 2 mm of carrier travel, which a linear
+hall and a magnet resolve with contempt. That measures the same quantity without cutting the
+force path, without a series element in the one place on the bot where depth is tightest, and
+without a creep or temperature spec. It wants an analogue input, which is an ADS1115 on the same
+bus and the same argument.
+
+**Neither sees the true tip force.** Anything mounted on the plunger reads the drive force, and
+between it and the paper sits the pen's own guide friction — 7,6 %, hysteretic, and the single
+largest unknown in the chain. The only place that sees the tip force is the three wall pads,
+where `F_pen = F_wand − ΣN`, and that is three cells and a belt-tension model to get one number.
+
+**Verdict: reserve it, do not build it.** Put a 4-pin I2C stub and a footprint on the board while
+it is being laid out, and carry on with the spring. Then measure a real pen on real paper with a
+kitchen scale, because if a fineliner turns out to be happy anywhere between 0,1 and 0,4 N, a
+fixed spring at 0,1 covers every anchor distance up to 2 m and the whole question is moot. If it
+turns out a pen needs 0,3 N to lay ink reliably, the answer is not a control loop either — it is
+**more mass**, because `F_wand` is proportional to it, and that is a 200 g weight on the chassis,
+not a sensor.
