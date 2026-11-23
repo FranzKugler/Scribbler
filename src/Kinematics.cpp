@@ -70,7 +70,11 @@ namespace Kinematics
         // point sits q = D / (2 * sqrt 2) off the axis in both directions.
         const double q = geometry.pulleyDiameter / (2.0 * std::sqrt(2.0));
         _dt = geometry.pulleyAxisDistance - 2.0 * q;
-        _dp = q;
+        // _dp is measured from the pen up to the tangent line, so a pen sitting
+        // below the axes simply lengthens it. _dm runs from the tangent line
+        // down to the centre of mass and torque() balances about that same
+        // line, so neither of them cares where the pen is.
+        _dp = q + geometry.penBelowAxes;
         _dm = geometry.axesToCenterOfMass + q;
 
         _minSafeY = geometry.safeYFraction * geometry.anchorDistance;

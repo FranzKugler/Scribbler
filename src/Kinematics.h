@@ -9,6 +9,12 @@
  * and of its own weight cancel. Each leg then gets the out-of-plane offset to
  * the wall and a correction for the belt stretching under its load.
  *
+ * One thing here is not Mural's: Geometry::penBelowAxes lets the pen sit below
+ * the line of the pulley axes, which Mural's bot never does and its code
+ * cannot express. At the default of 0 the two are the same model, and that is
+ * the value the reference table is generated at - so the transcription stays
+ * checkable while the pen changer uses a pen 40 mm lower. See the field.
+ *
  * Two solvers for the same model:
  *
  *   solve()       ours, and the one the firmware uses. Finds the tilt at
@@ -69,6 +75,25 @@ namespace Kinematics
         double pulleyAxisDistance = 89.50;  // between the two pulley axes on the bot [mm]
         double midPulleyToWall = 41.0;      // belt plane at the pulley to the wall plane [mm]
         double axesToCenterOfMass = 10.0;   // centre of mass below the line of the axes [mm]
+
+        /**
+         * How far the pen sits below the line of the two pulley axes [mm].
+         *
+         * Mural's 0 - pen exactly at the midpoint - is the only case its own
+         * code and therefore test/test_kinematics/reference.h describe. The
+         * pen changer needs more: its working station has to come back to the
+         * same point every time, and with the pen on the axis line that point
+         * lies in the middle of the 47 mm gap between the two motor bodies,
+         * where no magazine circle of useful size fits. Dropping the pen puts
+         * the whole magazine below the motors. See hardware/scad.
+         *
+         * It enters the model in one place, _dp: the belt tangent points move
+         * this much further above the pen. The torque balance is taken about
+         * the tangent line's midpoint, so _dm, _dt and torque() do not know
+         * about it. Keep the default at 0 - the reference table covers that,
+         * and nothing else.
+         */
+        double penBelowAxes = 0.0;
         double massKg = 0.55;
         double beltElongationPerN = 5e-5;   // relative stretch per newton of belt force
         double safeXFraction = 0.2;         // image starts this * d right of the left pin

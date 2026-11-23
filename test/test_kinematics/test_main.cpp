@@ -169,11 +169,110 @@ static void test_symmetry()
     TEST_ASSERT_DOUBLE_WITHIN(1e-9, 0.0, pose.tilt);
 }
 
+// ------ the pen below the axes ------
+//
+// Mural's bot has the pen on the line of the pulley axes and its code cannot
+// say otherwise, so there is no reference for penBelowAxes > 0. What can be
+// checked without one: that the default changes nothing at all, and that a
+// dropped pen still behaves the way a hanging rigid body has to.
+
+static Kinematics::Model dropped(double drop)
+{
+    Kinematics::Geometry geometry;
+    geometry.anchorDistance = 1000.0;
+    geometry.penBelowAxes = drop;
+    return Kinematics::Model(geometry);
+}
+
+/** The default is the model the reference table describes, to the last bit. */
+static void test_pen_drop_default_is_identical()
+{
+    Kinematics::Model plain = mural1000();
+    Kinematics::Model zero = dropped(0.0);
+    for (double y = 260.0; y <= 560.0; y += 60.0)
+        for (double x = 20.0; x <= 580.0; x += 70.0)
+        {
+            const Kinematics::Pose a = plain.solve(x, y);
+            const Kinematics::Pose b = zero.solve(x, y);
+            TEST_ASSERT_TRUE(a.converged && b.converged);
+            TEST_ASSERT_EQUAL_DOUBLE(a.left, b.left);
+            TEST_ASSERT_EQUAL_DOUBLE(a.right, b.right);
+            TEST_ASSERT_EQUAL_DOUBLE(a.tilt, b.tilt);
+        }
+}
+
+/**
+ * With the pen lower the bot hangs the same way, only higher up: on the centre
+ * line it stays level, off it the tilt keeps its sign and never grows, and
+ * both belts get shorter, because the tangent points have moved closer to the
+ * pins.
+ *
+ * The bound on that shortening is 1.25 times the drop, and it is not the
+ * obvious one. Moving the tangent points `drop` further up the body can only
+ * shorten a leg by `drop` on its own - but the equilibrium tilt moves with
+ * them, which carries the tangent points further still, and the belt forces
+ * change with it, which changes the stretch correction. Swept over the whole
+ * area at drops of 20, 40 and 60 mm the worst case is 1.07 times the drop;
+ * 1.25 leaves room without letting a sign or scale error through.
+ */
+static void test_pen_drop_keeps_the_pose_sane()
+{
+    const double drop = 40.0;
+    Kinematics::Model plain = mural1000();
+    Kinematics::Model low = dropped(drop);
+
+    // On the centre line: level, and both belts equal.
+    const Kinematics::Pose mid = low.solve(low.width() / 2, 300.0);
+    TEST_ASSERT_TRUE(mid.converged);
+    TEST_ASSERT_DOUBLE_WITHIN(1e-6, mid.left, mid.right);
+    TEST_ASSERT_DOUBLE_WITHIN(1e-9, 0.0, mid.tilt);
+
+    for (double y = 260.0; y <= 560.0; y += 100.0)
+        for (double x = 20.0; x <= 580.0; x += 80.0)
+        {
+            const Kinematics::Pose a = plain.solve(x, y);
+            const Kinematics::Pose b = low.solve(x, y);
+            TEST_ASSERT_TRUE(b.converged);
+
+            const double most = 1.25 * drop;
+            TEST_ASSERT_TRUE(b.left < a.left && b.left > a.left - most);
+            TEST_ASSERT_TRUE(b.right < a.right && b.right > a.right - most);
+
+            // Leaning is still towards the far pin, and no more than before:
+            // the weight hangs on the same arm, the belts pull from higher up.
+            if (std::fabs(a.tilt) > 1e-6)
+            {
+                TEST_ASSERT_TRUE(a.tilt * b.tilt > 0.0);
+                TEST_ASSERT_TRUE(std::fabs(b.tilt) < std::fabs(a.tilt) + 1e-9);
+            }
+            TEST_ASSERT_TRUE(std::fabs(b.tilt) < 60.0 * DEG);
+        }
+}
+
+/** Mirror pairs still answer as mirror images once the pen is dropped. */
+static void test_pen_drop_stays_symmetric()
+{
+    Kinematics::Model low = dropped(40.0);
+    for (double y = 260.0; y <= 560.0; y += 100.0)
+        for (double x = 20.0; x < low.width() / 2; x += 80.0)
+        {
+            const Kinematics::Pose l = low.solve(x, y);
+            const Kinematics::Pose r = low.solve(low.width() - x, y);
+            TEST_ASSERT_TRUE(l.converged && r.converged);
+            TEST_ASSERT_DOUBLE_WITHIN(1e-6, l.left, r.right);
+            TEST_ASSERT_DOUBLE_WITHIN(1e-6, l.right, r.left);
+            TEST_ASSERT_DOUBLE_WITHIN(1e-9, l.tilt, -r.tilt);
+        }
+}
+
 int main(int, char **)
 {
     UNITY_BEGIN();
     RUN_TEST(test_area);
     RUN_TEST(test_symmetry);
+    RUN_TEST(test_pen_drop_default_is_identical);
+    RUN_TEST(test_pen_drop_keeps_the_pose_sane);
+    RUN_TEST(test_pen_drop_stays_symmetric);
     RUN_TEST(test_mural_solver_matches_reference);
     RUN_TEST(test_solver_matches_reference_within_grid);
     RUN_TEST(test_solver_is_independent_of_route);
