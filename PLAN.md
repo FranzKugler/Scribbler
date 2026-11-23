@@ -918,9 +918,13 @@ reaches the shaft, the other does not.
 - **Order and measure the springs** (§7.4). Both are specified by rate rather than by part
   number, and the pen force of 2,05 N is a calculation with an assumed μ in it. A kitchen scale
   against the pen settles it; `ZUG_RATE` is the number that then moves.
-- **Which board:** both KiCad projects exist. The chassis is drawn for the **85 × 60** (M2 holes,
-  78 × 53 pitch), because it fits above the motors inside the belt corridor and keeps the bot
-  20 mm shorter than the 80 × 80 would. `BOARD` in `scribbler_config.scad` switches it.
+- **Lay the board out as the ring** (§7.9). Both rectangular KiCad projects, 85 × 60 and 80 × 80,
+  are superseded by it and neither is ordered. The geometry model has the outline, the five M2,5
+  mounting points on r 48 and the three holes the roller posts come through; the layout itself is
+  from scratch. Keep the PCA9685 — there is no spare GPIO without it — and drop two of the four
+  servo connectors.
+- **The motor carrier** carries two things besides the motor: the belt idler (§7.10) and the
+  chute that leads the slack run outboard past the magazine.
 - **Board.h:** four PCA9685 channels instead of `SERVO_PWM`, `PEN_INDEX` on GPIO10 as an ADC input,
   and `Pen.cpp` off LEDC onto the PCA9685. Today the firmware would drive PWM into C32 and
   trample the hall input.
@@ -951,7 +955,23 @@ r 48,5 about (0, −76,5), so the cable meets it at z = −28 and is inside it b
 wound onto the pens at the first index. That is `USB-Kabel frei vom Karussell`, the one row the
 report marks OFFEN, at −51 mm against the 2 mm it needs.
 
-Three ways out, none chosen:
+**Resolved on 2026-11-23: the board became a ring.** Not a rectangle above the motors but a C
+round the carousel, inner radius 46,5 and outer 62 beside the pulleys, 72 at the bottom, open
+±30° at the top where the plunger rail is. The USB socket sits at the bottom of it on x = 0,
+facing down, 20,5 mm below the lowest thing the carousel sweeps — so the cable leaves downwards
+on the centre line and hangs there by itself. No channel, no pigtail, no counterweight. The
+width is not constant because it need not be: narrow where the motor carriers are, 25,5 mm wide
+at the bottom where the XIAO goes. 7 372 mm² of copper against the ~4 750 the parts need, and
+the inner edge lands exactly on the chassis lobe's rim, so it bolts to a closed ring at five
+points and only cantilevers outwards.
+
+It also pays twice over: about 35 g move from z +55 to the magazine's own height, which takes
+`axesToCenterOfMass` from 17,9 to roughly 26,5 mm and the righting moment up by 42 %, and the
+chassis loses the 60 mm of plate it carried above the motors — `CHASSIS_TOP` goes from 88 to 40,
+with the third wall pad moving down to z 32.
+
+The three ways out that were on the table before, kept because the reasoning is what chose the
+ring:
 
 | | What it costs | What it gives |
 |---|---|---|
@@ -992,7 +1012,15 @@ spacing, measured out of its STEP, and it puts the bearing's surface 0,11 mm ins
 belt's back wants to be: a pressure roller with a little preload, not a loose guide. It holds the
 belt in mesh round the bottom of the pulley as far as the idler.
 
-#### Open: where the slack run falls
+#### Where the slack run falls
+
+The idler may stay where the wrap is best, because **the run after the pulley is slack** — there
+is nothing in it but its own weight. A plain chute on the motor carrier catches it and lets it
+slide outboard past the magazine before it hangs free. It has to be steeper than about 27° for a
+limp belt to slide; as drawn it is 55,9°, delivering the belt to |x| = 60 by z = −30, which
+clears the collar circle by 10,8 mm and the worst roller bracket corner by 2,6.
+
+What follows is the geometry that made that necessary, and it is why the chute exists:
 
 The trade is monotone. The further round the idler sits, the more wrap it buys — and the further
 **inboard** the belt then falls, because the fall leaves tangentially at the idler's side of the
@@ -1002,10 +1030,8 @@ pulley. With the idler at the pulley's axis height the fall is at
 |x| = AXIS_DX/2 − PULLEY_D/2 = 39,7 mm
 ```
 
-and the rear disc's radius is 44,2. The run is **4,5 mm inside the disc**, and the only separation
-left is depth: the belt is 6 mm wide on the plane y = 41, so it reaches y = 44, while the disc
-starts at 42,5. **1,5 mm of overlap.** `Gurtruecklauf vor dem Rueckteller` is that row, and it is
-marked OFFEN.
+and the rear disc's radius is 44,2. The run is **4,5 mm inside the disc**, and in depth the belt
+reaches y = 44 while the disc starts at 42,5 — 1,5 mm of overlap. Falling freely it would rub.
 
 Mural never met this, because Mural has no magazine under its pulleys. The levers, none chosen:
 
@@ -1016,5 +1042,6 @@ Mural never met this, because Mural has no magazine under its pulleys. The lever
 | **Rear disc back to y ≥ 45** | it is 6 mm thick and the motor face is at 50; the rim has to carry a 4 mm bearing and a 1,5 mm spring flange, so 6 is already the minimum |
 | **A 3 mm belt** — y 39,5…42,5, so the disc clears at 42,5 | halves the belt, changes the pulleys and the idlers, and departs from Mural |
 
-The first and the last are the real candidates. It wants a decision before the motor carrier is
-drawn, because the idler hangs off it.
+None of those was needed in the end: the belt is slack, so it does not have to fall where it
+leaves. `Gurtfall frei vom Bundkreis`, `Gurtfall frei von den Rollenboecken` and `Gurtrutsche
+steil genug` hold the chute's path. The chute itself is drawn with the motor carrier (§7.8).

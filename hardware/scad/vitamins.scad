@@ -183,32 +183,59 @@ module pen_collar(od = COLLAR_OD, w = 7) {
 }
 
 // --------------------------------------------------------------------------
-// The own board, as the plate plus the three things on it that stand out far
-// enough to decide where a cable may run. The envelopes come from the
-// footprints in hardware/pcb-85x60, not from a measured part.
+// The own board: a C round the carousel, plus the three things on it that
+// stand out far enough to decide where a cable may go. The XIAO's envelope
+// is measured (hardware/pcb/libs/3dmodels); the other two come from the
+// footprints in hardware/pcb-85x60.
 //
-// Datum: centred on the origin in x and z, copper plane at y = 0, components
-// towards +y, and the edge the USB-C socket sits on at -z, which is the lower
-// edge as the layout is drawn.
+// Datum: centred on the MAGAZINE axis, x/y as the bot's x/z, copper plane at
+// z = 0 and components towards +z. Left handed like the printed plates, so
+// pcb() carries the one mirror that pays for it - the handedness note in
+// scribbler_config.scad says why.
+
+/** The outline, in the bot's x/z plane about the magazine axis. */
+module ring_2d(ri = RING_RI, step = 2) {
+    difference() {
+        // a pac-man sector, so the opening at the top really is open once
+        // the inner circle comes out of it
+        polygon(concat([for (a = [RING_OPEN : step : 360 - RING_OPEN])
+                           let(r = ring_ro(a)) [r * sin(a), r * cos(a)]],
+                       [[0, 0]]));
+        circle(r = ri, $fn = 128);
+        // the three roller posts come through it
+        for (i = [0 : ROLLER_N - 1])
+            let(f = roller_foot_xz(i))
+                translate([f[0], f[1] - CAR_Z]) circle(d = POST_CLEAR);
+    }
+}
+
+/** A point on the ring, at an angle and a radius, in the pcb's own frame. */
+function ring_at(a, r) = [r * sin(a), r * cos(a)];
+
 module pcb() {
-    color([0.05, 0.33, 0.17])
-        translate([-board_w() / 2, 0, -board_h() / 2])
-            cube([board_w(), BOARD_T, board_h()]);
-    // J1, USB-C: the shell, standing 3,3 off the copper and overhanging the
-    // edge it faces - which is the whole point of where it was put.
-    color([0.76, 0.77, 0.79])
-        translate([BOARD_USB_X - 4.5, BOARD_T, -board_h() / 2 + BOARD_USB_E - 5.0])
-            cube([9.0, 3.3, 8.0]);
-    // J9, microSD, a push-push tray: a card stands out of it by its own length
-    color([0.80, 0.80, 0.82])
-        translate([BOARD_SD_X - 7.0, BOARD_T, -board_h() / 2 + BOARD_SD_E - 7.25])
-            cube([14.0, 1.9, 14.5]);
-    // U4, the XIAO on its back pads. 21,1 x 17,8 and 4,5 tall, measured from
-    // hardware/pcb/libs/3dmodels - it is the standard XIAO outline, not the
-    // 27,5 long one this was first drawn at.
-    color([0.12, 0.12, 0.14])
-        translate([-10.55, BOARD_T, -board_h() / 2 + 24.0])
-            cube([21.1, 4.5, 17.8]);
+    mirror([0, 1, 0]) {
+        color([0.05, 0.33, 0.17]) linear_extrude(height = BOARD_T) ring_2d();
+        // J1, USB-C: at the bottom on x = 0, facing down, overhanging the edge
+        color([0.76, 0.77, 0.79])
+            translate([-4.5, -(RING_RO_BOT - BOARD_USB_E) - 4.0, BOARD_T])
+                cube([9.0, 8.0, 3.3]);
+        // J9, microSD, round on the left where a card can be reached
+        color([0.80, 0.80, 0.82])
+            translate(ring_at(BOARD_SD_A, (RING_RI + ring_ro(BOARD_SD_A)) / 2)
+                      - [7.0, 7.25])
+                translate([0, 0, BOARD_T]) cube([14.0, 14.5, 1.9]);
+        // U4, the XIAO, at the bottom where the ring is widest
+        color([0.12, 0.12, 0.14])
+            translate(ring_at(BOARD_XIAO_A, (RING_RI + RING_RO_BOT) / 2)
+                      - [XIAO[0] / 2, XIAO[1] / 2])
+                translate([0, 0, BOARD_T]) cube([XIAO[0], XIAO[1], XIAO[2]]);
+    }
+}
+
+/** The board in the bot's frame, on standoffs off the chassis lobe's rim.
+ *  This is the one place its position is written down. */
+module board() {
+    translate([0, board_y(), CAR_Z]) rotate([-90, 0, 0]) pcb();
 }
 
 /** One belt idler in the bot's frame: a 623ZZ inboard of its pulley, level
@@ -216,16 +243,6 @@ module pcb() {
 module belt_idler(sx) {
     p = idler_xz(sx);
     translate([p[0], BELT_Y - IDLER_W / 2, p[1]]) bearing_623zz();
-}
-
-/** The board in the bot's frame, held off the chassis by BOARD_STANDOFF.
- *  BOARD_FLIP turns it end over end about its own normal: the components stay
- *  facing away from the wall and the USB socket stays on x = 0, and only the
- *  edge it sits on changes. This is the one place the board's position is
- *  written down. */
-module board() {
-    translate([0, board_y(), BOARD_Z0 + board_h() / 2])
-        rotate([0, BOARD_FLIP > 0 ? 0 : 180, 0]) pcb();
 }
 
 /** The first stretch of the power cable, drawn where it would really go: out

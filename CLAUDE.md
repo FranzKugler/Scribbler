@@ -15,8 +15,8 @@ converter in the Jobs tab that writes those jobs. None of it has run on hardware
 **Phase 8, the four-pen changer, is drawn** (PLAN.md section 7). What exists of it: the collision
 model in [hardware/scad](hardware/scad) with eleven printable parts — chassis, magazine, Geneva
 wheel and crank, core bracket, collar, roller bracket, plunger rail and carrier — all exporting,
-and an assembly view of the same parts in colour (`assembly.scad`); 64 clearance checks, 62
-passing and two marked open — how the power cable leaves the bot, PLAN.md §7.9; and
+and an assembly view of the same parts in colour (`assembly.scad`); 71 clearance checks, all
+passing and none marked open — how the power cable leaves the bot, PLAN.md §7.9; and
 `Kinematics::Geometry::penBelowAxes`, which the changer needs and which nothing sets yet.
 **Nothing has been printed or built**, no spring has been ordered, and no firmware knows about
 any of it.
@@ -307,7 +307,8 @@ document; this is what must not be broken from elsewhere.
 - **The cable is part of the geometry.** The bot is powered through the board's USB-C socket the
   whole time it runs, and the cable has to leave on x = 0: 25 g of free tail at x = 55 is
   13,5 N·mm of roll against 119 N·mm of righting moment, so 6,5° of tilt and 4,9 mm at the pen,
-  and it varies with how much cable hangs. Where it leaves is still open — PLAN.md §7.9.
+  and it varies with how much cable hangs. That is what made the board a **ring round the
+  carousel** with its socket at the bottom on the centre line — PLAN.md §7.9.
 - **Every clearance is a check, not a comment.** Adding a part means adding its line to `CHECKS`.
   The report says why each number is what it is, and three real collisions have already been
   caught by it that reading the drawing did not.

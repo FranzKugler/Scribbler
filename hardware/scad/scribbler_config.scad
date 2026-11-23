@@ -144,7 +144,36 @@ function belt_wrap(alpha) = ((belt_dir(alpha) - 90) - IDLER_POLAR + 720) % 360;
 // What the same belt gets with no idler at all, falling on the outboard side.
 function belt_wrap_bare(alpha) = 90 - alpha;
 // Where the slack run falls, once the idler has held the belt round to it.
-function belt_drop_x() = AXIS_DX / 2 - PULLEY_D / 2;
+function belt_pinch_x() = AXIS_DX / 2 - PULLEY_D / 2;
+
+// [D] And then it does NOT fall from there. The run after the pulley is
+// slack - nothing but its own weight is in it - so a plain chute on the
+// motor carrier catches it and lets it slide outboard, past the magazine,
+// before it hangs free. That is why the idler may stay where the wrap is
+// best. The chute is part of the motor carrier (PLAN 7.8); what lives here
+// is the path it has to deliver, because that is what the checks are
+// written against.
+BELT_DROP_X    = 60.0;    // where the free fall ends up
+BELT_CHUTE_Z   = -30.0;   // and where it leaves the chute
+// Steep enough that a limp belt slides: ABS on rubber wants more than about
+// 27 degrees from the horizontal, and this is measured the same way.
+function chute_angle() = atan(-BELT_CHUTE_Z / (BELT_DROP_X - belt_pinch_x()));
+// |x| of the belt at a given height: down from the pinch, out along the
+// chute, then straight down.
+function belt_path_x(z) =
+    z >= 0 ? belt_pinch_x()
+  : z <= BELT_CHUTE_Z ? BELT_DROP_X
+  : belt_pinch_x() + (BELT_DROP_X - belt_pinch_x()) * z / BELT_CHUTE_Z;
+// The worst corner of the three roller brackets against that path. Corners
+// only - the path is piecewise linear, so an edge could in principle be
+// closer, but not by more than the kink is deep.
+function belt_vs_rollers() =
+    min([for (a = ROLLER_ANGLES, u = [-1, 1], v = [-1, 1])
+        let(x = ROLLER_AT * sin(a) + u * ROLLER_FOOT_W / 2 * cos(a)
+                                   - v * ROLLER_FOOT_L / 2 * sin(a),
+            z = CAR_Z + ROLLER_AT * cos(a) - u * ROLLER_FOOT_W / 2 * sin(a)
+                                           - v * ROLLER_FOOT_L / 2 * cos(a))
+        belt_path_x(z) - abs(x) - BELT_T / 2]);
 
 // ------------------------------------------------------------- the stifts ---
 
@@ -406,6 +435,12 @@ ROLLER_FOOT_W  = 26.0;    // the bracket's foot, tangential; a check needs it
 // 0,7 mm and still puts 1,5 mm of material round the ⌀9 post.
 ROLLER_FOOT_L  = 12.0;    // and radial
 function roller_foot_inner() = ROLLER_AT - ROLLER_FOOT_L / 2;
+/** Where each bracket's foot plane sits. The shell picks it up, the bracket
+ *  is placed on it, and the ring board has to get out of its post's way. */
+function roller_foot_xz(i) =
+    let(a = ROLLER_ANGLES[i])
+    [ROLLER_AT * sin(a), CAR_Z + ROLLER_AT * cos(a)];
+function roller_foot_y() = ROLLER_Y0;
 
 // [D] The bearing runs on the FRONT of the track, its front face flush with
 // the disc's. Behind it is the spring seat; in front of it is 1,5 mm to the
@@ -440,7 +475,10 @@ CHASSIS_T      =  3.0;
 CHASSIS_R_LOW  = 50.0;    // the lobe round the magazine; carries the roller posts
 CHASSIS_X_MID  = 48.0;    // the body between magazine and motors
 CHASSIS_X_WING = 66.0;    // out to the motors' mounting holes
-CHASSIS_TOP    = 88.0;
+// [D] 40, not 88. The board used to need 60 mm of plate above the motors;
+// the ring hangs round the carousel instead, so all the body still has to do
+// up here is carry the third wall pad.
+CHASSIS_TOP    = 40.0;
 CHASSIS_SPOKE  = 10.0;    // width of the four arms in the lobe
 CHASSIS_RIM    =  7.0;    // radial width of the lobe's rim
 PEN_HOLE_D     = 13.0;    // the working pen, with room for the station's play
@@ -458,7 +496,7 @@ PEN_HOLE_D     = 13.0;    // the working pen, with room for the station's play
 PAD_ANGLES = [135, 225];                          // between the roller posts
 PAD_R      = CHASSIS_R_LOW - CHASSIS_RIM / 2;     // 46,5, the rim's centre line
 PAD_AT = concat([for (a = PAD_ANGLES) [PAD_R * sin(a), CAR_Z + PAD_R * cos(a)]],
-                [[0, 80]]);
+                [[0, 32]]);
 PAD_D  = 10.0;
 
 function pad_r(i) = norm([PAD_AT[i][0], PAD_AT[i][1] - CAR_Z]);
@@ -469,72 +507,85 @@ function pad_to_post() =
 
 // --------------------------------------------------------- the board -------
 //
-// [D] Both KiCad projects exist; the 85 x 60 is the default here because it
-// fits above the motors inside the belt corridor and keeps the bot 20 mm
-// shorter than the 80 x 80 would. Hole positions read from the boards.
-BOARD_85  = [85.0, 60.0,  3.5, 2.2];   // w, h, inset of the holes, hole dia
-BOARD_80  = [80.0, 80.0,  5.0, 3.2];
-BOARD     = BOARD_85;
-BOARD_Z0  = 25.0;         // bottom edge, just above the motors
-BOARD_STANDOFF = 6.0;     // chassis back face to the board
+// [D] A C round the carousel, not a rectangle above the motors. Three
+// reasons, in order of weight:
+//
+//   * the USB socket then sits at the bottom on x = 0, so the cable the bot
+//     is powered through leaves downwards and hangs there by itself - no
+//     channel, no pigtail, no counterweight, and no roll bias (PLAN 7.9);
+//   * about 35 g move from z +55 down to the magazine's own height, which
+//     takes axesToCenterOfMass from 17,9 to 26,5 mm and the righting moment
+//     up by 42 %;
+//   * the bot loses the 60 mm of height the old board needed above the
+//     motors and gains 24 at the bottom.
+//
+// The width is not constant, because it need not be: it is a printed circuit
+// and the outline is free. Narrow beside the pulleys, where the two motor
+// carriers and their idlers are, and wide at the bottom where nothing is -
+// which is where the XIAO goes. The inner edge sits over the chassis lobe's
+// rim, so the board bolts to a closed ring and only cantilevers outwards.
+//
+// [S] The XIAO is 21,14 x 17,78 x 4,42, measured from the vendor STEP in
+// hardware/pcb/libs/3dmodels. It is the one part that sets the width.
+//
+// What this supersedes: the two rectangular KiCad projects, 85 x 60 and
+// 80 x 80. Neither is ordered. Re-laying the board out is PLAN 7.8.
+RING_RI        = 46.5;    // inner; the front disc is r 44,2 at this depth
+RING_RO_SIDE   = 62.0;    // beside the pulleys, where the carriers are
+RING_RO_BOT    = 72.0;    // at the bottom
+RING_OPEN      = 30.0;    // half the opening at the top: the plunger rail
+RING_RAMP      = 75.0;    // |phi| at which it has reached its full width
+RING_HOLES     = [60, 120, 180, 240, 300];   // clear of pads and roller posts
+RING_HOLE_R    = 48.0;    // on the lobe's rim
+RING_HOLE_D    =  2.6;    // M2.5
+POST_CLEAR     = 12.0;    // the hole the chassis's roller posts come through
+BOSS_RING_D    =  9.0;    // the standoffs the ring board sits on
+BOARD_T        =  1.6;    // [S] JLC04161H-7628, four layers
+BOARD_STANDOFF =  6.0;    // chassis back face to the board
 
-function board_w()    = BOARD[0];
-function board_h()    = BOARD[1];
-function board_inset()= BOARD[2];
-function board_hole() = BOARD[3];
+// The outer radius at a given angle, from +z towards +x like everything
+// else. undef inside the opening, where there is no board at all.
+function ring_ro(phi) =
+    let(a = abs(((phi + 180) % 360) - 180))
+    a < RING_OPEN ? undef
+  : a >= RING_RAMP ? RING_RO_BOT
+  : RING_RO_SIDE + (RING_RO_BOT - RING_RO_SIDE)
+                   * (a - RING_OPEN) / (RING_RAMP - RING_OPEN);
+
+function sum_list(v, i = 0) = i >= len(v) ? 0 : v[i] + sum_list(v, i + 1);
+
+// Copper area, integrated over the outline in one-degree steps. It is in the
+// report because it is the number that says whether the parts fit at all.
+function ring_area() =
+    sum_list([for (a = [RING_OPEN + 0.5 : 1 : 180])
+        let(r = ring_ro(a))
+        is_undef(r) ? 0 : 2 * 0.5 * (r * r - RING_RI * RING_RI) * PI / 180]);
+
 function board_y()    = CHASSIS_Y + CHASSIS_T + BOARD_STANDOFF;
-function board_holes() = [for (sx = [-1, 1], sz = [0, 1])
-    [sx * (board_w() / 2 - board_inset()),
-     BOARD_Z0 + (sz ? board_h() - board_inset() : board_inset())]];
+function ring_holes() = [for (a = RING_HOLES)
+    [RING_HOLE_R * sin(a), CAR_Z + RING_HOLE_R * cos(a)]];
 
-BOARD_T   =  1.6;         // [S] JLC04161H-7628, four layers
-
-// [S] The connectors that stand out and therefore decide where a cable may
-// go, read from hardware/pcb-85x60/Scribbler.kicad_pcb. The outline there runs
-// x 57,5..142,5 and y 60..120, and KiCad's y runs down, so the layout's centre
-// is (100, 90) and the edge at y = 120 - the LOWER one as the board is drawn -
-// carries the USB-C socket and the card slot. Given from the board's centre in
-// x, and from that edge.
-BOARD_USB_X   =   0.00;   // J1, dead centre of the width
-BOARD_USB_E   =   3.00;   // socket centre to the edge it sits on
-BOARD_SD_X    = -14.00;   // J9, 86 - 100
-BOARD_SD_E    =   9.00;   // 120 - 111
+// [D] Where the three things that stand out go. The socket is the one that
+// is not free: it has to be at the bottom on x = 0, facing down, or the
+// whole point of the ring is gone.
+BOARD_USB_E   =   3.00;   // socket centre in from the ring's bottom edge
+BOARD_SD_A    = 150.00;   // the card slot, round on the left where it is reachable
+BOARD_XIAO_A  = 180.00;   // the XIAO at the bottom, where the ring is widest
+// [S] the XIAO, from the vendor STEP: board, with the USB shell overhanging
+XIAO          = [21.14, 17.78, 4.42];
 USB_CABLE_D   =   5.00;   // [S] a USB-C cable behind its moulded strain relief
 
-// [D] Which way up the board is mounted. +1 is as the layout is drawn, with
-// the USB-C edge DOWNWARDS, which is what the board was laid out for: a cable
-// leaving downwards needs no clip, because it hangs straight down by itself,
-// so its weight stays on x = 0 and biases nothing.
-//
-// That is worth more than it looks. The bot rights itself with
-// massKg * g * (axesToCenterOfMass + q), which is 119 N*mm per unit of
-// sin(gamma); a free cable tail of 25 g pulling down at x = 55 is 13,5 N*mm
-// of roll, so 6,5 degrees of tilt and 4,9 mm of error at the tip - and
-// Kinematics knows nothing about it. Worse, it does not stay still: how much
-// cable hangs free changes as the bot travels, so it is not even a constant
-// that could be calibrated away. The cable has to leave on x = 0, and it may
-// not be clipped to one side on the way out either.
-//
-// Straight down from where the board sits today, though, it runs into the
-// carousel at z = -28 and winds itself onto the pens. That is the one open
-// check below; PLAN.md section 7.9 holds the ways out.
-BOARD_FLIP    = +1;
+/** The USB socket's mouth in the bot's frame (x, z): bottom of the ring,
+ *  dead centre, facing down. */
+function usb_xz() = [0, CAR_Z - RING_RO_BOT + BOARD_USB_E];
 
-/** The USB socket's mouth in the bot's frame (x, z). */
-function usb_xz() = [BOARD_USB_X,
-                     BOARD_FLIP > 0 ? BOARD_Z0 + BOARD_USB_E
-                                    : BOARD_Z0 + board_h() - BOARD_USB_E];
+/** It leaves downwards. That is the whole point of the ring. */
+function usb_dir() = -1;
 
-/** Which way the cable leaves: down as the board is drawn, up if flipped. */
-function usb_dir() = BOARD_FLIP > 0 ? -1 : +1;
-
-// What the cable has on the way out. Downwards that is the gap to the circle
-// the collars sweep, because the cable hangs on x = 0 and the carousel is
-// centred there too; upwards it is the gap to the belt corridor, the cable
-// then running up between the two belts.
-function usb_cable_free() =
-    usb_dir() < 0 ? abs(usb_xz()[0]) - collar_sweep() - USB_CABLE_D / 2
-                  : CORRIDOR_X - abs(usb_xz()[0]) - USB_CABLE_D / 2;
+// The cable hangs straight down from the socket, so all it needs is for the
+// socket to be clear below everything the carousel sweeps - which it is, by
+// the width of the ring's bottom. This was the open check of PLAN 7.9.
+function usb_cable_free() = (CAR_Z - collar_sweep()) - usb_xz()[1];
 
 // --------------------------------------------------------------- servos -----
 
@@ -865,22 +916,27 @@ CHECKS = [
     ["Andrucklager frei vom Pulleyzahn",
         IDLER_AT - IDLER_D / 2 - PULLEY_TOOTH_D / 2,                                   0.3],
     ["Andrucklager vor den Motoren",   MOTOR_FACE_Y - (BELT_Y + IDLER_W / 2),          1],
-    // OFFEN. The slack run falls at |x| = 39,7, which is inside the rear
-    // disc's radius of 44,2, so the only separation left is depth - and the
-    // belt is 6 mm wide on the plane y = 41, so it reaches 44 while the disc
-    // starts at 42,5. Mural never met this: Mural has no magazine under its
-    // pulleys. Moving the idler outboard fixes the fall and costs the wrap,
-    // one for one. PLAN.md 7.10.
-    ["Gurtruecklauf vor dem Rueckteller",
-        PLATE_REAR_Y - (BELT_Y + BELT_W / 2),                                    1, true],
+    // the slack run, once the chute has led it outboard
+    ["Gurtfall frei vom Bundkreis",
+        BELT_DROP_X - collar_sweep() - BELT_T / 2,                                     5],
+    ["Gurtfall frei von den Rollenboecken",   belt_vs_rollers(),                       2],
+    ["Gurtrutsche steil genug",               chute_angle() - 35,                      0],
     ["Motorbolzen ueber der Achse im Korridor", motor_bolt_corridor(),                 1],
-    ["Platine im Gurtkorridor",               CORRIDOR_X - board_w() / 2,              1],
-    ["Platine ueber den Motoren",             BOARD_Z0 - MOTOR_BODY / 2,               2],
-    ["Platine ueber dem Karussell",           BOARD_Z0 - (CAR_Z + collar_sweep()),     2],
-    // OFFEN. The board's own USB-C socket is what the bot is powered through,
-    // so the cable is there the whole time it runs, and it has to leave on
-    // x = 0 or it tilts the bot. Nothing about it is decided - PLAN.md 7.9.
-    ["USB-Kabel frei vom Karussell",          usb_cable_free(),                        2, true],
+    // the ring board. It is wider than the belt corridor and that is fine:
+    // the corridor is a rule about the quadrant ABOVE the pulley axes, and
+    // the belt is still 19 mm off the wall at the bot's own edge even with
+    // the anchors as close as d = 600. The board sits at y 11.
+    ["Platine frei vom Frontteller",          RING_RI - PLATE_R,                       2],
+    ["Platine frei von der Pulleyachse",
+        norm([AXIS_DX / 2, CAR_Z]) - RING_RO_SIDE,                                     20],
+    ["Platinenloch auf dem Lobe-Rand",        RING_HOLE_R - (CHASSIS_R_LOW - CHASSIS_RIM), 2],
+    ["Platinenloch unter der Platine",        RING_HOLE_R - RING_RI,                   1],
+    ["Ringbreite nimmt den XIAO auf",         (RING_RO_BOT - RING_RI) - XIAO[1],       4],
+    ["Platinenstuetzen frei von Pfosten und Pads",
+        2 * RING_HOLE_R * sin(15 / 2) - (BOSS_RING_D + PAD_D) / 2,                     2],
+    ["Oberes Pad ueber den Motoren",          (32 - PAD_D / 2) - MOTOR_BODY / 2,       2],
+    ["Oberes Pad auf der Platte",             CHASSIS_TOP - (32 + PAD_D / 2),          2],
+    ["USB-Buchse unter dem Karussell",        usb_cable_free(),                        5],
 ];
 
 // A row is [name, actual, required, open?]. `open` marks a clearance whose
@@ -907,6 +963,9 @@ module report() {
              " von 16 Zaehnen (ohne Lager ",
              r2(belt_wrap_bare(BELT_ALPHA_MAX) / 360 * 16), " bis ",
              r2(belt_wrap_bare(BELT_ALPHA_MIN) / 360 * 16), ")"));
+    echo(str("  Platine: Ringflaeche ", round(ring_area()), " mm2, ",
+             r2(RING_RO_BOT - RING_RI), " mm breit unten und ",
+             r2(RING_RO_SIDE - RING_RI), " an den Seiten (gebraucht ~4750)"));
     for (c = CHECKS)
         echo(str(c[1] >= c[2] ? "  OK    " : (c[3] ? "  OFFEN " : "  FAIL  "),
                  c[0], ": ", round(c[1] * 100) / 100, " mm (gefordert ", c[2], ")"));

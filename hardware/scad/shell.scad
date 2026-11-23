@@ -92,16 +92,10 @@ module plate_2d() {
             translate([-CHASSIS_R_LOW - 1, CAR_Z - CHASSIS_R_LOW - 1])
                 square([2 * CHASSIS_R_LOW + 2, CHASSIS_R_LOW + 1 + SPINE_Z0]);
         }
-        // two windows: behind the board, and in the spine between the lobe
-        // and the motors. Both clear of the roller posts.
-        offset(r = WINDOW_R) offset(delta = -WINDOW_R) {
-            // It stops 6 mm short of the board's top edge, not 8: above
-            // that is the upper wall pad at z = 80, and a pad wants plate
-            // behind it rather than a window.
-            translate([-board_w() / 2 + 10, BOARD_Z0 + 8])
-                square([board_w() - 20, board_h() - 22]);
+        // one window, in the spine between the lobe and the motors. The
+        // board's own bay is gone with the rectangular board.
+        offset(r = WINDOW_R) offset(delta = -WINDOW_R)
             translate([-28, CAR_Z + SPINE_Z0 + 4]) square([56, 26]);
-        }
     }
 }
 
@@ -122,9 +116,9 @@ module chassis_part() {
                 translate([f[0], f[1], 0])
                     cylinder(d = POST_D, h = roller_foot_y() - CHASSIS_Y);
             }
-            // standoffs for the board
-            for (h = board_holes()) translate([h[0], h[1], 0])
-                cylinder(d = BOSS_D, h = CHASSIS_T + BOARD_STANDOFF);
+            // standoffs for the ring board, on the lobe's own rim
+            for (h = ring_holes()) translate([h[0], h[1], 0])
+                cylinder(d = BOSS_RING_D, h = CHASSIS_T + BOARD_STANDOFF);
             // the motors' mounting bosses: three each, see motor_bolts()
             for (b = motor_bolts())
                 translate([b[0], b[1], 0]) cylinder(d = BOSS_D, h = CHASSIS_T);
@@ -141,8 +135,8 @@ module chassis_part() {
         translate([0, CAR_Z, -PAD_H - 1])
             cylinder(d = MAST_OD + 0.1, h = CHASSIS_T + PAD_H + 6);
         // every bolt through the plate
-        for (h = board_holes()) translate([h[0], h[1], -1])
-            cylinder(d = board_hole(), h = CHASSIS_T + BOARD_STANDOFF + 2);
+        for (h = ring_holes()) translate([h[0], h[1], -1])
+            cylinder(d = RING_HOLE_D, h = CHASSIS_T + BOARD_STANDOFF + 2);
         for (i = [0 : ROLLER_N - 1]) {
             f = roller_foot_xz(i);
             translate([f[0], f[1], -1]) cylinder(d = M3, h = 60);

@@ -158,12 +158,6 @@ module roller_bracket() {
     }
 }
 
-/** Where each bracket's foot plane sits, for the shell to pick up. */
-function roller_foot_xz(i) =
-    let(a = ROLLER_ANGLES[i])
-    [ROLLER_AT * sin(a), CAR_Z + ROLLER_AT * cos(a)];
-function roller_foot_y() = ROLLER_Y0;
-
 /** One pen's return spring, drawn as the tube it sweeps: from the rear disc's
  *  spigot to the back of the collar. It is the only thing holding the three
  *  idle pens off the wall, and it is the collar that gives it its seat, which
