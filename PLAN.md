@@ -661,18 +661,51 @@ whole length. Nothing fixed may live there. That leaves two places for a drive: 
 or inside the core it encloses — and the core costs no depth, because the pens have already paid
 for it.
 
-4-slot Geneva on the magazine's hub stub, crank beside it on the servo:
+4-slot Geneva, part of the drum, crank beside it on the servo:
 
 | | |
 |---|---|
-| Slots / step | 4, one crank turn per station |
+| Slots / step | 4, one crank turn per station — `GEN_N = PEN_COUNT` |
 | Wheel radius R | 11,0 mm (where the pin enters) |
-| Centre distance a | 15,56 mm (R·√2) |
-| Crank radius | 11,0 mm, pin ⌀3 steel |
+| Centre distance a | `R / cos(180/n)` = 15,56 mm |
+| Crank radius r | `R · tan(180/n)` = 11,0 mm, pin ⌀3 steel |
 | Locking disc | 6,5 mm, relief cut by the wheel's own swept path, not to a formula |
 | Largest crank radius | 27,0 mm, against 31 mm of free core |
 | Crank speed | 30–40 min⁻¹ — the wheel's peak acceleration goes with ω² |
 | One change | ≈ 2 s |
+
+**Both of those formulas were written as their n = 4 coincidence until 2026-11-23**, as `R·√2`
+and `R`, which are equal to them only at 45°. So were the slot's inner end (`a − R` instead of
+`a − r`) and the check that holds neighbouring collars apart (`CAR_R·√2`). Four separate places
+with the station count baked in as a number, and the consequence was not a wrong part — at four
+stations all four are right — but that the model could not be *asked* a question about the
+station count. Turning `PEN_COUNT` up produced one failing row, and that row was the broken
+formula rather than the real limit. All four now carry `PEN_COUNT`, and two checks were added
+that nothing had ever needed: `Federsitze frei voneinander` and `Arme getrennt an der Nabe`.
+
+What the model says now, at the dimensions as drawn:
+
+| n | chord between stations | collar gap (⌀24) | arms at the hub | peak ω ratio | worst case |
+|---|---|---|---|---|---|
+| 4 | 51,6 | 27,6 | +5,1 | 2,414 | 2 steps |
+| 5 | 42,9 | 18,9 | +2,3 | 1,426 | 2 steps |
+| 6 | 36,5 | 12,5 | +1,0 | 1,000 | 3 steps |
+| 7 | 31,7 | 7,7 | **−0,3** | 0,766 | 3 steps |
+| 8 | 27,9 | 3,9 | −1,4 | 0,620 | 4 steps |
+| 9 | 25,0 | **−0,0** | −2,2 | 0,520 | 4 steps |
+
+The hard limit is **eight**, and it is the ⌀24 collars; nine misses by 0,03 mm. From seven on the
+two discs' 9 mm arms merge at the ⌀20 hub, which is not a failure but turns the inner part of
+each disc into a solid annulus — and a solid disc is what the spoked one was drawn to avoid,
+at 90 g.
+
+And the index drive gets **easier** with more slots, not harder: its radial appetite is
+`R · tan(45° + 90°/n) + 3 ≤ 31`, whose factor falls from 2,414 at n = 4 to 1,732 at n = 6, and
+the peak speed ratio `sin θ/(1 − sin θ)` falls from 2,414 to 1,0 while the engagement lasts a
+third longer. At four slots `GEN_R = 11` uses 98 % of the room there is; at six the usable
+window for it is 6,9…15,6 mm. **Four is the tightest this drive ever is.** Time is not an
+argument either — a change would cost 1,0 s instead of 0,7. What six stations cost is mass, and
+that is in §7.7.
 
 The driver has two levels and that is not decoration: the arm carrying the pin is far wider than
 a slot, so it lies in its own plane behind the wheel and only the pin stands up into the wheel's
@@ -682,7 +715,7 @@ Behind it, all inside ⌀62: the crank on an FS90R's horn, the servo on a bracke
 rear end of the mast, and a finger on that bracket holding the hall sensor 1,5 mm in front of the
 magnets.
 
-**The mast carries nothing.** A ⌀5 × 1 steel tube cantilevered 86 mm from the front shell deflects
+**The mast carries nothing.** A thin steel tube cantilevered 86 mm from the front shell deflects
 over a millimetre under the crank's reaction at 100 min⁻¹ and the wheel jumps out of mesh. Three
 623ZZ rollers on the rear disc's rim take that load — radius 49,2, outside the pen ring, behind
 the belt plane where width is free. The mast locates and nothing more; the servo lead runs inside
@@ -874,48 +907,66 @@ has not been looked at; and no lid.
 Computed from the printed volumes as drawn, not estimated: ABS at 35 % infill, which comes to an
 effective 0,47 g/cm³ once walls and solid layers are counted. z = 0 is the line of the pulley
 axes. Re-run `scripts/` → the budget in `hardware/scad/README.md` whenever a part changes.
+Measured again on 2026-11-23, after the mast grew to ⌀6 and the board became a rectangle.
 
 | | g | z |
 |---|---|---|
 | 2 × NEMA 17 17HS08 | 280 | 0 |
 | 4 pens | 60 | −76,5 |
-| board + OLED | 38 | +55 |
+| board + OLED | 38 | −97 |
 | 2 × GT2 pulley | 30 | 0 |
 | screws, wiring | 25 | −20 |
-| magazine | 23,2 | −76,5 |
-| chassis | 22,0 | −17,4 |
-| plunger: rail, carrier, rod, spring, MG90S | 44,0 | −14…−23 |
+| magazine | 22,9 | −76,5 |
+| chassis | 20,0 | −17,4 |
+| plunger: rail, carrier, rod, spring, MG90S | 44,0 | −18 |
+| core: mast, bracket, wheel, crank, FS90R | 19,8 | −84 |
 | 4 return springs | 13,5 | −76,5 |
 | 3 rollers 623ZZ + brackets | 12,7 | −76,5 |
-| core: mast, bracket, wheel, crank, FS90R | 19,8 | −76…−92 |
 | 4 collars | 4,6 | −76,5 |
-| **total** | **574** | **−17,6** |
+| 8 guide rings (POM) | 2,2 | −76,5 |
+| **total** | **573** | **−27,7** |
+
+The board's height is the **outline's own centroid**, not a weighed part: it has not been laid
+out, so −97 says where the copper is, not where the components are. It is the one row in the
+table that could still move by 10 mm, and at 38 g that is 0,7 mm of `axesToCenterOfMass`.
 
 | | Mural | with the changer |
 |---|---|---|
-| `massKg` | 0,55 | **0,574** |
-| `axesToCenterOfMass` | 10 mm | **17,6 mm** |
+| `massKg` | 0,55 | **0,573** |
+| `axesToCenterOfMass` | 10 mm | **27,7 mm** |
 | `penBelowAxes` | 0 | 40 mm |
 | `midPulleyToWall` | 41 | 41, unchanged |
 | `pulleyAxisDistance` | 89,50 | 89,50, unchanged |
-| Height | 146 mm | ≈ 217 mm, all of it downwards |
+| Height | 146 mm | ≈ 181 mm, all of it downwards |
 | Width / depth | 170 / 79 mm | 132 / 118 mm |
 
-The bot comes out **4 % heavier than Mural's** and hangs more stably, which was not the
-expectation. Mural's two-shell enclosure is heavier than this chassis by about as much as the
-magazine, its pens and the plunger weigh together. Printed parts are 68 g of the 574.
+The bot comes out **4 % heavier than Mural's** and hangs considerably more stably, which was not
+the expectation. Mural's two-shell enclosure is heavier than this chassis by about as much as the
+magazine, its pens and the plunger weigh together. Printed parts are **65 g of the 573**.
 
 Depth is the one figure that got worse: 118 mm against Mural's 79, and the plunger's rail is what
 sets it. It is a 20 × 14 mm rail at x ≈ 0, so it adds nothing to the silhouette the belts see,
 and the pens' own 130 mm tails are still the deepest thing on the bot. But it is 40 mm more
 structure than Mural has, and it is the price of keeping the lift off the servo.
 
-**The centre of mass depends on how many pens are loaded.** Empty, the bot is 0,514 kg with the
-centre of mass 10,7 mm down — within a millimetre of Mural's figure. Full, it is 0,574 kg and
-17,6 mm. That is a 6,9 mm swing in a quantity the tilt model uses, so either the magazine always
-runs full (blanks in the unused slots, which is the cheap answer) or `axesToCenterOfMass` has to
-follow the loadout. Decide before calibrating, because calibrating with three pens and plotting
-with four puts the error straight into γ.
+Width is now set by the **chassis**, not by the board: 132 against the board's 120. That is new —
+the ring board was ⌀144 and stuck 6 mm out past the plate on each side.
+
+**The centre of mass depends on how many pens are loaded.** Empty, the bot is 0,492 kg with the
+centre of mass 19,7 mm down. Full, it is 0,573 kg and 27,7 mm. That is an **8,0 mm swing** in a
+quantity the tilt model uses, so either the magazine always runs full (blanks in the unused slots,
+which is the cheap answer) or `axesToCenterOfMass` has to follow the loadout. Decide before
+calibrating, because calibrating with three pens and plotting with four puts the error straight
+into γ.
+
+**What a fifth or sixth station would cost**, asked of the model on 2026-11-23 once the four
+hidden fours were out of it (§7.3): about 20 g per station — pen 15, return spring 3,4, collar
+1,15, two guide rings 0,6 — plus some 2,5 g of drum, all of it at −76,5. Six pens would be 618 g
+with the centre of mass 31 mm down, so the bot would hang *better*, and pay with 8 % more belt
+tension, pad force and belt stretch. The geometric limit is **eight**, set by the ⌀24 collars:
+at nine the chord between neighbouring stations is 24,97 mm and they foul. The arms of the two
+discs merge at the hub from seven on. Nothing else binds — see §7.3 for why the index drive gets
+easier rather than harder.
 
 The pulley in `hardware/stl` is not Mural's — ⌀20 hub, 22 mm long against Mural's ⌀13 and 14 mm.
 Same pitch circle, so `pulleyDiameter` is untouched, but the motor's mounting face moves from 51
@@ -924,19 +975,22 @@ reaches the shaft, the other does not.
 
 ### 7.8 Left to build
 
-- **Hardware:** the motor carrier for the taller pulley, the board's cut-outs once its connector
-  positions are known, and a lid over the board bay. Drawn and exporting, eleven parts: chassis,
-  magazine and its fit gauge, Geneva wheel and crank, core bracket and core wheel, collar, roller
-  bracket, plunger rail and carrier.
-- **Where the cable goes out** — §7.9, and the one row the clearance report still marks OFFEN.
+- **Hardware:** the motor carrier for the taller pulley, and the board's cut-outs once its
+  connector positions are known. Drawn and exporting, eleven parts: chassis, magazine and its
+  fit gauge, Geneva wheel and crank (the test pair; the working wheel is part of the drum),
+  core bracket, collar, roller bracket, plunger rail and carrier, and the POM guide ring.
 - **Order and measure the springs** (§7.4). Both are specified by rate rather than by part
   number, and the pen force of 2,05 N is a calculation with an assumed μ in it. A kitchen scale
   against the pen settles it; `ZUG_RATE` is the number that then moves.
-- **Lay the board out as the ring** (§7.9). Both rectangular KiCad projects, 85 × 60 and 80 × 80,
+- **Lay the board out** (§7.9): 120 × 108 with a ⌀93 hole, the USB-C socket at the bottom on
+  x = 0 and the XIAO in a bottom corner. Both rectangular KiCad projects, 85 × 60 and 80 × 80,
   are superseded by it and neither is ordered. The geometry model has the outline, the five M2,5
   mounting points on r 48 and the three holes the roller posts come through; the layout itself is
   from scratch. Keep the PCA9685 — there is no spare GPIO without it — and drop two of the four
   servo connectors.
+- **Decide the station count before the drum is printed.** The Geneva wheel is part of the drum
+  now, so four is committed at print time; going to six later costs the drum and the crank, two
+  prints and about 50 g of ABS. §7.3 has what it would cost and §7.7 what it would weigh.
 - **The motor carrier** carries two things besides the motor: the belt idler (§7.10) and the
   chute that leads the slack run outboard past the magazine.
 - **Board.h:** four PCA9685 channels instead of `SERVO_PWM`, `PEN_INDEX` on GPIO10 as an ADC input,
@@ -966,23 +1020,59 @@ by itself, so gravity keeps it on x = 0 for free.
 its USB-C edge at the bottom, which is what the layout was drawn for. A cable leaving there runs
 down the line x = 0, and the carousel is centred on x = 0 too: the collars sweep a circle of
 r 48,5 about (0, −76,5), so the cable meets it at z = −28 and is inside it by 51 mm — it would be
-wound onto the pens at the first index. That is `USB-Kabel frei vom Karussell`, the one row the
+wound onto the pens at the first index. That was `USB-Kabel frei vom Karussell`, the one row the
 report marks OFFEN, at −51 mm against the 2 mm it needs.
 
-**Resolved on 2026-11-23: the board became a ring.** Not a rectangle above the motors but a C
-round the carousel, inner radius 46,5 and outer 62 beside the pulleys, 72 at the bottom, open
-±30° at the top where the plunger rail is. The USB socket sits at the bottom of it on x = 0,
-facing down, 20,5 mm below the lowest thing the carousel sweeps — so the cable leaves downwards
-on the centre line and hangs there by itself. No channel, no pigtail, no counterweight. The
-width is not constant because it need not be: narrow where the motor carriers are, 25,5 mm wide
-at the bottom where the XIAO goes. 7 372 mm² of copper against the ~4 750 the parts need, and
-the inner edge lands exactly on the chassis lobe's rim, so it bolts to a closed ring at five
-points and only cantilevers outwards.
+**Resolved on 2026-11-23: the board moved down around the carousel.** Not a rectangle above the
+motors but a plate with a ⌀ 93 hole in it, hung round the drum and bolted at five points onto the
+chassis lobe’s rim. The USB socket sits at the bottom of it on x = 0, facing down, 12,5 mm below
+the lowest thing the carousel sweeps — so the cable leaves downwards on the centre line and hangs
+there by itself. No channel, no pigtail, no counterweight.
 
-It also pays twice over: about 35 g move from z +55 to the magazine's own height, which takes
-`axesToCenterOfMass` from 17,9 to roughly 26,5 mm and the righting moment up by 42 %, and the
+It also pays twice over: 38 g move from z +55 to below the magazine, which takes
+`axesToCenterOfMass` from 17,6 to **27,7 mm** and the righting moment up by **57 %**, and the
 chassis loses the 60 mm of plate it carried above the motors — `CHASSIS_TOP` goes from 88 to 40,
 with the third wall pad moving down to z 32.
+
+**And the outline is a rectangle, not a ring.** Drawn as a C of varying width first, because the
+carousel is round and so is the lobe it bolts to. That was the wrong instinct, for three reasons,
+and the first is the one that decides it:
+
+* **JLC bills the bounding box, not the copper.** The C was ⌀ 144 and 125,7 tall: 18 100 mm² of
+  order area carrying 7 373 mm² of board. The rectangle is 120 × 108 = 12 960 carrying 5 878.
+  Same parts, **28 % less billed area**. The board was never the cheap part of this bot — that
+  is the components and the assembly — so outline is the one lever on it that costs nothing.
+* **The corners are where a rectangle has material and a ring has none.** The XIAO is
+  21,1 × 17,8 and it is the biggest single footprint on the board. On the ring it fitted only at
+  the bottom on x = 0, which is exactly where the USB socket has to be, and it was what forced
+  the ring to 25,5 mm wide down there. In a corner it sits with 8,3 mm to the hole, and the
+  bottom band then only has to carry the socket: 17,5 mm instead of 25,5.
+* **A C routes badly.** Every net that has to cross from one side to the other goes the long way
+  round, and the two ends of the C carry nothing.
+
+| | ring (C) | rectangle |
+|---|---|---|
+| outline | ⌀ 144, open ±30° at the top | 120 × 108, R5 corners |
+| order area | 18 100 mm² | **12 960 mm²** |
+| copper | 7 373 mm² | 5 878 mm² (needed ≈ 4 750) |
+| bottom band on x = 0 | 25,5 mm | 17,5 mm |
+| bot’s width | 144 mm — the board stuck out past the plate | 132 mm — the chassis sets it again |
+| bot’s lower edge | z −148,5 | z −140,5 |
+
+The ears the C had at the top went with it, and they cost nothing, because what the opening
+between them was avoiding is not above them: **the plunger rail starts at r 50 and the motor
+bodies stop at z −21**, so a straight top edge at z = CAR_Z + 44 passes under both, with 6 and
+11,4 mm to spare. It needs no notch for either, which is what lets the top edge run straight out
+to x = ±60. Three new rows say so, and a fourth says why the outline is free in x/z at all:
+**the board’s plane is 28 mm in front of the belt plane.** That is the real reason this plate may
+be 120 mm wide at a height where the slack belt is falling past at x = ±60.
+
+The hole reaches 2,5 mm past the top edge, so the board is a U rather than a closed annulus.
+That costs nothing: nothing needs the material above the carousel, and the two arms of the U
+meet round the bottom, where every part is.
+
+It could still grow to 132 mm wide for free — that is where the chassis already is — if the
+layout runs out of copper. Worth knowing before routing starts, not before.
 
 The three ways out that were on the table before, kept because the reasoning is what chose the
 ring:

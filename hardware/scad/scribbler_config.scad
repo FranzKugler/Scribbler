@@ -30,6 +30,8 @@
 AXIS_DX        = 89.50;   // [K] pulleyAxisDistance, centre to centre
 BELT_Y         = 41.00;   // [K] midPulleyToWall: belt plane to the wall
 PULLEY_D       = 10.14926;// [K] pulleyDiameter, effective, belt included
+PULLEY_TEETH   = 16;      // [K] GT2, 16 teeth - and nothing to do with GEN_N,
+                          //   which is what the wrap echo used to multiply
 MASS_BASE      = 0.55;    // [K] massKg, Mural's bot as it stands
 COM_BELOW_AXES = 10.0;    // [K] axesToCenterOfMass
 
@@ -275,6 +277,12 @@ function station_xz(i, rot = 0) =
     let(a = station_angle(i) + rot)
     [CAR_R * sin(a), CAR_Z + CAR_R * cos(a)];
 
+// Straight-line distance between two neighbouring stations, at any radius
+// about the magazine axis. Whatever sits on every station - a collar, a
+// spring seat, an arm - has to fit inside it, so this is what the station
+// count costs, and it is why the checks below may not carry a literal four.
+function station_chord(r) = 2 * r * sin(180 / PEN_COUNT);
+
 // --------------------------------------- parts drawn in the bot's x/z plane ---
 //
 // A plate whose 2D profile is drawn with the bot's z as its own y, and then
@@ -300,13 +308,26 @@ function station_part_angle(i, rot = 0) = -(station_angle(i) + rot);
 
 // ------------------------------------------------------- the index drive ----
 //
-// [D] Four slots, one step per station. The whole crank assembly has to stay
-// inside the ring the pen shafts leave free, which is what sizes it:
+// [D] One slot per station, one crank turn per step. The whole crank assembly
+// has to stay inside the ring the pen shafts leave free, which is what sizes
+// it:
 //     GEN_A + GEN_CRANK + GEN_PIN_D/2 + GEN_RIM  <=  CAR_R - PEN_D/2 - PEN_CL
-GEN_N          = 4;
+// and with a and r substituted that is R * tan(45 + 90/n) + 3 <= 31. The
+// factor falls from 2,414 at n = 4 to 1,732 at n = 6: more slots make the
+// drive SMALLER, and GEN_R = 11 is 98 % of what four slots allow. Four is the
+// tightest this drive ever is.
+GEN_N          = PEN_COUNT;            // one slot per station, always
 GEN_R          = 11.0;                 // wheel radius = where the pin enters
-GEN_A          = GEN_R * sqrt(2);      // centre distance, 14.142 for n = 4
-GEN_CRANK      = GEN_R;                // crank radius, equal to R for n = 4
+// Neither of these is free. Tangential entry of the pin - the whole point of
+// a Geneva - needs the crank arm perpendicular to the slot at the moment it
+// enters, which fixes both from R and the slot count:
+//     a = R / cos(180/n)      r = R * tan(180/n)
+// At n = 4 the two collapse into R*sqrt(2) and R, and that is how they stood
+// here until 2026-11-23: as the coincidence, not as the formula. The model
+// then could not be asked what a fifth or sixth station would cost, because
+// four was written into it as a number in four places. This was one.
+GEN_A          = GEN_R / cos(180 / GEN_N);
+GEN_CRANK      = GEN_R * tan(180 / GEN_N);
 GEN_PIN_D      = 3.0;                  // steel pin
 GEN_LOCK_R     = 6.5;                  // locking disc on the crank
 GEN_RIM        = 1.5;                  // material around the pin
@@ -341,7 +362,7 @@ function crank_xz() = [GEN_A * sin(GEN_DIR), CAR_Z + GEN_A * cos(GEN_DIR)];
 // shallower rather than steeper.
 HUB_OD         = 20.0;    // between the discs, where there is room
 // Behind the rear disc the hub has to pass through the Geneva wheel, whose
-// slots bottom out at GEN_A - GEN_R = 4,56 from the axis. Hence the step.
+// slots bottom out at slot_bottom() = 4,56 from the axis. Hence the step.
 // HUB_STUB_OD is gone with the stub: the Geneva wheel is part of the drum.
 RIM_W          =  6.0;    // radial width of the rear disc's roller track
 ARM_W          =  9.0;    // hub to sleeve, in each disc; also carries a magnet
@@ -529,84 +550,132 @@ function pad_to_post() =
 
 // --------------------------------------------------------- the board -------
 //
-// [D] A C round the carousel, not a rectangle above the motors. Three
-// reasons, in order of weight:
+// [D] Round the carousel, not above the motors. Three reasons, in order of
+// weight:
 //
 //   * the USB socket then sits at the bottom on x = 0, so the cable the bot
 //     is powered through leaves downwards and hangs there by itself - no
 //     channel, no pigtail, no counterweight, and no roll bias (PLAN 7.9);
 //   * about 35 g move from z +55 down to the magazine's own height, which
-//     takes axesToCenterOfMass from 17,9 to 26,5 mm and the righting moment
+//     takes axesToCenterOfMass from 17,9 to 26,3 mm and the righting moment
 //     up by 42 %;
 //   * the bot loses the 60 mm of height the old board needed above the
 //     motors and gains 24 at the bottom.
 //
-// The width is not constant, because it need not be: it is a printed circuit
-// and the outline is free. Narrow beside the pulleys, where the two motor
-// carriers and their idlers are, and wide at the bottom where nothing is -
-// which is where the XIAO goes. The inner edge sits over the chassis lobe's
-// rim, so the board bolts to a closed ring and only cantilevers outwards.
+// [D] And it is a RECTANGLE with a round hole in it, not a C of varying
+// width. Drawn as a C first, because the carousel is round and the chassis
+// lobe it bolts to is round, and a ring looked like the honest answer. It is
+// not, for three reasons:
+//
+//   * JLC bills the bounding box, not the copper. A C of ⌀144 is 18 100 mm2
+//     of order area for 7 400 of board; this rectangle is 12 960 for 6 200.
+//     Same parts, 28 % less billed.
+//   * the corners are where a rectangle has material and a ring has none,
+//     and they are the only places on this board big enough to take the XIAO
+//     without eating the whole width;
+//   * a C routes badly. Every net that has to get from one side to the other
+//     goes the long way round, and the two ends of the C carry nothing.
+//
+// The ears the C had at the top are gone with it, and they cost nothing,
+// because what they were avoiding was never above them: the plunger rail
+// starts at r 50 and the motors stop at z -21, so a straight top edge at
+// z = CAR_Z + 44 passes under both. That is the whole reason the outline may
+// be straight all the way out to x = +-60 - and the reason it may be that
+// wide at all is that the board's plane is 28 mm in front of the belts.
 //
 // [S] The XIAO is 21,14 x 17,78 x 4,42, measured from the vendor STEP in
-// hardware/pcb/libs/3dmodels. It is the one part that sets the width.
+// hardware/pcb/libs/3dmodels. It is the one part that sets a local width.
 //
 // What this supersedes: the two rectangular KiCad projects, 85 x 60 and
 // 80 x 80. Neither is ordered. Re-laying the board out is PLAN 7.8.
-RING_RI        = 46.5;    // inner; the front disc is r 44,2 at this depth
-RING_RO_SIDE   = 62.0;    // beside the pulleys, where the carriers are
-RING_RO_BOT    = 72.0;    // at the bottom
-RING_OPEN      = 30.0;    // half the opening at the top: the plunger rail
-RING_RAMP      = 75.0;    // |phi| at which it has reached its full width
-RING_HOLES     = [60, 120, 180, 240, 300];   // clear of pads and roller posts
-RING_HOLE_R    = 48.0;    // on the lobe's rim
-RING_HOLE_D    =  2.6;    // M2.5
-POST_CLEAR     = 12.0;    // the hole the chassis's roller posts come through
-BOSS_RING_D    =  9.0;    // the standoffs the ring board sits on
-BOARD_T        =  1.6;    // [S] JLC04161H-7628, four layers
-BOARD_STANDOFF =  6.0;    // chassis back face to the board
+BOARD_W        = 120.0;   // [D] overall width. The chassis is 132 wide, so
+                          //   the board never sets the bot's silhouette; it
+                          //   could grow to 132 for free if copper runs short.
+BOARD_UP       =  44.0;   // [D] top edge above the magazine axis. Under the
+                          //   motors (z -21) and under the plunger rail
+                          //   (r 50), so the edge needs no notch for either.
+BOARD_DOWN     =  64.0;   // [D] bottom edge below it. Set by what has to fit
+                          //   between the hole and the edge on x = 0: the
+                          //   USB-C receptacle, 17,5 mm of band.
+BOARD_FILLET   =   5.0;   // the four corners; the lower two are the lowest,
+                          //   outermost point of the whole bot
+BOARD_HOLE_R   =  46.5;   // the carousel's hole, ⌀93; the front disc is
+                          //   r 44,2 at this depth
+BOARD_BOLT_A   = [60, 120, 180, 240, 300];   // clear of pads and roller posts
+BOARD_BOLT_R   =  48.0;   // on the chassis lobe's rim
+BOARD_BOLT_D   =   2.6;   // M2.5
+POST_CLEAR     =  12.0;   // the hole the chassis's roller posts come through
+BOARD_BOSS_D   =   9.0;   // the standoffs the board sits on
+BOARD_T        =   1.6;   // [S] JLC04161H-7628, four layers
+BOARD_STANDOFF =   6.0;   // chassis back face to the board
 
-// The outer radius at a given angle, from +z towards +x like everything
-// else. undef inside the opening, where there is no board at all.
-function ring_ro(phi) =
-    let(a = abs(((phi + 180) % 360) - 180))
-    a < RING_OPEN ? undef
-  : a >= RING_RAMP ? RING_RO_BOT
-  : RING_RO_SIDE + (RING_RO_BOT - RING_RO_SIDE)
-                   * (a - RING_OPEN) / (RING_RAMP - RING_OPEN);
+function board_h()     = BOARD_UP + BOARD_DOWN;
+function board_order() = BOARD_W * board_h();     // what JLC bills
+function board_band()  = BOARD_DOWN - BOARD_HOLE_R;   // material on x = 0
 
-function sum_list(v, i = 0) = i >= len(v) ? 0 : v[i] + sum_list(v, i + 1);
+// Half-width of the hole at a height z above the axis - and so how much of
+// the top and bottom edges is edge and how much is hole.
+function board_hole_half(z) = abs(z) >= BOARD_HOLE_R ? 0
+    : sqrt(BOARD_HOLE_R * BOARD_HOLE_R - z * z);
 
-// Copper area, integrated over the outline in one-degree steps. It is in the
-// report because it is the number that says whether the parts fit at all.
-function ring_area() =
-    sum_list([for (a = [RING_OPEN + 0.5 : 1 : 180])
-        let(r = ring_ro(a))
-        is_undef(r) ? 0 : 2 * 0.5 * (r * r - RING_RI * RING_RI) * PI / 180]);
+// The circular cap the top edge cuts off the hole, at height d above the
+// axis. acos is in degrees here, hence the conversion.
+function board_cap(d) = d >= BOARD_HOLE_R ? 0
+    : BOARD_HOLE_R * BOARD_HOLE_R * acos(d / BOARD_HOLE_R) * PI / 180
+      - d * sqrt(BOARD_HOLE_R * BOARD_HOLE_R - d * d);
 
-function board_y()    = CHASSIS_Y + CHASSIS_T + BOARD_STANDOFF;
-function ring_holes() = [for (a = RING_HOLES)
-    [RING_HOLE_R * sin(a), CAR_Z + RING_HOLE_R * cos(a)]];
+// Copper area: the rectangle, less the part of the hole that is inside it,
+// less the three post holes. A shade pessimistic - the post hole at 165 deg
+// overlaps the carousel's hole and is counted twice - and the fillets are
+// ignored, which is 20 mm2 the other way. It is in the report because it is
+// the number that says whether the parts fit at all.
+function board_area() =
+    board_order()
+  - (PI * BOARD_HOLE_R * BOARD_HOLE_R - board_cap(BOARD_UP))
+  - ROLLER_N * PI * POST_CLEAR * POST_CLEAR / 4;
+
+function board_y()     = CHASSIS_Y + CHASSIS_T + BOARD_STANDOFF;
+function board_bolts() = [for (a = BOARD_BOLT_A)
+    [BOARD_BOLT_R * sin(a), CAR_Z + BOARD_BOLT_R * cos(a)]];
 
 // [D] Where the three things that stand out go. The socket is the one that
 // is not free: it has to be at the bottom on x = 0, facing down, or the
-// whole point of the ring is gone.
-BOARD_USB_E   =   3.00;   // socket centre in from the ring's bottom edge
-BOARD_SD_A    = 150.00;   // the card slot, round on the left where it is reachable
-BOARD_XIAO_A  = 180.00;   // the XIAO at the bottom, where the ring is widest
+// whole point of putting the board down here is gone. The other two go in
+// the bottom corners, which is the area the rectangle bought.
+BOARD_USB_E   =   3.00;   // socket centre in from the bottom edge
+BOARD_USB_L   =   9.00;   // [S] how far its footprint reaches in from it
 // [S] the XIAO, from the vendor STEP: board, with the USB shell overhanging
 XIAO          = [21.14, 17.78, 4.42];
+SDCARD        = [14.00, 14.50, 1.90];   // [S] the push-push socket, J9
 USB_CABLE_D   =   5.00;   // [S] a USB-C cable behind its moulded strain relief
+BOARD_EDGE    =   4.00;   // keep-out from any outline, for the router
 
-/** The USB socket's mouth in the bot's frame (x, z): bottom of the ring,
- *  dead centre, facing down. */
-function usb_xz() = [0, CAR_Z - RING_RO_BOT + BOARD_USB_E];
+/** Centre of the XIAO: hard into the bottom right corner. */
+function board_xiao_at() =
+    [ BOARD_W / 2 - BOARD_EDGE - XIAO[0] / 2,
+     -BOARD_DOWN + BOARD_EDGE + XIAO[1] / 2];
 
-/** It leaves downwards. That is the whole point of the ring. */
+/** Centre of the card socket: on the left edge, where a card is reachable
+ *  and where the hole has already curved away from the side. */
+function board_sd_at() =
+    [-BOARD_W / 2 + BOARD_EDGE + SDCARD[0] / 2, -20.0];
+
+/** How much room the bottom corner leaves the XIAO: the distance from its
+ *  inner corner to the carousel's hole. A ring had nothing here. */
+function board_corner_free() =
+    norm([BOARD_W / 2 - BOARD_EDGE - XIAO[0], BOARD_DOWN - BOARD_EDGE - XIAO[1]])
+    - BOARD_HOLE_R;
+
+/** The USB socket's mouth in the bot's frame (x, z): bottom edge, dead
+ *  centre, facing down. */
+function usb_xz() = [0, CAR_Z - BOARD_DOWN + BOARD_USB_E];
+
+/** It leaves downwards. That is the whole point of the board being here. */
 function usb_dir() = -1;
 
 // The cable hangs straight down from the socket, so all it needs is for the
 // socket to be clear below everything the carousel sweeps - which it is, by
-// the width of the ring's bottom. This was the open check of PLAN 7.9.
+// the width of the bottom band. This was the open check of PLAN 7.9.
 function usb_cable_free() = (CAR_Z - collar_sweep()) - usb_xz()[1];
 
 // --------------------------------------------------------------- servos -----
@@ -836,7 +905,10 @@ function collar_sweep() = CAR_R + COLLAR_OD / 2;
 // The return spring's working lengths, from the rear disc to the collar.
 function ret_gap_draw() = COLLAR_Y - (PLATE_REAR_Y + PLATE_T);
 function ret_gap_free() = ret_gap_draw() + PEN_LIFT;
-function slot_bottom()  = GEN_A - GEN_R;
+// How close to the wheel's axis the pin gets: it is nearest on the line of
+// centres, so a - r. a - R is the same number only at n = 4 (the third hidden
+// four), and it was the one row that failed when PEN_COUNT was turned up.
+function slot_bottom()  = GEN_A - GEN_CRANK;
 // With the Geneva wheel part of the magazine there is no stub through its
 // bore any more; the only thing inside the slot bottoms is the mast's own
 // clearance bore, which is why this check went from 1,06 mm to 1,56.
@@ -872,7 +944,9 @@ CHECKS = [
     ["Laufrollen im Gehaeuse",                SHELL_W / 2 - (ROLLER_AT + ROLLER_R), MARGIN],
     ["Indexantrieb hinter dem Rueckteller",   (GEN_Y - GEN_W - GEN_GAP) - (PLATE_REAR_Y + PLATE_T), MARGIN],
     ["Buende frei an den Motoren vorbei",     sweep_vs_motors(COLLAR_OD / 2), MARGIN],
-    ["Buende frei voneinander",               CAR_R * sqrt(2) - COLLAR_OD,    MARGIN],
+    ["Buende frei voneinander",      station_chord(CAR_R) - COLLAR_OD,        MARGIN],
+    ["Federsitze frei voneinander",  station_chord(CAR_R) - RET_SEAT_D,       MARGIN],
+    ["Arme getrennt an der Nabe",    station_chord(HUB_OD / 2) - ARM_W,       0.5],
     ["Buende hinter den Laufrollenboecken",   COLLAR_Y - ROLLER_Y1,           MARGIN],
     // the plunger: the whole mechanism in five clearances
     ["Stoesselpad ausserhalb der Schaftbahn", PLU_PAD_R0 - (CAR_R + PEN_OR),  MARGIN],
@@ -953,14 +1027,21 @@ CHECKS = [
     // the corridor is a rule about the quadrant ABOVE the pulley axes, and
     // the belt is still 19 mm off the wall at the bot's own edge even with
     // the anchors as close as d = 600. The board sits at y 11.
-    ["Platine frei vom Frontteller",          RING_RI - PLATE_R,                       2],
-    ["Platine frei von der Pulleyachse",
-        norm([AXIS_DX / 2, CAR_Z]) - RING_RO_SIDE,                                     20],
-    ["Platinenloch auf dem Lobe-Rand",        RING_HOLE_R - (CHASSIS_R_LOW - CHASSIS_RIM), 2],
-    ["Platinenloch unter der Platine",        RING_HOLE_R - RING_RI,                   1],
-    ["Ringbreite nimmt den XIAO auf",         (RING_RO_BOT - RING_RI) - XIAO[1],       4],
+    ["Platine frei vom Frontteller",          BOARD_HOLE_R - PLATE_R,                  2],
+    // These three are why the outline may be a straight-sided rectangle at
+    // all. The board's plane is 28 mm in front of the belts, its top edge is
+    // below the motor bodies, and it is below the plunger rail's inner face -
+    // so nothing above the magazine axis has to be cut around.
+    ["Platine vor der Gurtebene",             BELT_Y - (board_y() + BOARD_T),         10],
+    ["Platine unter den Motoren",             (-CAR_Z - BOARD_UP) - MOTOR_BODY / 2,    2],
+    ["Platine unter der Stoesselschiene",     PLU_RINNER - BOARD_UP,                   2],
+    ["Platine schmaler als das Chassis",      CHASSIS_X_WING - BOARD_W / 2,            0],
+    ["Platinenloch auf dem Lobe-Rand",        BOARD_BOLT_R - (CHASSIS_R_LOW - CHASSIS_RIM), 2],
+    ["Platinenloch unter der Platine",        BOARD_BOLT_R - BOARD_HOLE_R,             1],
+    ["Unterkante traegt die USB-Buchse",      board_band() - BOARD_USB_L,              4],
+    ["Ecke nimmt den XIAO auf",               board_corner_free(),                     4],
     ["Platinenstuetzen frei von Pfosten und Pads",
-        2 * RING_HOLE_R * sin(15 / 2) - (BOSS_RING_D + PAD_D) / 2,                     2],
+        2 * BOARD_BOLT_R * sin(15 / 2) - (BOARD_BOSS_D + PAD_D) / 2,                   2],
     ["Oberes Pad ueber den Motoren",          (32 - PAD_D / 2) - MOTOR_BODY / 2,       2],
     ["Oberes Pad auf der Platte",             CHASSIS_TOP - (32 + PAD_D / 2),          2],
     ["USB-Buchse unter dem Karussell",        usb_cable_free(),                        5],
@@ -985,14 +1066,15 @@ module report() {
              " N (Ziel ", PEN_FORCE, ")"));
     echo(str("  Gurt: Umschlingung ", round(belt_wrap(BELT_ALPHA_MIN)), " bis ",
              round(belt_wrap(BELT_ALPHA_MAX)), " Grad, also ",
-             r2(belt_wrap(BELT_ALPHA_MIN) / 360 * GEN_N * 4), " bis ",
-             r2(belt_wrap(BELT_ALPHA_MAX) / 360 * GEN_N * 4),
+             r2(belt_wrap(BELT_ALPHA_MIN) / 360 * PULLEY_TEETH), " bis ",
+             r2(belt_wrap(BELT_ALPHA_MAX) / 360 * PULLEY_TEETH),
              " von 16 Zaehnen (ohne Lager ",
              r2(belt_wrap_bare(BELT_ALPHA_MAX) / 360 * 16), " bis ",
              r2(belt_wrap_bare(BELT_ALPHA_MIN) / 360 * 16), ")"));
-    echo(str("  Platine: Ringflaeche ", round(ring_area()), " mm2, ",
-             r2(RING_RO_BOT - RING_RI), " mm breit unten und ",
-             r2(RING_RO_SIDE - RING_RI), " an den Seiten (gebraucht ~4750)"));
+    echo(str("  Platine: ", r2(BOARD_W), " x ", r2(board_h()), " mm Rechteck, Loch ",
+             r2(2 * BOARD_HOLE_R), ", Band unten ", r2(board_band()), " mm; Kupfer ",
+             round(board_area()), " mm2 (gebraucht ~4750), Bestellflaeche ",
+             round(board_order()), " mm2"));
     for (c = CHECKS)
         echo(str(c[1] >= c[2] ? "  OK    " : (c[3] ? "  OFFEN " : "  FAIL  "),
                  c[0], ": ", round(c[1] * 100) / 100, " mm (gefordert ", c[2], ")"));

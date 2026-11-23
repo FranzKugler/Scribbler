@@ -15,9 +15,9 @@ converter in the Jobs tab that writes those jobs. None of it has run on hardware
 **Phase 8, the four-pen changer, is drawn** (PLAN.md section 7). What exists of it: the collision
 model in [hardware/scad](hardware/scad) with eleven printable parts — chassis, magazine, Geneva
 wheel and crank, core bracket, collar, roller bracket, plunger rail and carrier — all exporting,
-and an assembly view of the same parts in colour (`assembly.scad`); 74 clearance checks, all
-passing and none marked open — how the power cable leaves the bot, PLAN.md §7.9; and
-`Kinematics::Geometry::penBelowAxes`, which the changer needs and which nothing sets yet.
+and an assembly view of the same parts in colour (`assembly.scad`); 80 clearance checks, all
+passing and none marked open; and `Kinematics::Geometry::penBelowAxes`, which the changer needs
+and which nothing sets yet.
 **Nothing has been printed or built**, no spring has been ordered, and no firmware knows about
 any of it.
 
@@ -306,12 +306,18 @@ document; this is what must not be broken from elsewhere.
   up on the next run.
 - **The cable is part of the geometry.** The bot is powered through the board's USB-C socket the
   whole time it runs, and the cable has to leave on x = 0: 25 g of free tail at x = 55 is
-  13,5 N·mm of roll against 119 N·mm of righting moment, so 6,5° of tilt and 4,9 mm at the pen,
-  and it varies with how much cable hangs. That is what made the board a **ring round the
-  carousel** with its socket at the bottom on the centre line — PLAN.md §7.9.
+  13,5 N·mm of roll against 156 N·mm of righting moment, and it varies with how much cable hangs.
+  That is what put the board **below the carousel**, a 120 × 108 plate with a ⌀93 hole in it and
+  its socket at the bottom on the centre line — PLAN.md §7.9. Its outline is free in x and z only
+  because its plane is 28 mm in front of the belts; that is a check, not an assumption.
 - **Every clearance is a check, not a comment.** Adding a part means adding its line to `CHECKS`.
   The report says why each number is what it is, and three real collisions have already been
   caught by it that reading the drawing did not.
+- **No check may carry a literal `4`.** Four pens is `PEN_COUNT` and nothing else. The Geneva's
+  `a` and `r`, its slot bottom and the collar-to-collar chord each held the number implicitly,
+  as `tan 45° = 1`, until 2026-11-23 — all four right at four stations, and all four reasons the
+  model could not be asked what a sixth would cost. Same rule for the other counts:
+  `ROLLER_N`, `PULLEY_TEETH`.
 - Bought parts draw as measured primitives by default; the vendor meshes in `hardware/stl` are
   opt-in through `VIT_STL`, and `VIT_FIX` holds the transform onto each module's stated datum.
 

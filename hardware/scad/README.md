@@ -71,7 +71,7 @@ openscad -o magazine.stl --export-format binstl -D PART='"magazine"' hardware/sc
 ```
 
 `magazine.scad` also has `PART="gauge"`: one sleeve at three bores, nominal and ±0,15. Print that
-before the drum and set `PEN_FIT` from whichever slides without rattling.
+before the drum and set `SLEEVE_BORE` from whichever takes a guide ring without rattling.
 
 `geneva.scad` has `PART="wheel"` and `PART="crank"`. Print that pair before anything else is
 built and turn it by hand. At R = 11 the flank clearances are about 0,25 mm; if a printer cannot
@@ -137,13 +137,40 @@ x = ±44,75 while it is anywhere near the belt plane. Behind the belt plane (y >
 front of it the limit does not apply, which is what lets the roller brackets sit at radius 54 —
 and what lets the chassis be 132 mm wide at y = 2…5, where no belt ever is.
 
-**And the board is centred on the same x = 0 as the carousel**, which is what makes its USB-C
-socket a geometry question and not a wiring one: anything leaving the board downwards is on the
-magazine's axis. That is the open check.
+**And the board hangs below all of it, 28 mm in front of the belts.** That clearance in y is what
+frees its outline in x and z: it is a 120 × 108 plate with a ⌀93 hole for the carousel, and its
+straight top edge at z = −32,5 passes under both the motor bodies (z −21) and the plunger rail
+(r 50), so it needs no notch for either and may run straight out to x = ±60. Its USB-C socket is
+at the bottom on x = 0, facing down — that is not styling, it is what keeps the power cable off
+the carousel, and PLAN.md §7.9 is the whole argument.
 
 **And the 47 mm between the motor bodies.** Anything at |x| < 23,6 may pass through the motors'
 depth, y 50…72. The plunger's rail lives there, and so does its servo — just behind the motors,
 3,1 mm clear of the right one's rear tabs.
+
+## How many pens
+
+Four, and `PEN_COUNT` is the only place that says so. It was not always: until 2026-11-23 the
+number four sat in the model four more times, as the coincidence `tan 45° = 1`, in the Geneva's
+centre distance (`GEN_R·√2`) and crank radius (`GEN_R`), in the slot's inner end (`a − R` rather
+than `a − r`), and in the check that keeps neighbouring collars apart (`CAR_R·√2`). None of them
+drew a wrong part — at four stations all four are right. What they did was make the model unable
+to answer a question about itself: turn `PEN_COUNT` up and exactly one row failed, and it was
+the broken formula, not the real limit.
+
+They are formulas now, and two checks were added that nothing had ever needed
+(`Federsitze frei voneinander`, `Arme getrennt an der Nabe`), so the question can be asked:
+
+```
+openscad -o x.csg -D STRICT=false -D PEN_COUNT=6 scribbler_geometry.scad
+```
+
+Six is clean. Seven fails on the arms, nine on the collars — **eight is the limit**, and it is
+the ⌀24 collars, which at nine stations are 0,03 mm short of their margin. PLAN.md §7.3 has the
+table and the reason the index drive gets *easier* with more slots rather than harder; §7.7 has
+what the extra mass does.
+
+The slot count is committed when the drum is printed, because the Geneva wheel is part of it.
 
 ## Mass
 
@@ -162,11 +189,13 @@ and put each part at its own height: the STL's own y is the bot's z for the chas
 magazine and its satellites sit at CAR_Z = −76,5, and the plunger's parts at
 CAR_Z + PLU_R + their local z.
 
-As drawn the bot is **574 g with the centre of mass 17,6 mm below the axes** — 4 % heavier than
-Mural and hanging more stably, because this chassis is lighter than Mural's two shells by about
-what the magazine, its pens and the plunger weigh together. Printed parts are 68 g of it. The
-full budget is in PLAN.md §7.7, including the part that matters most: the centre of mass moves
-6,9 mm between an empty magazine and a full one.
+As drawn the bot is **573 g with the centre of mass 27,7 mm below the axes** — 4 % heavier than
+Mural and hanging considerably more stably, because this chassis is lighter than Mural's two
+shells by about what the magazine, its pens and the plunger weigh together, and because the
+board hangs below the carousel rather than above the motors. Printed parts are 65 g of it. The
+full budget is in PLAN.md §7.7, including the two things that matter most: the centre of mass
+moves 8,0 mm between an empty magazine and a full one, and the board's own height in the table
+is the outline's centroid, not a weighed part.
 
 ## Reading the report
 
@@ -189,8 +218,8 @@ of only reading about it.
 `OFFEN` is a clearance whose part has not been designed yet. It is reported and never asserted,
 so an unfinished corner cannot quietly pass as solved and cannot stop the rest rendering either.
 Mark one by adding `true` as the fourth field of its row in `CHECKS`, and say in the comment what
-is undecided. **There are none today** — all 74 rows are real. Two were open and both closed on
-2026-11-23: the power cable, by making the board a ring round the carousel with its socket at the
+is undecided. **There are none today** — all 80 rows are real. Two were open and both closed on
+2026-11-23: the power cable, by moving the board down around the carousel with its socket at the
 bottom on x = 0 (PLAN.md §7.9), and the belt's slack run, by leading it outboard on a chute
 instead of letting it fall where it leaves the pulley (§7.10).
 

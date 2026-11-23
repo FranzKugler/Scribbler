@@ -196,52 +196,49 @@ module pen_collar(od = COLLAR_OD, w = 7) {
 }
 
 // --------------------------------------------------------------------------
-// The own board: a C round the carousel, plus the three things on it that
-// stand out far enough to decide where a cable may go. The XIAO's envelope
-// is measured (hardware/pcb/libs/3dmodels); the other two come from the
-// footprints in hardware/pcb-85x60.
+// The own board: a rectangle with a round hole for the carousel, plus the
+// three things on it that stand out far enough to decide where a cable may
+// go. The XIAO's envelope is measured (hardware/pcb/libs/3dmodels); the
+// other two come from the footprints in hardware/pcb-85x60.
 //
 // Datum: centred on the MAGAZINE axis, x/y as the bot's x/z, copper plane at
 // z = 0 and components towards +z. Left handed like the printed plates, so
 // pcb() carries the one mirror that pays for it - the handedness note in
 // scribbler_config.scad says why.
 
-/** The outline, in the bot's x/z plane about the magazine axis. */
-module ring_2d(ri = RING_RI, step = 2) {
+/** The outline, in the bot's x/z plane about the magazine axis: a rounded
+ *  rectangle, the carousel's hole, and the three roller posts coming
+ *  through. The hole reaches past the top edge, so the board is a U - which
+ *  costs nothing, because nothing needs the material above the carousel and
+ *  the two arms of the U meet round the bottom, where everything is. */
+module board_2d() {
     difference() {
-        // a pac-man sector, so the opening at the top really is open once
-        // the inner circle comes out of it
-        polygon(concat([for (a = [RING_OPEN : step : 360 - RING_OPEN])
-                           let(r = ring_ro(a)) [r * sin(a), r * cos(a)]],
-                       [[0, 0]]));
-        circle(r = ri, $fn = 128);
-        // the three roller posts come through it
+        offset(r = BOARD_FILLET, $fn = 32)
+            translate([-BOARD_W / 2 + BOARD_FILLET, -BOARD_DOWN + BOARD_FILLET])
+                square([BOARD_W - 2 * BOARD_FILLET,
+                        board_h() - 2 * BOARD_FILLET]);
+        circle(r = BOARD_HOLE_R, $fn = 128);
         for (i = [0 : ROLLER_N - 1])
             let(f = roller_foot_xz(i))
                 translate([f[0], f[1] - CAR_Z]) circle(d = POST_CLEAR);
     }
 }
 
-/** A point on the ring, at an angle and a radius, in the pcb's own frame. */
-function ring_at(a, r) = [r * sin(a), r * cos(a)];
-
 module pcb() {
     mirror([0, 1, 0]) {
-        color([0.05, 0.33, 0.17]) linear_extrude(height = BOARD_T) ring_2d();
+        color([0.05, 0.33, 0.17]) linear_extrude(height = BOARD_T) board_2d();
         // J1, USB-C: at the bottom on x = 0, facing down, overhanging the edge
         color([0.76, 0.77, 0.79])
-            translate([-4.5, -(RING_RO_BOT - BOARD_USB_E) - 4.0, BOARD_T])
-                cube([9.0, 8.0, 3.3]);
-        // J9, microSD, round on the left where a card can be reached
+            translate([-4.5, -BOARD_DOWN - 4.0, BOARD_T]) cube([9.0, 8.0, 3.3]);
+        // J9, microSD, on the left edge where a card can be reached
         color([0.80, 0.80, 0.82])
-            translate(ring_at(BOARD_SD_A, (RING_RI + ring_ro(BOARD_SD_A)) / 2)
-                      - [7.0, 7.25])
-                translate([0, 0, BOARD_T]) cube([14.0, 14.5, 1.9]);
-        // U4, the XIAO, at the bottom where the ring is widest
+            translate(board_sd_at() - [SDCARD[0] / 2, SDCARD[1] / 2])
+                translate([0, 0, BOARD_T]) cube(SDCARD);
+        // U4, the XIAO, in the bottom right corner - the area the rectangle
+        // bought, and the only place on the board it fits whole
         color([0.12, 0.12, 0.14])
-            translate(ring_at(BOARD_XIAO_A, (RING_RI + RING_RO_BOT) / 2)
-                      - [XIAO[0] / 2, XIAO[1] / 2])
-                translate([0, 0, BOARD_T]) cube([XIAO[0], XIAO[1], XIAO[2]]);
+            translate(board_xiao_at() - [XIAO[0] / 2, XIAO[1] / 2])
+                translate([0, 0, BOARD_T]) cube(XIAO);
     }
 }
 

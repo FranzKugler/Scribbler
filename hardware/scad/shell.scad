@@ -117,8 +117,8 @@ module chassis_part() {
                     cylinder(d = POST_D, h = roller_foot_y() - CHASSIS_Y);
             }
             // standoffs for the ring board, on the lobe's own rim
-            for (h = ring_holes()) translate([h[0], h[1], 0])
-                cylinder(d = BOSS_RING_D, h = CHASSIS_T + BOARD_STANDOFF);
+            for (h = board_bolts()) translate([h[0], h[1], 0])
+                cylinder(d = BOARD_BOSS_D, h = CHASSIS_T + BOARD_STANDOFF);
             // the motors' mounting bosses: three each, see motor_bolts()
             for (b = motor_bolts())
                 translate([b[0], b[1], 0]) cylinder(d = BOSS_D, h = CHASSIS_T);
@@ -135,8 +135,8 @@ module chassis_part() {
         translate([0, CAR_Z, -PAD_H - 1])
             cylinder(d = MAST_OD + 0.1, h = CHASSIS_T + PAD_H + 6);
         // every bolt through the plate
-        for (h = ring_holes()) translate([h[0], h[1], -1])
-            cylinder(d = RING_HOLE_D, h = CHASSIS_T + BOARD_STANDOFF + 2);
+        for (h = board_bolts()) translate([h[0], h[1], -1])
+            cylinder(d = BOARD_BOLT_D, h = CHASSIS_T + BOARD_STANDOFF + 2);
         for (i = [0 : ROLLER_N - 1]) {
             f = roller_foot_xz(i);
             translate([f[0], f[1], -1]) cylinder(d = M3, h = 60);
