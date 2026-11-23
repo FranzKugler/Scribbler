@@ -15,9 +15,9 @@
  * What it is not: an assembly. No screws, no shell, no printed part.
  *
  * @author   Franz Kugler / franz _AT_ franz _MINUS_ kugler _DOT_ de
- * @version  1.0
+ * @version  1.1
  * @created  22.11.2026
- * @updated  22.11.2026
+ * @updated  23.11.2026
  */
 
 include <scribbler_config.scad>
@@ -30,6 +30,7 @@ use <mounts.scad>
 use <plunger.scad>
 
 SHOW_BELT   = true;
+SHOW_BOARD  = true;       // the board and the cable it is powered through
 SHOW_FREE   = false;      // draw the plunger pulled back instead of drawing
 SHOW_SHELL  = true;
 SHOW_LONG   = true;       // the 130 mm tails as well as the 90 mm ones
@@ -48,6 +49,10 @@ C_BOUGHT  = [0.42, 0.47, 0.52, 0.80];
 
 crank_deg = 360 * CRANK_TURNS * $t;
 car_rot   = gen_total_angle(crank_deg);
+
+// Two of the four pens are the long ones, so a tail that stands out behind is
+// always in the picture.
+function pen_len(i) = (SHOW_LONG && i % 2 == 0) ? PEN_LEN_LONG : PEN_LEN_SHORT;
 
 // ------------------------------------------------------------- the bot ------
 
@@ -83,12 +88,6 @@ module shell_outline() {
 
 // --------------------------------------------------------- the magazine -----
 
-// A pen shaft over its whole length: this is the body that decides the design.
-module pen_shaft(length) {
-    color(C_MOVING) rotate([-90, 0, 0])
-        cylinder(d = PEN_D + 2 * PEN_CL, h = length, $fn = 24);
-}
-
 module magazine_keepout(rot = 0) {
     // the two guide plates
     for (y = [PLATE_FRONT_Y, PLATE_REAR_Y])
@@ -103,11 +102,11 @@ module magazine_keepout(rot = 0) {
                 translate([0, 0, -1]) cylinder(d = MAST_OD + 0.6, h = PLATE_T + 2);
             }
 
-    // the pens themselves, tip at the wall, tail free behind
+    // the pens themselves, tip at the wall, tail free behind. The shaft is the
+    // body that decides the whole design, so it is drawn with its clearance.
     for (i = [0 : PEN_COUNT - 1]) {
         p = station_xz(i, rot);
-        len = (SHOW_LONG && i % 2 == 0) ? PEN_LEN_LONG : PEN_LEN_SHORT;
-        translate([p[0], i == 0 ? 0 : PEN_LIFT, p[1]]) pen_shaft(len);
+        color(C_MOVING) pen_at(i, rot, pen_len(i), PEN_D + 2 * PEN_CL);
         translate([p[0], COLLAR_Y + (i == 0 ? 0 : PEN_LIFT), p[1]])
             color(C_MOVING) pen_collar(od = COLLAR_OD);
     }
@@ -131,44 +130,21 @@ module index_drive(crank = 0, rot = 0) {
         color(C_KEEPOUT) gen_crank_envelope();
 }
 
-module mast() {
-    color(C_FIXED) translate([0, MAST_Y0, CAR_Z]) rotate([-90, 0, 0])
-        difference() {
-            cylinder(d = MAST_OD, h = MAST_Y1 - MAST_Y0);
-            translate([0, 0, -1]) cylinder(d = MAST_ID, h = MAST_Y1 - MAST_Y0 + 2);
-        }
-}
-
 // On the rim of the rear plate, so nothing reaches in over the pen shafts.
+// The brackets are drawn with them: one of them reaching 0,8 mm into the
+// collars' track is what moved the foot in front of the rim, and a body that
+// caught a collision once gets drawn from then on.
 module rollers() {
     for (ang = ROLLER_ANGLES)
         translate([ROLLER_AT * sin(ang), PLATE_REAR_Y + PLATE_T / 2 - 2,
                    CAR_Z + ROLLER_AT * cos(ang)])
             color(C_FIXED) bearing_623zz();
+    for (i = [0 : len(ROLLER_ANGLES) - 1])
+        color(C_FIXED) roller_bracket_at(i);
 }
 
-// Each pen's return spring, round its sleeve's rear spigot. It is the only
-// thing holding the three idle pens off the wall.
 module return_springs(rot = 0) {
-    for (i = [0 : PEN_COUNT - 1]) {
-        p  = station_xz(i, rot);
-        y0 = PLATE_REAR_Y + PLATE_T;
-        y1 = COLLAR_Y + (i == 0 ? 0 : PEN_LIFT);
-        translate([p[0], y0, p[1]]) rotate([-90, 0, 0])
-            color(C_MOVING) difference() {
-                cylinder(d = RET_DE, h = y1 - y0);
-                translate([0, 0, -1]) cylinder(d = RET_DI, h = y1 - y0 + 2);
-            }
-    }
-}
-
-// A collar, turned so its grub-screw boss points tangentially and its spring
-// seat outwards - see the frame note in mounts.scad.
-module collar_at(i, rot = 0) {
-    p = station_xz(i, rot);
-    translate([p[0], COLLAR_Y + (i == 0 ? 0 : PEN_LIFT), p[1]])
-        rotate([0, station_angle(i) + rot - 90, 0]) rotate([-90, 0, 0])
-            color(C_MOVING) pen_collar_part();
+    for (i = [0 : PEN_COUNT - 1]) color(C_MOVING) return_spring_at(i, rot);
 }
 
 module hall() {
@@ -186,18 +162,16 @@ module scene() {
         color(C_FIXED) chassis();
         color(C_MOVING) magazine(car_rot);
         color(C_MOVING) core(crank_deg, car_rot);
-        for (i = [0 : PEN_COUNT - 1]) collar_at(i, car_rot);
-        for (i = [0 : PEN_COUNT - 1]) {
-            p = station_xz(i, car_rot);
-            len = (SHOW_LONG && i % 2 == 0) ? PEN_LEN_LONG : PEN_LEN_SHORT;
-            translate([p[0], i == 0 ? 0 : PEN_LIFT, p[1]]) pen_shaft(len);
-        }
+        for (i = [0 : PEN_COUNT - 1]) color(C_MOVING) pen_collar_at(i, car_rot);
+        for (i = [0 : PEN_COUNT - 1])
+            color(C_MOVING) pen_at(i, car_rot, pen_len(i), PEN_D + 2 * PEN_CL);
     } else {
         magazine_keepout(car_rot);
         index_drive(crank_deg, car_rot);
     }
-    mast();
+    color(C_FIXED) mast();
     rollers();
+    if (SHOW_BOARD) { board(); usb_cable(); }
     return_springs(car_rot);
     plunger(SHOW_FREE);
     if (!SHOW_PARTS) hall();

@@ -20,9 +20,9 @@
  * and scribbler_geometry.scad.
  *
  * @author   Franz Kugler / franz _AT_ franz _MINUS_ kugler _DOT_ de
- * @version  1.0
+ * @version  1.1
  * @created  22.11.2026
- * @updated  22.11.2026
+ * @updated  23.11.2026
  */
 
 // ---------------------------------------------------------------- the bot ---
@@ -289,6 +289,55 @@ function board_y()    = CHASSIS_Y + CHASSIS_T + BOARD_STANDOFF;
 function board_holes() = [for (sx = [-1, 1], sz = [0, 1])
     [sx * (board_w() / 2 - board_inset()),
      BOARD_Z0 + (sz ? board_h() - board_inset() : board_inset())]];
+
+BOARD_T   =  1.6;         // [S] JLC04161H-7628, four layers
+
+// [S] The connectors that stand out and therefore decide where a cable may
+// go, read from hardware/pcb-85x60/Scribbler.kicad_pcb. The outline there runs
+// x 57,5..142,5 and y 60..120, and KiCad's y runs down, so the layout's centre
+// is (100, 90) and the edge at y = 120 - the LOWER one as the board is drawn -
+// carries the USB-C socket and the card slot. Given from the board's centre in
+// x, and from that edge.
+BOARD_USB_X   =   0.00;   // J1, dead centre of the width
+BOARD_USB_E   =   3.00;   // socket centre to the edge it sits on
+BOARD_SD_X    = -14.00;   // J9, 86 - 100
+BOARD_SD_E    =   9.00;   // 120 - 111
+USB_CABLE_D   =   5.00;   // [S] a USB-C cable behind its moulded strain relief
+
+// [D] Which way up the board is mounted. +1 is as the layout is drawn, with
+// the USB-C edge DOWNWARDS, which is what the board was laid out for: a cable
+// leaving downwards needs no clip, because it hangs straight down by itself,
+// so its weight stays on x = 0 and biases nothing.
+//
+// That is worth more than it looks. The bot rights itself with
+// massKg * g * (axesToCenterOfMass + q), which is 119 N*mm per unit of
+// sin(gamma); a free cable tail of 25 g pulling down at x = 55 is 13,5 N*mm
+// of roll, so 6,5 degrees of tilt and 4,9 mm of error at the tip - and
+// Kinematics knows nothing about it. Worse, it does not stay still: how much
+// cable hangs free changes as the bot travels, so it is not even a constant
+// that could be calibrated away. The cable has to leave on x = 0, and it may
+// not be clipped to one side on the way out either.
+//
+// Straight down from where the board sits today, though, it runs into the
+// carousel at z = -28 and winds itself onto the pens. That is the one open
+// check below; PLAN.md section 7.9 holds the ways out.
+BOARD_FLIP    = +1;
+
+/** The USB socket's mouth in the bot's frame (x, z). */
+function usb_xz() = [BOARD_USB_X,
+                     BOARD_FLIP > 0 ? BOARD_Z0 + BOARD_USB_E
+                                    : BOARD_Z0 + board_h() - BOARD_USB_E];
+
+/** Which way the cable leaves: down as the board is drawn, up if flipped. */
+function usb_dir() = BOARD_FLIP > 0 ? -1 : +1;
+
+// What the cable has on the way out. Downwards that is the gap to the circle
+// the collars sweep, because the cable hangs on x = 0 and the carousel is
+// centred there too; upwards it is the gap to the belt corridor, the cable
+// then running up between the two belts.
+function usb_cable_free() =
+    usb_dir() < 0 ? abs(usb_xz()[0]) - collar_sweep() - USB_CABLE_D / 2
+                  : CORRIDOR_X - abs(usb_xz()[0]) - USB_CABLE_D / 2;
 
 // --------------------------------------------------------------- servos -----
 
@@ -571,6 +620,11 @@ CHECKS = [
     ["Chassislobe umschliesst die Rollen",    CHASSIS_R_LOW - ROLLER_AT,               0.5],
     ["Platine im Gurtkorridor",               CORRIDOR_X - board_w() / 2,              1],
     ["Platine ueber den Motoren",             BOARD_Z0 - MOTOR_BODY / 2,               2],
+    ["Platine ueber dem Karussell",           BOARD_Z0 - (CAR_Z + collar_sweep()),     2],
+    // OFFEN. The board's own USB-C socket is what the bot is powered through,
+    // so the cable is there the whole time it runs, and it has to leave on
+    // x = 0 or it tilts the bot. Nothing about it is decided - PLAN.md 7.9.
+    ["USB-Kabel frei vom Karussell",          usb_cable_free(),                        2, true],
 ];
 
 // A row is [name, actual, required, open?]. `open` marks a clearance whose

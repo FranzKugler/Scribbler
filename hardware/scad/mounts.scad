@@ -9,9 +9,9 @@
  * provide; it is not a guess at what the shell looks like.
  *
  * @author   Franz Kugler / franz _AT_ franz _MINUS_ kugler _DOT_ de
- * @version  1.1
+ * @version  1.2
  * @created  22.11.2026
- * @updated  22.11.2026
+ * @updated  23.11.2026
  */
 
 include <scribbler_config.scad>
@@ -58,6 +58,16 @@ module pen_collar_part(od = COLLAR_OD, id = COLLAR_ID, w = COLLAR_W) {
 /** The band of the collar's REAR face the plunger may touch: outside the pen
  *  shafts' swept ring, inside the collar. Radii are from the magazine axis. */
 function collar_pad_band() = [PLU_PAD_R0, min(PLU_PAD_R1, collar_sweep())];
+
+/** One collar in the bot's frame: station i, magazine turned by `rot`, and
+ *  only station 0 is pressed to the wall. No colour of its own, so a caller
+ *  can say what it is - the keep-out model and the assembly disagree there. */
+module pen_collar_at(i, rot = 0) {
+    p = station_xz(i, rot);
+    translate([p[0], COLLAR_Y + (i == 0 ? 0 : PEN_LIFT), p[1]])
+        rotate([0, station_angle(i) + rot - 90, 0]) rotate([-90, 0, 0])
+            pen_collar_part();
+}
 
 // ------------------------------------------------------------ roller ------
 //
@@ -110,6 +120,30 @@ function roller_foot_xz(i) =
     let(a = ROLLER_ANGLES[i])
     [ROLLER_AT * sin(a), CAR_Z + ROLLER_AT * cos(a)];
 function roller_foot_y() = ROLLER_Y0;
+
+/** One pen's return spring, drawn as the tube it sweeps: from the rear disc's
+ *  spigot to the back of the collar. It is the only thing holding the three
+ *  idle pens off the wall, and it is the collar that gives it its seat, which
+ *  is why it is placed from here. */
+module return_spring_at(i, rot = 0) {
+    p  = station_xz(i, rot);
+    y0 = PLATE_REAR_Y + PLATE_T;
+    y1 = COLLAR_Y + (i == 0 ? 0 : PEN_LIFT);
+    translate([p[0], y0, p[1]]) rotate([-90, 0, 0]) difference() {
+        cylinder(d = RET_DE, h = y1 - y0);
+        translate([0, 0, -1]) cylinder(d = RET_DI, h = y1 - y0 + 2);
+    }
+}
+
+/** One bracket in the bot's frame. Turning it by the track angle puts its own
+ *  +x along the tangent, which is the line the two M3 holes lie on, so the
+ *  pair always straddles the track rather than pointing at it. */
+module roller_bracket_at(i) {
+    p = roller_foot_xz(i);
+    translate([p[0], roller_foot_y(), p[1]])
+        rotate([0, ROLLER_ANGLES[i], 0]) rotate([-90, 0, 0])
+            roller_bracket();
+}
 
 // openscad -o collar.stl --export-format binstl -D PART=\"collar\" mounts.scad
 PART = "collar";

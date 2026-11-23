@@ -854,7 +854,8 @@ reaches the shaft, the other does not.
 - **Hardware:** the motor carrier for the taller pulley, the board's cut-outs once its connector
   positions are known, and a lid over the board bay. Drawn and exporting, eleven parts: chassis,
   magazine and its fit gauge, Geneva wheel and crank, core bracket and core wheel, collar, roller
-  bracket, plunger rail and carrier. Nothing in the clearance report is marked OFFEN any more.
+  bracket, plunger rail and carrier.
+- **Where the cable goes out** — §7.9, and the one row the clearance report still marks OFFEN.
 - **Order and measure the springs** (§7.4). Both are specified by rate rather than by part
   number, and the pen force of 2,05 N is a calculation with an assumed μ in it. A kitchen scale
   against the pen settles it; `ZUG_RATE` is the number that then moves.
@@ -868,3 +869,42 @@ reaches the shaft, the other does not.
   module owning the index state machine and the hall; `/pen/select`, `/pen/eject`, `/pen/forget`;
   the job format needs a pen-select line (a new line type, so older parsers skip it — §"Job
   format" in CLAUDE.md); the Jobs tab needs to emit it per colour.
+
+### 7.9 Where the power cable goes out
+
+Found on 2026-11-23, by drawing the board into the model instead of only checking its outline.
+
+The board is the bot's power inlet: USB-C PD in through J1, negotiated by the CH224A. There is no
+second supply, so the cable is attached the whole time the bot runs — it is not a flashing lead.
+
+**It has to leave on x = 0.** A cable is heavy enough to matter. The bot rights itself with
+`massKg · g · (axesToCenterOfMass + q)` = 0,574 · 9,81 · 21,2 mm = **119 N·mm** per unit of
+sin γ. A free tail of 25 g pulling down at x = 55 mm is 13,5 N·mm of roll, which is 6,5° of tilt
+and 4,9 mm of error at the pen. And it is not a constant that could be calibrated away: how much
+cable hangs free changes as the bot travels across the wall, so the error moves with the drawing.
+Down is also the only direction that needs nothing to hold it there — a cable hangs straight down
+by itself, so gravity keeps it on x = 0 for free.
+
+**And straight down from where the board is today does not work.** The board sits at z 25…85 with
+its USB-C edge at the bottom, which is what the layout was drawn for. A cable leaving there runs
+down the line x = 0, and the carousel is centred on x = 0 too: the collars sweep a circle of
+r 48,5 about (0, −76,5), so the cable meets it at z = −28 and is inside it by 51 mm — it would be
+wound onto the pens at the first index. That is `USB-Kabel frei vom Karussell`, the one row the
+report marks OFFEN, at −51 mm against the 2 mm it needs.
+
+Three ways out, none chosen:
+
+| | What it costs | What it gives |
+|---|---|---|
+| **a) Flip the board** — `BOARD_FLIP = -1` | one constant; the plug adds ~30 mm above z = 85, and the cable has to be led away by something that holds it on x = 0 | nothing else changes; the card slot moves to the top, where it is easier to reach; 42 mm of clearance to the belt corridor |
+| **b) Panel-mount USB-C at the bottom** | one bought pigtail and an internal lead; the bot grows ~12 mm; an extra connector in the PD path | the cable leaves dead centre at the bottom and hangs by itself; the board does not move |
+| **c) Move the board below the magazine** | the bot grows ~65 mm downwards, to ~275 mm overall, and the chassis needs a spine down to the bay | the cable leaves dead centre with nothing added to the PD path, and ~40 g move to z ≈ −160, which takes `axesToCenterOfMass` from 17,6 mm to roughly 35 mm — the bot hangs about twice as firmly |
+
+Clipping the cable out to one side and then down is what the roll number above rules out, however
+convenient it looks.
+
+For (b): the extension has to carry **CC1 and CC2**, or the CH224A never negotiates and the bot
+gets 5 V at whatever the host allows. A charge-only or USB-2.0-only pigtail will not do.
+
+For (c) the mass figure is an estimate — the board has not been weighed, and §7.7's budget should
+be re-run from the real part rather than from 40 g.

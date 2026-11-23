@@ -2,7 +2,7 @@
  * plunger
  * What presses the working pen on the wall, and lets go of it so the magazine
  * can index. Two printed parts - a rail bolted to the chassis and a carrier
- * sliding on it - plus a 6 mm rod, two tension springs and an MG90S.
+ * sliding on it - plus a 6 mm rod, one tension spring and an MG90S.
  *
  * It moves along y and nothing else, and that is the whole point. The ring the
  * pen shafts sweep, r = 31 to 42 about the magazine axis, is forbidden to
@@ -10,20 +10,20 @@
  * it all the way back. A lever reaching in to the pen has to swing out of that
  * ring before the magazine may turn, which forces its axis along z and puts
  * its servo either into the right motor or into the core. This never enters
- * the ring: it touches the collar's rear face in the band r 43 to 47,5, which
+ * the ring: it touches the collar's rear face in the band r 43 to 48,5, which
  * is outside the shafts and still on the collar, and it clears the way by
  * pulling straight back behind the collars.
  *
- * The force is the springs', never the servo's. Drawing, the servo's pin idles
+ * The force is the spring's, never the servo's. Drawing, the servo's pin idles
  * in the slot's lost motion and the pen stops on the wall wherever the wall
  * is, so the force does not depend on the standoff and the servo holds nothing
  * for the length of a job. Free, the servo pulls the carrier back against the
- * springs; peak load is 8,3 N on a 6,5 mm crank, 54 N*mm, under a third of an
- * MG90S. With the carrier back, nothing fixed touches any collar, so the index
+ * spring; peak load is 7,9 N on a 6,5 mm crank, 51 N*mm, 29 % of an MG90S.
+ * With the carrier back, nothing fixed touches any collar, so the index
  * drive sees no friction from it at all - the number that killed the cam ring.
  *
- * What it is not: adjustable. The pen force is whatever the springs give at
- * the drawing position; it is set by choosing the springs, not by a screw.
+ * What it is not: adjustable. The pen force is whatever the spring gives at
+ * the drawing position; it is set by choosing the spring, not by a screw.
  * Measure it against the pen with a scale before trusting PLAN.md 7.4.
  *
  * Local frame of both parts, which is also the print orientation:
@@ -32,9 +32,9 @@
  *   +z  radial outward = the bot's +z, z = 0 on the guide rod's axis
  *
  * @author   Franz Kugler / franz _AT_ franz _MINUS_ kugler _DOT_ de
- * @version  1.0
+ * @version  1.1
  * @created  22.11.2026
- * @updated  22.11.2026
+ * @updated  23.11.2026
  */
 
 include <scribbler_config.scad>
@@ -133,22 +133,51 @@ module carrier_part() {
 
 // --------------------------------------------------------- in the bot -----
 
-/** Both parts in the bot's frame. `free` draws the retracted state. */
-module plunger(free = false) {
-    translate([0, PLU_RAIL_Y0, CAR_Z + PLU_R]) rotate([0, 0, 90]) {
-        rail_part();
+// Again one module per part, so an assembly can colour them apart: a colour
+// put on the outside of a group cannot be undone from inside it.
+
+/** The transform from the parts' own frame into the bot's. Everything below
+ *  goes through this, so the rail's position is written down once. */
+module plunger_frame() {
+    translate([0, PLU_RAIL_Y0, CAR_Z + PLU_R]) rotate([0, 0, 90]) children();
+}
+
+module plunger_rail_at() {
+    plunger_frame() rail_part();
+}
+
+/** `free` draws the retracted state, with the pen off the wall. */
+module plunger_carrier_at(free = false) {
+    plunger_frame()
         translate([local_x(plu_y_draw()) + (free ? plu_stroke() : 0), 0, 0])
             carrier_part();
-        color([0.6, 0.6, 0.65]) translate([local_x(ROD_X0), 0, 0]) rotate([0, 90, 0])
-            cylinder(d = PLU_ROD_D, h = RAIL_L - local_x(ROD_X0) - 1);
-        // the spring, drawn as the tube it sweeps
-        color([0.7, 0.7, 0.75])
-            translate([local_x(ZUG_ANCHOR_Y), 0, zug_z()]) rotate([0, 90, 0])
-                cylinder(d = ZUG_DE, h = plu_lug_y(free) - ZUG_ANCHOR_Y);
-    }
-    // the servo on the rail's side, shaft pointing at -x into the rail
+}
+
+module plunger_rod_at() {
+    plunger_frame() translate([local_x(ROD_X0), 0, 0]) rotate([0, 90, 0])
+        cylinder(d = PLU_ROD_D, h = RAIL_L - local_x(ROD_X0) - 1);
+}
+
+/** The tension spring, drawn as the tube it sweeps. */
+module plunger_spring_at(free = false) {
+    plunger_frame() translate([local_x(ZUG_ANCHOR_Y), 0, zug_z()])
+        rotate([0, 90, 0])
+            cylinder(d = ZUG_DE, h = plu_lug_y(free) - ZUG_ANCHOR_Y);
+}
+
+/** The servo on the rail's side, shaft pointing at -x into the rail. */
+module plunger_servo_at() {
     translate([PLU_RAIL_W / 2, PLU_SERVO_Y, CAR_Z + PLU_R])
         rotate([0, 0, -90]) servo_mg90s();
+}
+
+/** Both parts in the bot's frame. `free` draws the retracted state. */
+module plunger(free = false) {
+    plunger_rail_at();
+    plunger_carrier_at(free);
+    color([0.6, 0.6, 0.65]) plunger_rod_at();
+    color([0.7, 0.7, 0.75]) plunger_spring_at(free);
+    plunger_servo_at();
 }
 
 // openscad -o plunger_rail.stl --export-format binstl -D PART=\"rail\" plunger.scad

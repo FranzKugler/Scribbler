@@ -21,9 +21,9 @@
  * horn - a clearance check needs an envelope, not a likeness.
  *
  * @author   Franz Kugler / franz _AT_ franz _MINUS_ kugler _DOT_ de
- * @version  1.1
+ * @version  1.2
  * @created  22.11.2026
- * @updated  22.11.2026
+ * @updated  23.11.2026
  */
 
 include <scribbler_config.scad>
@@ -143,6 +143,27 @@ module pen(length = PEN_LEN_SHORT, d = PEN_D) {
     rotate([-90, 0, 0]) cylinder(d = d, h = length, $fn = 32);
 }
 
+/** A pen at station i, in the bot's frame. Only station 0 is pressed to the
+ *  wall; the other three stand PEN_LIFT back, held there by their springs.
+ *  `d` is there so the keep-out model can draw the same shaft with its
+ *  clearance added and still place it from one expression. */
+module pen_at(i, rot = 0, length = PEN_LEN_SHORT, d = PEN_D) {
+    p = station_xz(i, rot);
+    translate([p[0], i == 0 ? 0 : PEN_LIFT, p[1]]) pen(length, d);
+}
+
+// The mast: a steel tube rooted in the chassis, carrying the magazine's hub
+// and ending in the core bracket's clamp. The index servo's lead runs inside
+// it. Drawn in the bot's frame - there is only one of it and only one place
+// it can be.
+module mast() {
+    translate([0, MAST_Y0, CAR_Z]) rotate([-90, 0, 0])
+        difference() {
+            cylinder(d = MAST_OD, h = MAST_Y1 - MAST_Y0);
+            translate([0, 0, -1]) cylinder(d = MAST_ID, h = MAST_Y1 - MAST_Y0 + 2);
+        }
+}
+
 // A pen's clamped collar, behind the rear plate: the return spring's seat,
 // what the plunger pushes, and what comes out with the pen.
 module pen_collar(od = COLLAR_OD, w = 7) {
@@ -150,4 +171,53 @@ module pen_collar(od = COLLAR_OD, w = 7) {
         cylinder(d = od, h = w, $fn = 40);
         translate([0, 0, -1]) cylinder(d = PEN_D, h = w + 2, $fn = 32);
     }
+}
+
+// --------------------------------------------------------------------------
+// The own board, as the plate plus the three things on it that stand out far
+// enough to decide where a cable may run. The envelopes come from the
+// footprints in hardware/pcb-85x60, not from a measured part.
+//
+// Datum: centred on the origin in x and z, copper plane at y = 0, components
+// towards +y, and the edge the USB-C socket sits on at -z, which is the lower
+// edge as the layout is drawn.
+module pcb() {
+    color([0.05, 0.33, 0.17])
+        translate([-board_w() / 2, 0, -board_h() / 2])
+            cube([board_w(), BOARD_T, board_h()]);
+    // J1, USB-C: the shell, standing 3,3 off the copper and overhanging the
+    // edge it faces - which is the whole point of where it was put.
+    color([0.76, 0.77, 0.79])
+        translate([BOARD_USB_X - 4.5, BOARD_T, -board_h() / 2 + BOARD_USB_E - 5.0])
+            cube([9.0, 3.3, 8.0]);
+    // J9, microSD, a push-push tray: a card stands out of it by its own length
+    color([0.80, 0.80, 0.82])
+        translate([BOARD_SD_X - 7.0, BOARD_T, -board_h() / 2 + BOARD_SD_E - 7.25])
+            cube([14.0, 1.9, 14.5]);
+    // U4, the XIAO on its back pads, in the middle of the board
+    color([0.12, 0.12, 0.14])
+        translate([-10.5, BOARD_T, -board_h() / 2 + 19.0])
+            cube([21.0, 3.5, 27.5]);
+}
+
+/** The board in the bot's frame, held off the chassis by BOARD_STANDOFF.
+ *  BOARD_FLIP turns it end over end about its own normal: the components stay
+ *  facing away from the wall and the USB socket stays on x = 0, and only the
+ *  edge it sits on changes. This is the one place the board's position is
+ *  written down. */
+module board() {
+    translate([0, board_y(), BOARD_Z0 + board_h() / 2])
+        rotate([0, BOARD_FLIP > 0 ? 0 : 180, 0]) pcb();
+}
+
+/** The first stretch of the power cable, drawn where it would really go: out
+ *  of the socket and then straight along z, because that is what a cable does
+ *  when nothing holds it. A keep-out, not a part - and drawn because here the
+ *  picture is the argument. */
+module usb_cable(len = 130) {
+    p = usb_xz();
+    color([0.88, 0.16, 0.14, 0.55])
+        translate([p[0], board_y() + BOARD_T + 1.65, p[1]])
+            rotate([usb_dir() < 0 ? 180 : 0, 0, 0])
+                cylinder(d = USB_CABLE_D, h = len, $fn = 16);
 }

@@ -34,7 +34,8 @@ if you add something angular, use it too.
 | | |
 |---|---|
 | `scribbler_config.scad` | every number, with where it came from: `[K]` the firmware, `[S]` measured from Mural's STEP or a vendor model, `[D]` a decision with its reason. Also the checks. |
-| `scribbler_geometry.scad` | the scene. `$t` turns the crank and the magazine follows through the real Geneva motion. |
+| `scribbler_geometry.scad` | the collision scene, and the one that prints the report. `$t` turns the crank and the magazine follows through the real Geneva motion. |
+| `assembly.scad` | the same bot drawn as parts instead of keep-outs, each in its own colour. `-D EXPLODE=30` pulls the groups apart. |
 | `vitamins.scad` | bought parts, as envelopes or as vendor meshes |
 | `geneva.scad` | the index drive, parametric in the slot count |
 | `magazine.scad` | the printed drum |
@@ -63,6 +64,21 @@ and stays further from the pen shafts.
 Eleven parts export: `chassis`, `magazine`, `gauge`, `wheel` and `crank` (geneva.scad),
 `bracket` and `wheel` (core.scad), `collar`, `roller`, `rail` and `carrier`.
 
+## Looking at it
+
+```
+openscad hardware/scad/assembly.scad
+openscad -o asm.png --imgsize=1400,1400 -D EXPLODE=30 hardware/scad/assembly.scad
+```
+
+`assembly.scad` draws the printed parts rather than the keep-out bodies, one colour each, with
+the bought parts in a common grey and the four pens in the four colours the changer exists for.
+`STATE="free"` pulls the plunger back. It owns the colours and the explode and nothing else:
+every placement in it comes from the module that owns the part, so the picture cannot drift away
+from the model. It prints the clearance report too, so a picture can never quietly be of a layout
+that no longer passes — but `scribbler_geometry.scad` is still the file that decides, because it
+is the one drawing the bodies the checks are written against.
+
 ## The two keep-outs everything is built around
 
 **The pen shafts sweep a ring.** Every station passes every angle, and a pen is solid from its tip
@@ -80,6 +96,10 @@ collars rather than swinging out sideways.
 x = ±44,75 while it is anywhere near the belt plane. Behind the belt plane (y > 41) and well in
 front of it the limit does not apply, which is what lets the roller brackets sit at radius 54 —
 and what lets the chassis be 132 mm wide at y = 2…5, where no belt ever is.
+
+**And the board is centred on the same x = 0 as the carousel**, which is what makes its USB-C
+socket a geometry question and not a wiring one: anything leaving the board downwards is on the
+magazine's axis. That is the open check.
 
 **And the 47 mm between the motor bodies.** Anything at |x| < 23,6 may pass through the motors'
 depth, y 50…72. The plunger's rail lives there, and so does its servo — just behind the motors,
@@ -115,6 +135,7 @@ full budget is in PLAN.md §7.7, including the part that matters most: the centr
   Kraefte: Pad 4.09 N, Rueckholfeder 1.57 N, auf dem Papier 2.05 N (Ziel 2)
   OK    Stiftkreis frei an den Motoren vorbei: 18.19 mm (gefordert 1)
   FAIL  Kurbel bleibt im Kern: -0.06 mm (gefordert 1)
+  OFFEN USB-Kabel frei vom Karussell: -51 mm (gefordert 2)
 ```
 
 The two force lines are not clearances and are never asserted. They are the chain from the
@@ -128,7 +149,9 @@ of only reading about it.
 `OFFEN` is a clearance whose part has not been designed yet. It is reported and never asserted,
 so an unfinished corner cannot quietly pass as solved and cannot stop the rest rendering either.
 Mark one by adding `true` as the fourth field of its row in `CHECKS`, and say in the comment what
-is undecided. **There are none today** — all 41 rows are real.
+is undecided. **There is one today**, `USB-Kabel frei vom Karussell` at −51 mm: the board's USB-C
+socket faces down into the carousel, and how the power cable leaves the bot is not decided — see
+PLAN.md §7.9. The other 42 rows are real.
 
 Two worth knowing, because they are the ones that fail first:
 
