@@ -810,7 +810,9 @@ PLU_RAIL_W     = 24.0;    // tangential; the channel inside it is 18 wide
 PLU_ROD_D      =  6.0;    // steel rod, the carrier's only sliding pair
 PLU_WALL       =  3.0;    // the rail's walls and web
 PLU_FOOT_T     =  4.0;    // the foot's thickness, along the rail
-PLU_CARRIER_L  = 32.0;
+PLU_CARRIER_L  = 34.0;    // [D] 34, not 32: the slot grew with the float and
+                          //   needs the length behind it. Longer is better
+                          //   for the couple anyway - see PLU_R below.
 // [D] The rail's foot stands on two bosses rather than flat on the plate: a
 // 3 mm plate is too thin to take an M3 heat-set insert, and a bolt head on
 // the front face would rub on the wall the bot slides along.
@@ -837,13 +839,24 @@ PLU_CAR_HALF   =  8.6;    // the carrier fills the channel: that is what
 // or lifts the bot off its pads. 2 mm was also a constant that nothing in the
 // model used; three checks below now have to honour it, and that is what made
 // the rest of this block move.
-PLU_FLOAT      =  5.0;    // [D] how far forward of nominal the pad may travel
+// The band is two-sided, and it has to be: a pen only ever gets SHORTER as
+// it wears, which the pad follows forward, but a collar clamped a millimetre
+// long needs the pad to rest BEHIND nominal, and a wall that is not flat
+// needs both. One-sided, the servo becomes a rigid forward stop on the other
+// side - the exact failure PLAN.md 7.12 is about.
+PLU_FLOAT      =  5.0;    // [D] forward of nominal: wear, a short clamp, a dip
+PLU_FLOAT_BACK =  2.0;    // [D] behind it: a long clamp, a bump
 PLU_CLEAR      =  3.0;    // [D] gap behind a retracted collar when pulled back
-// The crank has to turn the whole stroke AND the lost motion, and the lost
-// motion has to be at least the float - otherwise the pin reaches the slot's
-// far wall inside the band and the servo, not the spring, becomes the stop.
-PLU_CRANK      =  8.5;    // servo crank; stroke is twice this
-PLU_SLOT_LOST  =  6.0;    // lost motion in the slot, so the spring sets force
+// [D] The crank is what sets the FORWARD float, and the slot has nothing to
+// do with it: at the drawing end the pin stands 2*PLU_CRANK - plu_stroke()
+// clear of the slot's rear wall, whatever the slot's length, because both
+// ends of the pin's travel are fixed by the servo. The slot's length then has
+// to hold that plus the backward float. Found 2026-11-23: with the crank at
+// 8,5 the forward float came out 7 while the slot held 6, so the pin fouled
+// the slot's front wall by 1 mm and the servo would have pushed the carrier
+// forward - which is the one thing it must never do.
+PLU_CRANK      =  8.0;    // servo crank; the pin's travel is twice this
+PLU_SLOT_LOST  =  8.5;    // play in the slot: forward float plus backward
 // [D] 97, not 92: the MG90S hangs off the rail's side with its body reaching
 // 21,25 mm forward of its own axis, and at 92 that corner stood 1,4 mm inside
 // the right motor's rear face at y = 72,15. 97 clears it by 3,6.
@@ -857,12 +870,20 @@ function plu_stroke()  = plu_y_free() - plu_y_draw();      // 10,0
 // Where the carrier's body and its spring lug sit, in either state.
 function plu_car_y(free = false) = plu_y_draw() + (free ? plu_stroke() : 0);
 function plu_lug_y(free = false) = plu_car_y(free);
+// The float the mechanism actually has, which is not the same as the float
+// it is asked for. Forward comes from the crank alone; backward is what is
+// left of the slot once the forward float is in it.
+function plu_float_fwd()  = 2 * PLU_CRANK - plu_stroke();
+function plu_float_back() = PLU_SLOT_LOST - plu_float_fwd();
+function plu_slot_len()   = PLU_SLOT_LOST + PLU_PIN_D;
+
 // Where the slot sits in the carrier. Its REAR wall is what the pin pushes
-// against when retracting, so it is placed from the free state; drawing, the
-// pin then stands PLU_SLOT_LOST clear of that wall and the springs, not the
-// servo, decide where the carrier comes to rest.
+// against when retracting, so it is placed from the free state - and from the
+// pin's rear FACE, not its centre. It used to be placed from the centre,
+// which put half the pin through the wall at full retraction and hid the
+// clash at the other end of the travel.
 function plu_slot_x0() =
-    PLU_SERVO_Y + PLU_CRANK - plu_y_free() - PLU_SLOT_LOST - PLU_PIN_D;
+    PLU_SERVO_Y + PLU_CRANK + PLU_PIN_D / 2 - plu_y_free() - plu_slot_len();
 
 // [D] Tension, not compression, and hooked forward along the rail instead of
 // standing behind the carrier. A compression spring soft enough to hold 4,9 N
@@ -1055,14 +1076,14 @@ CHECKS = [
     ["Stoesselstange ausserhalb der Bundbahn", (PLU_R - PLU_ROD_D / 2) - collar_sweep(), 1.5],
     ["Stoesselschiene frei an den Motoren vorbei",
                                               (AXIS_DX / 2 - MOTOR_BODY / 2) - PLU_RAIL_W / 2, MARGIN],
-    ["Servohub deckt Hub und Leerweg",
-        2 * PLU_CRANK - plu_stroke() - PLU_SLOT_LOST,                          0.5],
-    ["Leerweg deckt den Float",               PLU_SLOT_LOST - PLU_FLOAT,      0.5],
+    ["Vorwaertsfloat aus der Kurbel",         plu_float_fwd() - PLU_FLOAT,    0.5],
+    ["Rueckwaertsfloat im Schlitz",     plu_float_back() - PLU_FLOAT_BACK,    0.5],
     ["Float passt vor die Blocklaenge",
         ret_gap_draw() - RET_SOLID - PLU_FLOAT,                                0.5],
     ["Kurbeltasche bleibt in der Schiene",
         (PLU_RINNER - PLU_R + PLU_RAIL_H) - (PLU_CRANK + 4),                   1.0],
-    ["Schlitz liegt im Schlitten",            PLU_CARRIER_L - (plu_slot_x0() + PLU_SLOT_LOST + PLU_PIN_D), 3],
+    ["Schlitz liegt im Schlitten",
+        PLU_CARRIER_L - (plu_slot_x0() + plu_slot_len()),                        3],
     // The tabs, not the body: they stand 4,85 mm proud of it at each end, and
     // it is a tab corner that comes closest to the motor.
     ["Stoesselservo frei vom rechten Motor",

@@ -127,7 +127,7 @@ module carrier_part() {
             rotate([-90, 0, 0]) cylinder(d = M3, h = 2 * PLU_CAR_HALF + 2);
         // the crank pin's slot, open on the servo's side
         translate([plu_slot_x0(), PLU_CAR_HALF - 4, -PLU_CRANK - PLU_PIN_D / 2])
-            cube([PLU_SLOT_LOST + PLU_PIN_D, 5, 2 * PLU_CRANK + PLU_PIN_D]);
+            cube([plu_slot_len(), 5, 2 * PLU_CRANK + PLU_PIN_D]);
     }
 }
 

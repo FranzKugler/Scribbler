@@ -797,8 +797,10 @@ stays what it was.
 | Guide | ⌀6 steel rod; the carrier's only sliding pair, and steel because printed-on-printed here is 0,4 |
 | Carrier | 32 mm long, fills the channel so the walls stop it turning on the rod |
 | Pad | a flat plate the carrier's own width, hanging from r 50 down to r 43; only r 43…48,5 of it ever touches |
-| Stroke | 10 mm, from pad face y 67 to 77; crank 8,5 gives 17 — 10 of stroke, 6 of lost motion, 1 spare |
-| Float | **5 mm**, the band of standoff over which the spring still sets the force — §7.12 |
+| Drive | **a crank pin in a slot**, not a rack: MG90S on the rail's side, output axis along x, so the crank sweeps in the plane the carrier moves in. The slot is 11,5 mm along the travel and 19 tall, so the pin's radial motion is swallowed and only its axial motion reaches the carrier — a Scotch yoke with lost motion |
+| Direction | the servo only ever **pulls back**. Forward is the spring's alone, which is what the lost motion is for |
+| Stroke | 10 mm, from pad face y 67 to 77; crank 8,0, pin travel 16 |
+| Float | **5 mm forward, 2 mm back** — the band of standoff over which the spring still sets the force (§7.12). Forward comes from the crank: `2·crank − stroke`. Backward is what is left of the slot |
 | Servo | MG90S on the rail's side at y 97, output axis along x, body out past the motors |
 | Spring | 1 × tension **above the rod**, L0 41, 0,37 N/mm, anchored at y 16, 10 mm extension drawing and 20 free |
 
@@ -1293,13 +1295,31 @@ long lifts the pads at the first hundredth of a millimetre. The spring is not th
 force *large* — it is there to make a force *exist* across a tolerance band that paper thickness,
 wall flatness and the bot's own tilt will be millimetres wide.
 
-That band is `PLU_FLOAT`, and on 2026-11-23 it went from 2 mm to **5**. It had been a constant
-that nothing in the model used; three rows now honour it, and they are what pulled the rest of
-the plunger along. The lost motion in the carrier's slot has to be at least the float, or the pin
-reaches the slot's far wall inside the band and the servo becomes the stop after all — 6 mm. The
-crank has to turn the stroke *and* the lost motion — 8,5 mm instead of 6,5. And the return
-spring's block length has to fit in front of the float, which is a specification on a spring that
-has not been bought: ≤ 5,5 mm.
+That band is `PLU_FLOAT`, and on 2026-11-23 it went from 2 mm to **5 forward and 2 back**. It had
+been a constant that nothing in the model used, and making it real found two things in the drive
+that reading it had not.
+
+**The forward float comes from the crank, not from the slot.** Both ends of the pin's travel are
+fixed by the servo, so at the drawing end the pin stands `2·crank − stroke` clear of the slot's
+rear wall whatever the slot's length. The slot's job is only to hold that plus the backward
+float. Written the other way round — "the lost motion must cover the float, and the crank must
+turn stroke plus lost motion" — it gave crank 8,5 and a slot with 6 mm of play for 7 mm of
+forward float, so the pin fouled the slot's front wall by 1 mm and the servo would have pushed
+the carrier forward. Crank 8,0, slot play 8,5.
+
+**And the slot was placed from the pin's centre instead of its face.** At full retraction that
+put half the pin through the rear wall; the carrier would really have gone 1,5 mm further back
+than `plu_y_free()`, and — worse — the error masked the clash at the other end. It is placed
+from the face now.
+
+**The band has to be two-sided.** A pen only ever gets shorter as it wears, which the pad follows
+forward, but a collar clamped a millimetre long needs the pad to rest *behind* nominal. One-sided,
+the servo is a rigid forward stop on the other side, which is the failure this whole section is
+about. The carrier grew from 32 to 34 mm so the longer slot still has material behind it, and
+that is free — a longer carrier is better for the couple on its rod anyway.
+
+And the return spring's block length has to fit in front of the float, which is a specification
+on a spring that has not been bought: ≤ 5,5 mm.
 
 **What this means for §7.4.** The architecture — force from springs, never from the servo, with
 the servo's lost motion keeping it out of the chain — is right and stays, and the stiffness number
