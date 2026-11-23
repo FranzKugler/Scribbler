@@ -83,6 +83,10 @@ the test pair — the working wheel is part of the drum), `bracket`, `collar`, `
 `carrier`, and `ring` / `rings` — those last two are turned in POM, not printed, and `rings`
 gives three at ±0,15 to try in the drum's own bore once it is printed.
 
+The drum and the collar are a **pair**: the drum carries two bayonet lugs per station and the
+collar the two notches that pass them (§7.11). Print one of each and try the quarter turn before
+printing the drum for real.
+
 ## Looking at it
 
 ```
@@ -208,9 +212,13 @@ is the outline's centroid, not a weighed part.
   OFFEN USB-Kabel frei vom Karussell: -51 mm (gefordert 2)
 ```
 
-The two force lines are not clearances and are never asserted. They are the chain from the
-plunger's springs to what is left on the paper, and they are printed because every term in them
-is a guess away from being wrong — see PLAN.md §7.4.
+The force lines are not clearances and are never asserted. They are the chain from the plunger's
+springs to what is left on the paper, and under them the one number that says whether any of it
+is possible at all: what the belts press the whole bot against the wall with. They are printed
+because every term in them is a guess away from being wrong — PLAN.md §7.4 and §7.12.
+
+A check row may carry a unit as its fifth field. It defaults to mm, and a row that is not a
+length has to say so, or the report lies about what it printed.
 
 The number is the clearance; `gefordert` is what that clearance has to be. `STRICT = true` turns
 a FAIL into an assert, which stops the render — set it false to look at a failing layout instead
@@ -219,13 +227,14 @@ of only reading about it.
 `OFFEN` is a clearance whose part has not been designed yet. It is reported and never asserted,
 so an unfinished corner cannot quietly pass as solved and cannot stop the rest rendering either.
 Mark one by adding `true` as the fourth field of its row in `CHECKS`, and say in the comment what
-is undecided. **One of the 81 rows is open today**, `Stifte hinten angeschlagen`: the return
-spring pushes a pen backwards and nothing stops it, so the retracted position the rest of the
-model assumes is 2,5 mm short of where a pen would actually end up — PLAN.md §7.11 has the three
-ways to close it and what each costs the index drive. Two others were open and both closed on
-2026-11-23: the power cable, by moving the board down around the carousel with its socket at the
-bottom on x = 0 (§7.9), and the belt's slack run, by leading it outboard on a chute instead of
-letting it fall where it leaves the pulley (§7.10).
+is undecided. **One of the 89 rows is open today**, `Stiftkraft unter der Wandanpressung`: the
+plunger is drawn pressing the pen on the paper with 2,21 N, and the belts hold the whole bot
+against the wall with between 0,15 and 0,77 N depending on how far it hangs. Three pads and the
+pen share that one force, so the pen cannot have more than it — PLAN.md §7.12. Three others were
+open and all closed on 2026-11-23: the power cable, by moving the board down around the carousel
+with its socket at the bottom on x = 0 (§7.9); the belt's slack run, by leading it outboard on a
+chute instead of letting it fall where it leaves the pulley (§7.10); and the pens' back stop, by
+two bayonet lugs per station on the drum (§7.11).
 
 Two worth knowing, because they are the ones that fail first:
 

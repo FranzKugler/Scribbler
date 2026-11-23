@@ -744,8 +744,8 @@ part of it ever crosses the ring.
 | *zeichnen* | two tension springs pull the carrier forward; the pen stops on the wall; the servo's crank pin idles in 3 mm of lost motion in the carrier's slot |
 | *frei* | the servo pulls the carrier 10 mm back, past the retracted collars; the return springs take the pens back; the magazine may index |
 
-How far back the return springs take them, and what stops them there, is §7.11 — and it is the
-one thing in this chain that has no part yet.
+How far back the return springs take them is §7.11, and what stops them there is the bayonet on
+the drum, built on 2026-11-23 after this chain turned out to end in nothing.
 
 So the pen force does not depend on the standoff, the servo holds nothing for the length of a
 job, and **with the carrier back nothing fixed touches any collar at all** — the index drive sees
@@ -805,8 +805,15 @@ stays what it was.
 
 ```
 Zugfeder 4,20 N zeichnend / 7,90 N frei, Servo 51,4 N*mm (29 % MG90S)
-Pad 4,09 N, Rueckholfeder 1,57 N, auf dem Papier 2,05 N
+Pad 4,09 N, Rueckholfeder 1,57 N, auf dem Papier 2,21 N
 ```
+
+**Every number in it is too big by about an order of magnitude** — §7.12, found on 2026-11-23.
+The bot is held against the wall by 0,15…0,77 N depending on how far it hangs, and the pen's own
+share can never exceed that. The architecture below stands; the springs do not, and the geometry
+that follows from them (the rail at r 54, the 10 mm stroke, the 2 mm of float) has to be re-read
+once the real forces are known. The ratios in it stay true, which is why it is left as it is
+rather than guessed at again.
 
 Both losses come from one place. The pad can only reach the collar outside r 43, so it pushes
 9,25 mm off the pen's own axis and 8,25 mm off the carrier's rod; each offset is a couple, the
@@ -982,9 +989,12 @@ reaches the shaft, the other does not.
   connector positions are known. Drawn and exporting, eleven parts: chassis, magazine and its
   fit gauge, Geneva wheel and crank (the test pair; the working wheel is part of the drum),
   core bracket, collar, roller bracket, plunger rail and carrier, and the POM guide ring.
-- **A back stop for the pens** — §7.11, and the one row the clearance report marks OFFEN.
-  Nothing holds a pen against its own return spring today; the recommendation is a retaining
-  plate that turns with the drum, with a bayonet per station.
+- **Re-do the plunger's force chain** — §7.12, and the one row the clearance report marks OFFEN.
+  The pen is drawn pressing with 2,21 N where the belts hold the whole bot on the wall with
+  0,15…0,77 N. Both springs come down by about an order of magnitude and the plunger's rate with
+  them; measure a real pen on a scale first.
+- **A detent for the bayonet** (§7.11). The lugs and the notches are drawn and exporting; what
+  keeps the collar from turning back out of them is not.
 - **Order and measure the springs** (§7.4). Both are specified by rate rather than by part
   number, and the pen force of 2,05 N is a calculation with an assumed μ in it. A kitchen scale
   against the pen settles it; `ZUG_RATE` is the number that then moves.
@@ -1163,83 +1173,106 @@ steil genug` hold the chute's path. The chute itself is drawn with the motor car
 
 ### 7.11 What holds a pen back, and what a pen change then is
 
-Found on 2026-11-23 by being asked the question: **nothing does.** The return spring pushes a pen
+Found on 2026-11-23 by being asked the question: **nothing did.** The return spring pushes a pen
 backwards, its reaction is on the rear disc, and the only thing that would stop the pen is a face
-behind the collar. There is none. The spring simply runs out of push at its own free length,
-2,5 mm further back than the model assumes:
+behind the collar. There was none. The spring simply ran out of push at its own free length,
+2,5 mm further back than the model assumed — by which point the rear guide ring had left its
+spigot (−1,0 mm of engagement instead of +1,5) and the plunger's standoff was 0,5 mm instead of
+the 3 that keep its pad off the collars while the magazine indexes.
+
+**Built: two bayonet lugs per station, on the drum.** A post stands back from the rear disc
+beside each pen and hooks inwards over where the collar's rim will be. The collar has two
+matching notches. Push the cartridge in, turn it a quarter, and the return spring seats the
+collar on the two shoes; that is the retracted position, and it is a face now rather than an
+assumption.
 
 | | |
 |---|---|
-| designed retraction `PEN_LIFT` | 7,0 mm — spring at 18,5, still 0,41 N |
-| where the spring actually stops | 9,5 mm — spring at `RET_L0` = 21, **0 N** |
+| lugs per station | 2, opposite each other, so the collar is loaded symmetrically |
+| post | 4 × 3 mm, tangentially beside the pen at 15 mm, from y 50 to 74 |
+| shoe | reaches in to r 9 from the pen's axis — 3 mm of bearing on a ⌀24 collar |
+| notch in the collar | 5 mm wide, down to r 8,5, through its whole width |
+| what it costs the index drive | **nothing**: it turns with the collars |
+| what it costs in mass | +1,4 g on the drum, −0,9 g over the four collars |
 
-Two things follow and both are real. The **rear guide ring leaves its spigot** (it has 1,5 mm of
-engagement at 7 mm of lift and −1,0 at 9,5), so an idle pen is guided by one ring and can cock.
-And the **plunger's standoff collapses**: the pad waits at y 77 for a collar whose rear face is
-meant to be at 74, and at 9,5 mm of lift it is at 76,5 — 0,5 mm instead of the 3 that keep the
-pad off the collars while the magazine indexes. `Stifte hinten angeschlagen` is that row, and it
-is open.
+**Why lugs and not one plate on the drum**, which is what was recommended before it was drawn: a
+part that has to both *pass* and *hold* a ⌀24 collar at r 36,5 needs material inside r 24,5 or
+outside r 48,5 — otherwise the opening that lets the collar through cuts the annulus into four
+separate arcs. Inside is the index servo, which reaches r 27,8. Outside there are 1,5 mm to the
+plunger rail. Neither is enough, and it is a nice example of a part being impossible for a reason
+that has nothing to do with any of the clearances it would have had. Two lugs per station have no
+such problem: each is rooted in the rear disc and nothing has to close around anything.
 
-It is also not true, as drawn, that the return spring is "the only thing holding the three idle
-pens off the wall": at its own free length it holds nothing. What holds an idle pen off the wall
-*forward* is fine — any forward drift compresses the spring and is pushed back. It is backwards
-that is unbounded.
+**Why tangentially beside the pen and not radially.** Radially inwards is the crank's quadrant;
+radially outwards is the band r 43…48,5 that the plunger's pad works in, and the pad has to reach
+the collar at station 0 without ever meeting a lug. Tangentially the lugs are clear of both — at
+r 41,6 against the pad's 43 — and clear of the return spring, because they start outside r 13.
 
-#### The three ways to close it
+**The collar lost its grub-screw boss over this.** The boss stood 15,5 mm off the pen's axis
+tangentially, which is exactly where a post has to be. Seven millimetres of wall round a ⌀10 bore
+taps M3 perfectly well without one, so the screw moved inside the disc — and the collar's swept
+ring came in from r 44,3 to its own ⌀24 as a bonus. Its slit and screw sit at 45°, so that
+neither shoe ever bears on a split face.
 
-**(a) Let the spring be its own stop.** `RET_L0` 21 → 18,5, so free length *is* the retracted
-gap. No new part, nothing moves, pen changes unchanged. The drawing force falls from 1,57 to
-1,16 N, which puts 2,57 N on the paper against a target of 2 — so `ZUG_RATE` comes down, which
-§7.4 already says is the number that moves. What it does not fix: an idle pen then sits at zero
-force and is held only by the friction of two POM rings in a 12,1 bore. Over a long job of
-indexing it can walk backwards, and nothing says it may not keep going.
+**Why the fixed ring was not built**, for the record, because the reasoning is what chose the
+lugs. It is not the cam ring of §7.4 — that one carried the full pen force of four pens and cost
+223…287 N·mm at the crank. A pure back stop carries only the preload it is given, and at half a
+millimetre of spring that is 8 % of the FS90R. What killed it is support, not friction: at the
+collars' radius a *fixed* ring cannot be held from the inside, because the pens' own tails sweep
+r 31…42 at that depth, so it would need three ~69 mm cantilevers reaching back from the chassis
+through the 1,5 mm between the collar sweep and the plunger rail — and be open at station 0,
+where a pen still needs holding.
 
-**(b) A fixed ring behind the collars, open at station 0 for the plunger.** The obvious answer,
-and it is not the cam ring of §7.4: that one carried the full pen force of four pens and cost
-223…287 N·mm at the crank. A pure back stop carries only the preload we choose it to, and the
-preload is a free variable:
+**Changing a pen** is now: push in, quarter turn, release. Out: push in a few millimetres, quarter
+turn back, pull out. At any station, with no power and no tool, and the collar still never comes
+off the pen, so no length is re-set. It wants a detent — the return spring's 0,41 N will not hold
+a bayonet closed against a knock — and the obvious one is a shallow helix on the shoe's bearing
+face, so the spring's own force drives the collar towards closed. That is not drawn yet.
 
-| preload | μ 0,45 | μ 0,35 | μ 0,20 (POM face) |
-|---|---|---|---|
-| 0,41 N (as drawn) | 61 N·mm — 42 % | 48 — 32 % | 27 — 18 % |
-| 0,165 N (1 mm) | 25 — 17 % | 19 — 13 % | 11 — 7 % |
-| 0,083 N (0,5 mm) | 12 — **8 %** | 10 — 7 % | 6 — 4 % |
+### 7.12 How hard the pen can press, which is not a free choice
 
-against the FS90R's 147 N·mm, three idle pens, friction radius 45,75, through the Geneva's peak
-ratio of 2,414. At half a millimetre of preload the drag is 8 % of the index servo, which is
-affordable — the cam ring died at 195 %, not at 8.
+Asked on 2026-11-23: why does the pen need 2 N at all? It does not, and it cannot have it.
 
-**What kills it is not friction, it is support.** A fixed ring at the collars' radius cannot be
-held from the inside: the pens' own tails sweep r 31…42 at that depth, and nothing fixed may
-cross that ring at any depth. So it has to be carried from outside, by three posts cantilevered
-~69 mm back from the chassis through the 1,5 mm between the collar sweep at r 48,5 and the
-plunger rail's inner face at r 50. That is a long thin printed cantilever in the narrowest gap
-on the bot, and it has to be interrupted at station 0 anyway — where the pen then has no stop at
-all, and drifts back onto the waiting pad.
+**The bot hangs on a vertical wall, so gravity presses it against nothing.** The only thing
+holding it there is that the belts run from the pulleys at y = 41 out to anchors on the wall at
+y = 0, so each tension has an inward component T·41/L. Carry the weight on two belts and the two
+terms collapse, to within a percent over the whole area, into
 
-**(c) A retaining plate that turns with the drum.** A third disc behind the collars, part of the
-magazine, so there is **no relative sliding at all and the index drive sees nothing**. Support is
-free — the sleeves already carry two discs, this is a third. Mass is about 5 g at z −76,5, which
-helps rather than hurts. The band it may use is r 29…42,5: outside the index servo, which reaches
-r 27,8, and inside the plunger's pad, which works r 43…48,5 — so the pad still reaches its collar
-at station 0 without ever meeting the plate.
+```
+F_wand  =  midPulleyToWall · m · g / (drop below the anchor line)
+```
 
-The price is that the collar can no longer simply be pulled out backwards through it, which is
-the objection §7.4 raised against the cam ring. A **bayonet** answers it: two flats on the ⌀24
-collar, a matching slot per station in the plate, push the cartridge in and twist 90°. It stays a
-hand operation, at any station, with no power and no tool — which is what "easy pen changes are
-the point" has to mean. It needs a detent, because 0,08 N of preload will not hold a bayonet
-closed on its own.
+| drop below the anchors | 300 mm | 600 mm | 900 mm | 1500 mm |
+|---|---|---|---|---|
+| what holds the whole bot on the wall | 0,77 N | 0,38 N | 0,26 N | 0,15 N |
 
-#### Recommendation
+**Three pads and the pen share that one force.** Out-of-plane equilibrium is
+`F_wand = F_pen + N₁ + N₂ + N₃` with every N ≥ 0, so `F_pen ≤ F_wand`, full stop. Push harder and
+the three pads lift off and the bot rocks on the pen's own tip — which is not a stiff line but a
+wandering one, because the two low pads at x ±32,9 are the only thing stopping the bot rolling
+out of plane.
 
-**(c), with (a) as the fallback if the bayonet turns out fiddly to print.** (b) is the one that
-looks obvious and is worst: it puts a long cantilever in the tightest gap on the bot, it has to
-be open exactly where a pen still needs holding, and it buys nothing (c) does not.
+The force chain as drawn delivers **2,21 N**. That is 3 to 15 times what there is. The row
+`Stiftkraft unter der Wandanpressung` is open, at −1,95 N.
 
-Either way the preload at the stop should be small — a millimetre of spring, not four. The stop
-is what defines the retracted position; the spring only has to keep the pen seated against it.
+**What this means for §7.4.** The architecture — force from springs, never from the servo, with
+the servo's lost motion keeping it out of the chain — is right and stays. What is wrong is every
+number in it, and one structural thing with it: the plunger's spring has to beat a 1,57 N return
+spring to deliver what should be about 0,2 N, so the pen force is the small difference of two
+large sprung forces, and a 10 % error in either moves it by 70 %. Both springs have to come down
+by roughly an order of magnitude, and the plunger's rate with them — 0,37 N/mm over 2 mm of float
+is ±0,37 N of variation, which at a 0,2 N target is the whole force. Something like 0,05 N/mm
+over 5 mm is the shape of the answer.
 
-Open until it is drawn: the plate's thickness and its clearance to the FS90R (1,2 mm as the servo
-stands today), the flats' width against what is left of the collar's grub screw, and the detent.
+**And it is not a Scribbler problem, it is a polargraph problem.** Mural's bot is 0,55 kg with the
+same 41 mm, so it draws with under 0,4 N too, and so does every machine of this kind. The pen is
+held on the paper by the belts' out-of-plane pull and nothing else. One useful consequence:
+**weight helps.** `F_wand` is proportional to mass, so the changer's extra 23 g buys 4 % more pen
+force, and the `penBelowAxes = 40` the changer needs costs none of it. Another: `midPulleyToWall`
+is a lever on it too — 41 → 60 mm would be +46 % — but it is a calibrated constant of the
+kinematic model and Mural's, so it is not free.
 
+Open, and to be settled before any spring is ordered (§7.4 specifies them by rate precisely so
+this can move): the target pen force, both spring rates, and whether the plunger needs more than
+2 mm of float. A kitchen scale against the pen settles the first, and that can be done on the
+bench before the bot ever hangs.

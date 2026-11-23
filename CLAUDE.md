@@ -15,10 +15,10 @@ converter in the Jobs tab that writes those jobs. None of it has run on hardware
 **Phase 8, the four-pen changer, is drawn** (PLAN.md section 7). What exists of it: the collision
 model in [hardware/scad](hardware/scad) with eleven printable parts — chassis, magazine, Geneva
 wheel and crank, core bracket, collar, roller bracket, plunger rail and carrier — all exporting,
-and an assembly view of the same parts in colour (`assembly.scad`); 81 clearance checks, 80 of
-them passing and one marked open — nothing holds a pen back against its own return spring,
-PLAN.md §7.11; and `Kinematics::Geometry::penBelowAxes`, which the changer needs and which
-nothing sets yet.
+and an assembly view of the same parts in colour (`assembly.scad`); 89 clearance checks, 88 of
+them passing and one marked open — the plunger presses the pen harder than the belts press the
+whole bot against the wall, PLAN.md §7.12; and `Kinematics::Geometry::penBelowAxes`, which the
+changer needs and which nothing sets yet.
 **Nothing has been printed or built**, no spring has been ordered, and no firmware knows about
 any of it.
 
@@ -305,6 +305,15 @@ document; this is what must not be broken from elsewhere.
   to what is left on the paper. Every term in it has an assumed µ, so it is an estimate to be
   checked with a scale — but it is printed, so a change that quietly halves the pen force shows
   up on the next run.
+- **The pen can never press harder than the belts press the bot.** On a vertical wall gravity
+  holds the bot against nothing; only the belts' out-of-plane pull does, and that is
+  `midPulleyToWall · m · g / drop` — 0,15 to 0,77 N over the working area. Three wall pads and
+  the pen share it. Any proposal that wants more force at the pen is asking the bot to lift off
+  its own pads — PLAN.md §7.12.
+- **The machine holds a pen with a bayonet.** Two lugs per station on the drum, two notches in
+  the collar: push in, quarter turn, the return spring seats it. It is on the drum, so the index
+  drive sees none of it. A fixed ring at the collars' radius cannot be supported at all, because
+  the pens' tails sweep r 31…42 at that depth — §7.11.
 - **The cable is part of the geometry.** The bot is powered through the board's USB-C socket the
   whole time it runs, and the cable has to leave on x = 0: 25 g of free tail at x = 55 is
   13,5 N·mm of roll against 156 N·mm of righting moment, and it varies with how much cable hangs.

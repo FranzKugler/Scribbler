@@ -19,7 +19,7 @@ include <scribbler_config.scad>
 $fa = 2; $fs = 0.4;
 
 M3      = 3.2;
-GRUB    = 3.0;          // tapped in plastic, so nominal
+GRUB    = GRUB_D;       // from the config, so the check and the part agree
 
 // ------------------------------------------------------------- collar -----
 //
@@ -31,27 +31,36 @@ GRUB    = 3.0;          // tapped in plastic, so nominal
 //
 // Local frame, which is also the print orientation: bore on +z, z = 0 the
 // FRONT face (the spring's side). +x is radially outward in the bot, +y is
-// tangential - and the grub screw's boss points along +y for a reason. A boss
-// pointing outwards or inwards would put the collar's swept ring at r 52 or
-// reach into the core where the Geneva is; tangential, its far corners stay
-// at r 44,3, inside the collar's own sweep.
+// tangential, and the part is drawn LOCKED - the two notches on +-x stand
+// radially, so the drum's two shoes bear on solid rim at +-y.
+//
+// There is no grub-screw boss any more. It used to stand 15,5 mm off the pen
+// tangentially, which is exactly where the bayonet's posts have to be; 7 mm
+// of wall round a ⌀10 bore taps M3 without one, and the collar's swept ring
+// comes in from r 44,3 to its own ⌀24.
+//
+// The slit and its screw sit at 45 deg, so that neither shoe ever bears on a
+// split face and the screw's two ends come out clear of both notches.
 
 module pen_collar_part(od = COLLAR_OD, id = COLLAR_ID, w = COLLAR_W) {
     difference() {
-        union() {
-            cylinder(d = od, h = w);
-            // the boss the grub screw is tapped into
-            translate([-5, 0, 0]) cube([10, od / 2 + 3.5, w]);
-        }
+        cylinder(d = od, h = w);
         translate([0, 0, -1]) cylinder(d = id, h = w + 2);
-        // the slit, from the bore out through the boss
-        translate([-0.7, 0, -1]) cube([1.4, od, w + 2]);
-        // the screw, across the slit
-        translate([-10, od / 2 + 1.5, w / 2]) rotate([0, 90, 0])
-            cylinder(d = GRUB, h = 20);
+        rotate([0, 0, 45]) {
+            // the slit, from the bore out through the rim
+            translate([-0.7, 0, -1]) cube([1.4, od, w + 2]);
+            // the screw, across the slit
+            translate([-10, COLLAR_SCREW_R, w / 2]) rotate([0, 90, 0])
+                cylinder(d = GRUB, h = 20);
+        }
         // the return spring's seat: a counterbore that keeps the spring from
         // walking off the face. Wall left outside it is 1,4 mm.
         translate([0, 0, -0.01]) cylinder(d = RET_DE + 0.8, h = RET_LIP);
+        // the two bayonet notches: what lets the collar past the drum's shoes
+        // on the way in, and what a quarter turn takes away again
+        for (k = [0 : BAY_N - 1]) rotate([0, 0, k * 360 / BAY_N])
+            translate([BAY_HOOK - BAY_CL, -BAY_NOTCH_W / 2, -1])
+                cube([od, BAY_NOTCH_W, w + 2]);
     }
 }
 
@@ -105,11 +114,15 @@ function collar_pad_band() = [PLU_PAD_R0, min(PLU_PAD_R1, collar_sweep())];
 /** One collar in the bot's frame: station i, magazine turned by `rot`, and
  *  only station 0 is pressed to the wall. No colour of its own, so a caller
  *  can say what it is - the keep-out model and the assembly disagree there. */
-module pen_collar_at(i, rot = 0) {
+/** open = true draws it a quarter turn round, the way it goes in and comes
+ *  out: the notches then face the drum's shoes instead of standing across
+ *  them. It is how a pen is changed, and the only state in which one can be. */
+module pen_collar_at(i, rot = 0, open = false) {
     p = station_xz(i, rot);
     translate([p[0], COLLAR_Y + (i == 0 ? 0 : PEN_LIFT), p[1]])
         rotate([0, station_angle(i) + rot - 90, 0]) rotate([-90, 0, 0])
-            pen_collar_part();
+            rotate([0, 0, open ? 360 / (2 * BAY_N) : 0])
+                pen_collar_part();
 }
 
 // ------------------------------------------------------------ roller ------

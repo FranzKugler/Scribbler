@@ -109,6 +109,32 @@ module rear_spigots() {
             cylinder(d = SLEEVE_OD, h = RET_GUIDE + 0.01);
 }
 
+// ------------------------------------------------------------ bayonet -----
+//
+// Two lugs per station: a post standing back from the rear disc beside the
+// pen, and a shoe at the end of it hooking inwards over where the collar's
+// rim will be. The collar passes them on the way in through its own two
+// notches; a quarter turn puts solid collar behind both shoes and the return
+// spring seats it there. They are on the drum, so they turn with the collars
+// and cost the index drive nothing - scribbler_config.scad says why that
+// settled the design.
+//
+// The post is tangentially beside the pen and clear of the return spring, so
+// nothing of it is in the band the plunger's pad works in.
+module bayonet_lugs() {
+    h = local_z(bay_face()) - local_z(bay_y0());
+    for (i = [0 : PEN_COUNT - 1]) rotate([0, 0, station_part_angle(i)])
+        translate([0, CAR_R, 0])
+            for (s = [0 : BAY_N - 1]) rotate([0, 0, s * 360 / BAY_N])
+                translate([0, 0, local_z(bay_y0())]) {
+                    translate([BAY_T - BAY_W / 2, -BAY_D / 2, 0])
+                        cube([BAY_W, BAY_D, h]);
+                    // the shoe, reaching back in over the collar's rim
+                    translate([BAY_HOOK, -BAY_D / 2, h])
+                        cube([BAY_T + BAY_W / 2 - BAY_HOOK, BAY_D, BAY_SHOE_T]);
+                }
+}
+
 // The hub, the support cone, and the Geneva wheel - one piece with the rest.
 //
 // The wheel used to be its own part on a ⌀7 stub with a flat. Making it part
@@ -181,6 +207,7 @@ module magazine_part() {
             webs();
             front_disc();
             rear_disc();
+            bayonet_lugs();
         }
         pen_bores();
         magnet_pockets();

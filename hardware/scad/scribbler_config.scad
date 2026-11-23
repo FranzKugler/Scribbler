@@ -403,6 +403,53 @@ RET_LIP        =  1.0;    // depth of the seat turned into the collar's face
 // seat. It lengthens the pen's rear guide at the same time, for nothing.
 RET_GUIDE      =  6.0;
 
+// --------------------------------------------------------- the bayonet -----
+//
+// [D] What stops a pen going backwards. The return spring pushes it that way
+// and its reaction is on the rear disc, so without this there is no face
+// behind the collar at all and a pen simply walks out - found 2026-11-23,
+// PLAN.md 7.11.
+//
+// Two lugs per station, standing back from the rear disc and hooking inwards
+// over the collar's rim. They are part of the DRUM, so they turn with the
+// collars and the index drive sees no friction from them whatsoever - which
+// is the whole reason this and not a fixed ring. A fixed ring would also have
+// had nowhere to be held from: at the collars' radius it cannot be supported
+// from inside, because the pens' own tails sweep r 31...42 at that depth.
+//
+// Why lugs and not one plate on the drum: a part that must both PASS and HOLD
+// a ⌀24 collar at r 36,5 needs material inside r 24,5 or outside r 48,5, or
+// its opening cuts it into four arcs. Inside is the index servo at r 27,8;
+// outside there is 1,5 mm to the plunger rail. Two lugs per station have no
+// such problem - each is rooted in the rear disc and nothing has to close
+// round anything.
+//
+// The lugs sit TANGENTIALLY beside the pen, not radially: radially inwards is
+// the crank's quadrant and radially outwards is the band r 43...48,5 the
+// plunger's pad works in. Tangentially they are clear of both, and they are
+// clear of the return spring (De 20,4) because they start outside r 13.
+BAY_N          =  2;      // lugs per station, opposite each other, so the
+                          //   collar is loaded symmetrically and a quarter
+                          //   turn locks it
+BAY_T          = 15.0;    // tangential offset of a post's centre from the pen
+BAY_W          =  4.0;    // tangential width of post and shoe
+BAY_D          =  3.0;    // radial depth of post and shoe, about CAR_R
+BAY_HOOK       =  9.0;    // how close the shoe reaches to the pen's axis;
+                          //   COLLAR_OD/2 - this is what carries the spring
+BAY_SHOE_T     =  3.0;    // the shoe's thickness, along y
+BAY_CL         =  0.5;    // clearance of the notch round the shoe
+BAY_NOTCH_W    =  5.0;    // the notch in the collar, radial width
+
+// The post starts behind the spring's seat flange and the shoe's front face
+// is exactly where the collar's rear face is when the pen is fully back. That
+// is what makes PEN_LIFT a real number rather than an assumption.
+function bay_y0()      = PLATE_REAR_Y + PLATE_T + RET_SEAT_T;
+function bay_face()    = COLLAR_Y + PEN_LIFT + COLLAR_W;
+function bay_outer_r() = norm([BAY_T + BAY_W / 2, CAR_R + BAY_D / 2]);
+function bay_overlap() = COLLAR_OD / 2 - BAY_HOOK;
+/** How much of the spring's seat the two notches cut away, in degrees. */
+function notch_arc()   = 2 * BAY_N * asin(BAY_NOTCH_W / RET_DE);
+
 // [D] One magnet per station in the rear disc's back face, one of them turned
 // over so the firmware can tell station 0 from the rest. At radius 25 the
 // pocket would leave 0,8 mm to the sleeve boss; 22 keeps it on the arm with
@@ -696,6 +743,13 @@ function usb_cable_free() = (CAR_Z - collar_sweep()) - usb_xz()[1];
 COLLAR_OD      = 24.0;
 COLLAR_ID      = 10.0;    // clamps the pen; split, with an M3 grub screw
 COLLAR_W       =  7.0;
+// [D] The grub screw sits INSIDE the disc, on a radius of its own, and there
+// is no boss. The boss used to stand 15,5 mm off the pen's axis tangentially,
+// which is exactly where the bayonet's posts have to be - and 7 mm of wall
+// round a ⌀10 bore taps M3 perfectly well without one. It also takes the
+// collar's swept ring from r 44,3 to its own ⌀24.
+COLLAR_SCREW_R =  8.0;    // the screw's axis, from the pen's axis
+GRUB_D         =  3.0;    // M3, tapped in plastic, so nominal
 // [D] 60, not 50,5: the return spring needs 11,5 mm of gap at the drawing
 // position to stay off its own block length, and the collar has to clear the
 // roller brackets, which now mount in front of the rim.
@@ -858,9 +912,31 @@ function ret_force()    = RET_RATE * (RET_L0 - ret_gap_draw());
 function pad_force()    = zug_force(false) / (1 + carrier_loss());
 function pen_force()    = pad_force() * (1 - pen_loss()) - ret_force();
 
+// ------------------------------------------- what holds the bot on at all ---
+//
+// [S] The bot hangs on a vertical wall, so gravity presses it against nothing.
+// The ONLY thing holding it there is that the belts run from the pulleys at
+// y = BELT_Y out to anchors on the wall at y = 0, so each tension has an
+// inward component T * BELT_Y / L. Carry the weight on two belts and that
+// comes out, to within a percent over the whole area, as
+//
+//     F_wand  =  BELT_Y * m * g / (drop below the anchor line)
+//
+// which is 0,27 N at the bottom of a one-metre area and 0,09 N at three
+// metres. Everything that touches the wall - three pads AND the pen - shares
+// that one force, so the pen's own share can never exceed it. Found on
+// 2026-11-23 by being asked why the pen needs 2 N; see PLAN.md 7.12.
+BOT_MASS       = 0.573;   // [S] kg, PLAN.md 7.7
+WORK_DROP      = [300, 900];  // [D] the drop range a 1 m area is drawn over
+function wall_hold(drop) = BELT_Y * BOT_MASS * 9.81 / drop;
+
 // [D] The target. pen_force() above is what the drawing actually gives; the
 // two are compared in the report, and if they drift apart it is ZUG_RATE
 // that moves, not this.
+// OFFEN: 2,0 N was picked as a plausible pen force before anyone asked what
+// the bot could push with. It cannot push with anything like it - see
+// wall_hold() above - and the force chain that delivers it has to be redrawn.
+// The number is left here, wrong, so the report keeps printing the gap.
 PEN_FORCE      =  2.0;    // [D] target on the paper: spring minus return spring
 
 FS90R          = [23.2, 12.5, 29.0];  // L x W x H, output axis along H
@@ -979,14 +1055,27 @@ CHECKS = [
     // the return spring, which only works if it fits its own gap
     ["Rueckholfeder frei von der Blocklaenge", ret_gap_draw() - RET_SOLID,    1.0],
     ["Rueckholfeder bleibt vorgespannt",      RET_L0 - ret_gap_free(),        1.0],
-    // OFFEN. The row above says the spring still has 0,41 N at PEN_LIFT, and
-    // that is only true if something holds the pen there. Nothing does: the
-    // spring pushes a pen backwards and stops pushing at its own free length,
-    // 2,5 mm further back, where the rear guide ring has left its spigot and
-    // the plunger's standoff is 0,5 mm instead of 3. The part that closes it
-    // is a back stop for the collars - PLAN.md 7.11 has the three ways and
-    // what each costs the index drive. Until one is drawn this is open.
-    ["Stifte hinten angeschlagen",            PEN_LIFT - ret_free_lift(),     0, true],
+    // The row above is only meaningful because something holds the pen at
+    // PEN_LIFT: the bayonet's shoes. Without them the spring pushes a pen
+    // 2,5 mm further, to its own free length, and then lets go of it - which
+    // is what ret_free_lift() is for and why this row has to stay positive.
+    // OFFEN. The pen cannot press harder than the belts press the whole bot
+    // against the wall, and at the bottom of a one-metre area that is 0,27 N
+    // against the 2,21 the plunger delivers. Push harder and the three pads
+    // simply lift off and the bot rocks on the pen's tip. PLAN.md 7.12.
+    ["Stiftkraft unter der Wandanpressung",
+        wall_hold(WORK_DROP[1]) - pen_force(),                            0, true, "N"],
+    ["Feder reicht bis an den Anschlag",      ret_free_lift() - PEN_LIFT,     1.0],
+    ["Bajonettschuh traegt den Bund",         bay_overlap(),                  2.0],
+    ["Bajonettpfosten frei vom Bund",         (BAY_T - BAY_W / 2) - COLLAR_OD / 2, 0.75],
+    ["Bajonettpfosten frei von der Feder",    (BAY_T - BAY_W / 2) - RET_DE / 2,    1.0],
+    ["Bajonett innerhalb der Padbahn",        PLU_PAD_R0 - bay_outer_r(),     1.0],
+    ["Kerbe laesst die Bundwand stehen",      (BAY_HOOK - BAY_CL) - COLLAR_ID / 2, 2.0],
+    // The notches cut two 5 mm gaps out of the spring's seat (56 deg of 360).
+    // What has to be true is that the end coil bridges each one, so the gap
+    // is measured against a quarter of its own circumference.
+    ["Federende ueberbrueckt die Kerbe",      PI * RET_DE / 4 - BAY_NOTCH_W,  1.0],
+    ["Bundschraube frei von den Kerben",      COLLAR_SCREW_R - BAY_NOTCH_W / 2 - GRUB_D / 2, 1.0],
     ["Federsitz auf dem Bund",                COLLAR_OD / 2 - RET_DE / 2,     1.0],
     ["Federsitz frei von der Stiftbohrung",   RET_DI / 2 - SLEEVE_BORE / 2,       1.0],
     ["Pulleynabe greift auf die Welle",       (BELT_Y - PULLEY_FRONT + PULLEY_HUB_L) - SHAFT_TIP_Y, 3],
@@ -1061,11 +1150,13 @@ CHECKS = [
     ["USB-Buchse unter dem Karussell",        usb_cable_free(),                        5],
 ];
 
-// A row is [name, actual, required, open?]. `open` marks a clearance whose
-// part has not been designed yet: it is reported and never asserted, so an
-// unfinished corner of the model cannot quietly pass as solved, and cannot
-// stop the rest of it rendering either.
+// A row is [name, actual, required, open?, unit?]. `open` marks a clearance
+// whose part has not been designed yet: it is reported and never asserted, so
+// an unfinished corner of the model cannot quietly pass as solved, and cannot
+// stop the rest of it rendering either. `unit` defaults to mm - a row that is
+// not a length has to say so, or the report lies about what it printed.
 function r2(x) = round(x * 100) / 100;
+function unit_of(c) = is_undef(c[4]) ? "mm" : c[4];
 
 module report() {
     echo(str("--- Scribbler Stiftwechsler, PEN_DROP = ", PEN_DROP,
@@ -1078,6 +1169,10 @@ module report() {
     echo(str("  Kraefte: Pad ", r2(pad_force()), " N, Rueckholfeder ",
              r2(ret_force()), " N, auf dem Papier ", r2(pen_force()),
              " N (Ziel ", PEN_FORCE, ")"));
+    echo(str("  Wand: die Gurte druecken den ganzen Bot mit ",
+             r2(wall_hold(WORK_DROP[1])), " bis ", r2(wall_hold(WORK_DROP[0])),
+             " N an (", WORK_DROP[1], " bis ", WORK_DROP[0],
+             " mm unter der Ankerlinie) - das teilen sich drei Pads und der Stift"));
     echo(str("  Gurt: Umschlingung ", round(belt_wrap(BELT_ALPHA_MIN)), " bis ",
              round(belt_wrap(BELT_ALPHA_MAX)), " Grad, also ",
              r2(belt_wrap(BELT_ALPHA_MIN) / 360 * PULLEY_TEETH), " bis ",
@@ -1091,12 +1186,12 @@ module report() {
              round(board_order()), " mm2"));
     for (c = CHECKS)
         echo(str(c[1] >= c[2] ? "  OK    " : (c[3] ? "  OFFEN " : "  FAIL  "),
-                 c[0], ": ", round(c[1] * 100) / 100, " mm (gefordert ", c[2], ")"));
+                 c[0], ": ", r2(c[1]), " ", unit_of(c), " (gefordert ", c[2], ")"));
     if (STRICT)
         for (c = CHECKS)
             assert(c[3] || c[1] >= c[2],
-                   str(c[0], ": nur ", round(c[1] * 100) / 100,
-                       " mm, gefordert ", c[2], " mm"));
+                   str(c[0], ": nur ", r2(c[1]), " ", unit_of(c),
+                       ", gefordert ", c[2], " ", unit_of(c)));
 }
 
 function failed() = [for (c = CHECKS) if (!c[3] && c[1] < c[2]) c[0]];
