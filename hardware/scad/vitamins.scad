@@ -152,6 +152,15 @@ module pen_at(i, rot = 0, length = PEN_LEN_SHORT, d = PEN_D) {
     translate([p[0], i == 0 ? 0 : PEN_LIFT, p[1]]) pen(length, d);
 }
 
+// A sintered bronze bushing for the mast, 5 x 8. Datum: bore on +y, origin at
+// the end nearer the wall.
+module mast_bushing(len = MAST_BUSH_L) {
+    rotate([-90, 0, 0]) difference() {
+        cylinder(d = MAST_BUSH_OD, h = len, $fn = 40);
+        translate([0, 0, -1]) cylinder(d = MAST_OD, h = len + 2, $fn = 32);
+    }
+}
+
 // The mast: a steel tube rooted in the chassis, carrying the magazine's hub
 // and ending in the core bracket's clamp. The index servo's lead runs inside
 // it. Drawn in the bot's frame - there is only one of it and only one place

@@ -78,7 +78,7 @@ function pen_len(i) = (SHOW_LONG && i % 2 == 0) ? PEN_LEN_LONG : PEN_LEN_SHORT;
 C_CHASSIS  = [0.20, 0.42, 0.66];        // the one plate everything hangs off
 C_MAGAZINE = [0.93, 0.62, 0.16];        // the drum, one printed part
 C_BRACKET  = [0.25, 0.62, 0.35];        // core bracket on the mast
-C_WHEEL    = [0.16, 0.56, 0.56];        // Geneva wheel on the hub
+C_RING     = [0.95, 0.85, 0.30];        // the two guide rings per pen
 C_CRANK    = [0.56, 0.35, 0.70];        // Geneva crank on the servo
 C_COLLAR   = [0.80, 0.25, 0.25];        // one per pen, clamped
 C_ROLLER   = [0.58, 0.53, 0.18];        // roller brackets, three of them
@@ -97,7 +97,7 @@ C_PEN      = [[0.12, 0.12, 0.12],       // station 0, the working one
 module legend() {
     echo("--- assembly: who is what colour ---");
     echo("  blau       Chassis          orange   Magazin");
-    echo("  gruen      Mastbock         tuerkis  Genfer Rad");
+    echo("  gruen      Mastbock         gelb     Fuehrungsringe");
     echo("  violett    Kurbel           rot      Buende (4)");
     echo("  oliv       Rollenboecke (3) navy     Stoesselschiene");
     echo("  magenta    Stoesselschlitten grau    Kaufteile, Mast, Stange");
@@ -130,7 +130,12 @@ module printed_magazine() {
             color(C_PEN[i]) pen_at(i, car_rot, pen_len(i));
             color(C_COLLAR) pen_collar_at(i, car_rot);
             color(C_SPRING) return_spring_at(i, car_rot);
+            // the two guide rings: what actually slides in the sleeve
+            for (k = [0, 1]) color(C_RING) pen_guide_ring_at(i, k, car_rot);
         }
+        // the two bushings the hub turns on
+        for (y = [PLATE_FRONT_Y, PLATE_FRONT_Y + cage_len() - MAST_BUSH_L])
+            color(C_BOUGHT) translate([0, y, CAR_Z]) mast_bushing();
     }
 }
 
@@ -138,7 +143,6 @@ module printed_magazine() {
 module printed_core() {
     back(2) {
         color(C_BRACKET) core_bracket_at();
-        color(C_WHEEL)   core_wheel_at(car_rot);
         color(C_CRANK)   core_crank_at(crank_deg);
         color(C_BOUGHT)  core_servo_at();
         color(C_BOUGHT)  core_hall_at();

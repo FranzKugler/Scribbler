@@ -97,8 +97,51 @@ BELT_T         = 1.5;     // [S] back thickness, teeth not counted
 
 // ------------------------------------------------------------- the stifts ---
 
-PEN_D          = 10.0;    // [D] 9,5 - 10 mm shafts; the bore takes the larger
-PEN_FIT        = 10.4;    // [D] sliding fit in the guides
+PEN_D          = 10.0;    // [D] 9,5 - 10 mm shafts, and that is the problem
+SLEEVE_BORE    = 12.1;    // [D] the sleeve's bore: the GUIDE, not a fit on the
+                          // pen. It takes the rings below, not the shaft.
+
+// ------------------------------------------------------- the guide rings ---
+//
+// [D] The machine never touches the pen. It touches an adapter set that is
+// specific to the pen and identical to the machine: the collar at the back,
+// which sets the tip's protrusion and is what the plunger pushes, and two
+// guide rings inside the sleeve, which are what actually slides.
+//
+// Why not the shaft itself. Pens are 9,5 to 10 mm, so a bore that takes the
+// biggest rattles in the smallest - 0,9 mm, which over the 48,5 mm of guide
+// is 1,06 degrees and, because the tip stands only 6 mm out in front of the
+// bore, still just 0,11 mm at the tip. That is not what decides it. What
+// decides it is that a 48,5 mm printed bore held to a sliding fit is the
+// hardest thing on this part to print, and if it comes out tight the pen
+// binds: the return spring has 1,57 N while the pen is down and only 0,41 N
+// for the last millimetre of the stroke, and that is the whole budget.
+//
+// With rings, the fit moves off the 47,5 cm3 printed drum and onto a 0,5 cm3
+// turned part: print the magazine, measure what the bore actually came out
+// at, and make the rings to it. The bore no longer has to be straight over
+// its whole length either, because only two 6 mm bands ever touch it.
+//
+// They are bonded, not clamped - there is no room for a grub screw at this
+// size - and they are set once per pen, like the collar's protrusion. POM or
+// PTFE on ABS, which is also where MU_PEN comes down from 0,30 to 0,20.
+//
+// The ring sets the bore, not the other way round. A ring between a ⌀10 pen
+// and the old ⌀10,4 bore would have had a 0,15 mm wall, which is foil and not
+// a part - the first draft of this had exactly that, and the chamfers ate the
+// whole of it. A ring needs 1,0 mm of wall, so ⌀12 over a ⌀10 pen, so the
+// bore goes to 12,1. The sleeve keeps its ⌀15,4: its wall drops from 2,5 to
+// 1,6 mm, which is plenty for a tube carrying 0,15 N, and nothing outside the
+// sleeve moves - PLATE_R, the rollers, the lobe and the pads all stay.
+RING_OD        = 12.0;    // [D] 1,0 mm of wall over the biggest pen
+RING_W         =  6.0;
+RING_CHAM      =  0.6;    // lead-in at both ends, so it cannot dig in
+RING_AT        = [8.0, 40.0];   // from the pen's tip, both inside the bore
+                                // at both ends of the 7 mm stroke
+// What the rings sweep about the magazine axis. The shafts sweep r 31 to 42;
+// the rings make it 30,5 to 42,5, and that half millimetre is not free - see
+// ROLLER_FOOT_L.
+function ring_sweep()  = CAR_R + RING_OD / 2;
 PEN_LEN_SHORT  = 90.0;    // [D] the short pens
 PEN_LEN_LONG   = 130.0;   // [D] the long ones; the tail may stand out behind
 // [D] 7, not 5: a retracted tip has to clear the back of the chassis plate,
@@ -130,7 +173,7 @@ PEN_DROP       = 40.0;
 // ---------------------------------------------------------- the magazine ----
 
 PEN_COUNT      = 4;       // [D] four colours
-SLEEVE_OD      = 15.4;    // [D] PEN_FIT + 2,5 mm wall
+SLEEVE_OD      = 15.4;    // [D] unchanged; the wall is 1,6 round SLEEVE_BORE
 // [D] CAR_R is squeezed from both ends: the index drive needs CAR_R - PEN_OR of
 // free core (see GEN_R below), and PLATE_R = CAR_R + SLEEVE_OD/2 may not leave
 // the belt corridor. 36,5 is the only millimetre that satisfies both.
@@ -214,8 +257,8 @@ function crank_xz() = [GEN_A * sin(GEN_DIR), CAR_Z + GEN_A * cos(GEN_DIR)];
 HUB_OD         = 12.0;    // between the discs, where there is room
 // Behind the rear disc the hub has to pass through the Geneva wheel, whose
 // slots bottom out at GEN_A - GEN_R = 4,56 from the axis. Hence the step.
-HUB_STUB_OD    =  7.0;
-HUB_BORE       =  5.4;    // MAST_OD + 0,4 running clearance
+// HUB_STUB_OD is gone with the stub: the Geneva wheel is part of the drum.
+HUB_BORE       =  5.4;    // only the fit gauge still uses this
 RIM_W          =  6.0;    // radial width of the rear disc's roller track
 ARM_W          =  9.0;    // hub to sleeve, in each disc; also carries a magnet
 WEB_T          =  2.0;    // the four webs that stiffen the cage
@@ -263,7 +306,25 @@ MAGNET_D       =  5.0;
 MAGNET_H       =  3.0;
 MAGNET_R       = 22.0;
 
-MAST_OD        = 5.0;     // [D] steel tube, servo lead runs inside
+// [D] The hub ran straight on the mast: a printed ⌀5,4 bore on a ⌀5 tube,
+// 0,4 mm of diametral play over 44 mm. Friction was never the problem - 0,9
+// N*mm at the wheel, 2,1 at the crank against 147 - the play was. The rear of
+// the magazine is held tightly by the three rollers, so all 0,4 mm of it come
+// out at the FRONT disc, which is the one that guides the working pen's tip.
+//
+// Two sintered bronze bushings, one in each end of the hub, take that to
+// about 0,03 mm for two stock parts. Ball bearings buy nothing here: MR105 is
+// ⌀10 outside and would force HUB_OD to 14, for a load of 1 N and four turns
+// per pen change.
+//
+// The price is that the mast now has to be a size, not just a tube. A drawn
+// ⌀5/⌀3 tube does not hold h8. Either a precision tube - and the index
+// servo's lead keeps running inside it - or ⌀5 ground rod with the lead
+// outside. Open, PLAN.md 7.8.
+MAST_OD        = 5.0;     // [D] steel, h8 or better; see above
+MAST_BUSH_OD   = 8.0;     // [S] sintered bronze 5 x 8 x 8, a stock size
+MAST_BUSH_L    = 8.0;
+MAST_FREE      = 6.0;     // the bore between the bushings, touching nothing
 MAST_ID        = 3.0;
 MAST_Y0        = 0.0;     // rooted in the front shell
 MAST_Y1        = 86.5;    // through the bracket's clamp, which sits behind it
@@ -288,7 +349,12 @@ ROLLER_W       = 4.0;     // [S] 623ZZ is 3 x 10 x 4
 ROLLER_AT      = PLATE_R + ROLLER_R;   // axis distance from the magazine axis
 ROLLER_ANGLES  = [45, 165, 285];       // clear of the stations
 ROLLER_FOOT_W  = 26.0;    // the bracket's foot, tangential; a check needs it
-ROLLER_FOOT_L  = 14.0;    // and radial
+// [D] 12 and not 14. At 14 the foot's inner edge sits at r 42,2, which is
+// 0,2 mm off the circle the pen shafts sweep - and nothing checked it. The
+// guide rings sweep to 42,5, so at 14 they would have cut into it. 12 leaves
+// 0,7 mm and still puts 1,5 mm of material round the ⌀9 post.
+ROLLER_FOOT_L  = 12.0;    // and radial
+function roller_foot_inner() = ROLLER_AT - ROLLER_FOOT_L / 2;
 
 // [D] The bearing runs on the FRONT of the track, its front face flush with
 // the disc's. Behind it is the spring seat; in front of it is 1,5 mm to the
@@ -574,22 +640,25 @@ function zug_force(free = false) = ZUG_F0 + ZUG_RATE * zug_ext(free);
 // and 9,33 mm off the pen's own axis. Each offset turns into a couple, the
 // couple into side load, the side load into friction.
 //
-// MU is printed ABS on a ground steel rod and on a pen's barrel. 0,30 is the
-// middle of what the literature gives for ABS on steel (0,25 to 0,35); on
-// ABS it would be 0,35 to 0,45, which is why the rod is steel and not a
-// printed way. Treat the result as an estimate to be checked with a scale,
-// not as a specification.
-MU             = 0.30;
+// Two sliding pairs, two coefficients, because they are not the same pair.
+// MU_ROD is the carrier on its ground steel rod: 0,30 is the middle of what
+// the literature gives for ABS on steel (0,25 to 0,35), and on ABS it would
+// be 0,35 to 0,45, which is why that rod is steel and not a printed way.
+// MU_PEN is the pen in its guide, which is POM or PTFE rings in a printed
+// bore rather than a bare pen barrel - 0,15 to 0,25, taken at 0,20. Both are
+// estimates to be checked with a scale, not specifications.
+MU_ROD         = 0.30;
+MU_PEN         = 0.20;
 function pad_centroid_r() = (PLU_PAD_R0 + min(PLU_PAD_R1, collar_sweep())) / 2;
 // Carrier on its rod. The spring's pull and the pad's push are meant to
 // cancel about the rod, so what is left is however far the two lines of
 // action really are from where they are drawn. PLU_ALIGN_ERR is that: a
 // guess, and the honest reason this number is not zero.
 PLU_ALIGN_ERR  =  1.5;
-function carrier_loss() = 2 * MU * PLU_ALIGN_ERR / PLU_CARRIER_L;
+function carrier_loss() = 2 * MU_ROD * PLU_ALIGN_ERR / PLU_CARRIER_L;
 // the pen in its two guides, front disc's face to the rear spigot's end
 function pen_span()     = (PLATE_REAR_Y + PLATE_T + RET_GUIDE) - PLATE_FRONT_Y;
-function pen_loss()     = 2 * MU * (pad_centroid_r() - CAR_R) / pen_span();
+function pen_loss()     = 2 * MU_PEN * (pad_centroid_r() - CAR_R) / pen_span();
 function ret_force()    = RET_RATE * (RET_L0 - ret_gap_draw());
 function pad_force()    = zug_force(false) / (1 + carrier_loss());
 function pen_force()    = pad_force() * (1 - pen_loss()) - ret_force();
@@ -644,7 +713,19 @@ function collar_sweep() = CAR_R + COLLAR_OD / 2;
 function ret_gap_draw() = COLLAR_Y - (PLATE_REAR_Y + PLATE_T);
 function ret_gap_free() = ret_gap_draw() + PEN_LIFT;
 function slot_bottom()  = GEN_A - GEN_R;
-function hub_outer()    = MAST_OD / 2 + HUB_WALL;
+// With the Geneva wheel part of the magazine there is no stub through its
+// bore any more; the only thing inside the slot bottoms is the mast's own
+// clearance bore, which is why this check went from 1,06 mm to 1,56.
+function hub_outer()    = MAST_FREE / 2;
+// The support cone under the integral Geneva wheel: it starts where the hub
+// ends at the rear disc and opens out to the wheel's own radius at the
+// wheel's front face. As an angle from the vertical, printed standing, that
+// is the overhang the printer has to hold.
+function cone_y0()      = PLATE_REAR_Y + PLATE_T;
+// The hub's length, front disc to the back of the rear one. The magazine is
+// built from it and the rear bushing sits at its far end, so it lives here.
+function cage_len()     = (PLATE_REAR_Y + PLATE_T) - PLATE_FRONT_Y;
+function cone_angle()   = atan((GEN_R - HUB_OD / 2) / (GEN_Y - cone_y0()));
 
 CHECKS = [
     ["Stiftkreis frei an den Motoren vorbei", sweep_vs_motors(),              MARGIN],
@@ -695,11 +776,28 @@ CHECKS = [
     ["Rueckholfeder frei von der Blocklaenge", ret_gap_draw() - RET_SOLID,    1.0],
     ["Rueckholfeder bleibt vorgespannt",      RET_L0 - ret_gap_free(),        1.0],
     ["Federsitz auf dem Bund",                COLLAR_OD / 2 - RET_DE / 2,     1.0],
-    ["Federsitz frei von der Stiftbohrung",   RET_DI / 2 - PEN_FIT / 2,       1.0],
+    ["Federsitz frei von der Stiftbohrung",   RET_DI / 2 - SLEEVE_BORE / 2,       1.0],
     ["Pulleynabe greift auf die Welle",       (BELT_Y - PULLEY_FRONT + PULLEY_HUB_L) - SHAFT_TIP_Y, 3],
     // the pulley and the plates share a depth, so this one is radial
     ["Pulley frei vom Teller",                norm([AXIS_DX / 2, -CAR_Z]) - PLATE_R - PULLEY_HUB_D / 2, MARGIN],
     ["Stift laenger als die Fuehrung",        PEN_LEN_SHORT - (PLATE_REAR_Y + PLATE_T), 10],
+    // the guide rings: both have to stay in the bore at both ends of the stroke
+    ["Vorderer Ring in der Bohrung",          RING_AT[0] - PLATE_FRONT_Y,     1],
+    ["Hinterer Ring in der Bohrung",
+        (PLATE_REAR_Y + PLATE_T + RET_GUIDE) - (RING_AT[1] + PEN_LIFT + RING_W), 1],
+    ["Ringe weit genug auseinander",          RING_AT[1] - (RING_AT[0] + RING_W), 20],
+    ["Ring gleitet in der Bohrung",          SLEEVE_BORE - RING_OD,          0.05],
+    // The check that was missing when the ring was first drawn at ⌀10,3: it
+    // had a 0,15 mm wall and its own chamfers ate all of it.
+    ["Ringwand traegt",                       (RING_OD - PEN_D) / 2,          0.8],
+    ["Huelsenwand traegt",                    (SLEEVE_OD - SLEEVE_BORE) / 2,  1.2],
+    ["Rollenbockfuss frei von den Ringen",    roller_foot_inner() - ring_sweep(), 0.5],
+    // the mast's two bushings
+    ["Buchsensitz laesst Nabenwand stehen",   (HUB_OD - MAST_BUSH_OD) / 2,    1.5],
+    ["Nabe beruehrt den Mast nicht",          (MAST_FREE - MAST_OD) / 2,      0.4],
+    // the integral Geneva wheel and what holds it up
+    ["Stuetzkonus druckbar",                  45 - cone_angle(),              5],
+    ["Stuetzkonus frei von den Federn",       (CAR_R - RET_DE / 2) - GEN_R,   2],
     // the chassis, in the 6 mm it has to live in
     ["Chassis vor dem Fronttteller",          PLATE_FRONT_Y - (CHASSIS_Y + CHASSIS_T), 0.5],
     ["Chassis hinter der Wandebene",          CHASSIS_Y - PAD_H,                       0],

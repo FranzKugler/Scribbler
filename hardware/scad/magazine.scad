@@ -16,9 +16,10 @@
  * is at the bottom, which is where pens are changed. Nothing marks them apart
  * in the geometry - the magnets do that, one of them reversed.
  *
- * What it is not: the pen guides' final fit. PEN_FIT is a nominal sliding fit
- * on a 10 mm shaft and no printer hits that off the drawing; print the test
- * ring at the bottom of this file first and scale from what it gives.
+ * What it is not: the pen guides' final fit. SLEEVE_BORE is nominal and no
+ * printer hits a bore off the drawing - but it no longer has to. What slides
+ * in it are two turned rings per pen, so print this, measure the bore, and
+ * make the rings to what it really came out at.
  *
  * @author   Franz Kugler / franz _AT_ franz _MINUS_ kugler _DOT_ de
  * @version  1.0
@@ -27,6 +28,7 @@
  */
 
 include <scribbler_config.scad>
+use <geneva.scad>
 
 $fa = 2; $fs = 0.4;
 
@@ -34,7 +36,7 @@ FRONT_Y0 = PLATE_FRONT_Y;
 FRONT_Y1 = PLATE_FRONT_Y + PLATE_T;
 REAR_Y0  = PLATE_REAR_Y;
 REAR_Y1  = PLATE_REAR_Y + PLATE_T;
-CAGE_H   = REAR_Y1 - FRONT_Y0;          // 44,5
+CAGE_H   = cage_len();                  // 42,5, front disc to rear disc
 STUB_Y1  = GEN_Y + GEN_W;               // the hub ends past the Geneva wheel
 
 // Local frame of the printed part: axis on +z, z = 0 at the front disc's
@@ -107,11 +109,26 @@ module rear_spigots() {
             cylinder(d = SLEEVE_OD, h = RET_GUIDE + 0.01);
 }
 
+// The hub, the support cone, and the Geneva wheel - one piece with the rest.
+//
+// The wheel used to be its own part on a ⌀7 stub with a flat. Making it part
+// of the drum drops that joint, which was the weakest link in the whole index
+// path; it makes the angular relation between the slots and the stations
+// geometry instead of assembly; and it frees the bore, because without a stub
+// through the wheel the only thing inside the slot bottoms is the mast's
+// clearance - which took "Schlitzgrund frei von der Nabe" from 1,06 to 1,56.
+//
+// The price is the only overhang on this part: a ⌀22 wheel on a ⌀12 hub is
+// 5 mm of it, printed standing. The cone turns that into 32 degrees from the
+// vertical. There is room for it because the crank's ARM lies behind the
+// wheel, at y 63 to 69 - in front of the wheel only the pin reaches, and the
+// pin stops at the wheel's own front face.
 module hub() {
     cylinder(d = HUB_OD, h = CAGE_H);
-    // the stub that carries the Geneva wheel, behind the rear disc
     translate([0, 0, CAGE_H - 0.01])
-        cylinder(d = HUB_STUB_OD, h = local_z(STUB_Y1) - CAGE_H + 0.01);
+        cylinder(d1 = HUB_OD, d2 = 2 * GEN_R,
+                 h = local_z(GEN_Y) - CAGE_H + 0.01);
+    translate([0, 0, local_z(GEN_Y)]) gen_wheel();
 }
 
 // --------------------------------------------------------- what is cut -----
@@ -119,10 +136,10 @@ module hub() {
 module pen_bores() {
     for (i = [0 : PEN_COUNT - 1]) rotate([0, 0, station_part_angle(i)])
         translate([0, CAR_R, -1]) {
-            cylinder(d = PEN_FIT, h = local_z(REAR_Y1) + RET_GUIDE + 2);
+            cylinder(d = SLEEVE_BORE, h = local_z(REAR_Y1) + RET_GUIDE + 2);
             // lead-in at the spigot's end, so a pen finds its hole blind
             translate([0, 0, local_z(REAR_Y1) + RET_GUIDE + 1 - 1.5])
-                cylinder(d1 = PEN_FIT, d2 = PEN_FIT + 3, h = 1.5 + 1);
+                cylinder(d1 = SLEEVE_BORE, d2 = SLEEVE_BORE + 3, h = 1.5 + 1);
         }
 }
 
@@ -137,8 +154,15 @@ module magnet_pockets() {
 // the clearance between them.
 function magnet_to_sleeve() = (CAR_R - SLEEVE_OD / 2) - (MAGNET_R + MAGNET_D / 2);
 
+// The mast no longer runs in this bore: two sintered bronze bushings do, one
+// pressed into each end of the hub, and between them nothing may touch the
+// mast at all. The seats are drawn nominal - a printed hole comes out small,
+// which is the right way round for a press fit, and the last of it is a
+// reamer's job.
 module mast_bore() {
-    translate([0, 0, -1]) cylinder(d = HUB_BORE, h = local_z(STUB_Y1) + 2);
+    translate([0, 0, -1]) cylinder(d = MAST_FREE, h = local_z(STUB_Y1) + 2);
+    for (z = [-0.01, CAGE_H - MAST_BUSH_L])
+        translate([0, 0, z]) cylinder(d = MAST_BUSH_OD, h = MAST_BUSH_L + 0.01);
 }
 
 // ------------------------------------------------------------- the part ----
@@ -168,12 +192,13 @@ module magazine(rot = 0) {
 // ---------------------------------------------------------- fit gauge ------
 //
 // Print this first. It is one sleeve, 12 mm of it, at three bores: nominal,
-// and +-0,15. Whichever slides without rattling is the PEN_FIT to use.
+// and +-0,15. It says what the printer really gives; the rings are made to
+// that, which is the whole point of having rings.
 module fit_gauge() {
     for (i = [-1 : 1])
         translate([i * (SLEEVE_OD + 2), 0, 0]) difference() {
             cylinder(d = SLEEVE_OD, h = 12);
-            translate([0, 0, -1]) cylinder(d = PEN_FIT + i * 0.15, h = 14);
+            translate([0, 0, -1]) cylinder(d = SLEEVE_BORE + i * 0.15, h = 14);
             translate([-1, SLEEVE_OD / 2 - 1.2, 1]) cube([2, 2, 2]);  // marks the middle one
         }
 }

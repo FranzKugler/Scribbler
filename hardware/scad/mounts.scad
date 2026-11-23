@@ -55,6 +55,49 @@ module pen_collar_part(od = COLLAR_OD, id = COLLAR_ID, w = COLLAR_W) {
     }
 }
 
+// ---------------------------------------------------------- guide ring ----
+//
+// Two per pen, inside the sleeve, and what actually slides. The collar is the
+// other half of the same idea: between them the machine never touches the pen
+// itself, only an adapter set that varies with the pen and never with the
+// machine. See the note in scribbler_config.scad.
+//
+// Turned, not printed, and bonded on - at ⌀10 there is no room for a screw,
+// and this is set once per pen like the collar's protrusion. POM or PTFE.
+// The chamfers matter: a square edge on a 6 mm ring in a printed bore finds
+// every ridge in it.
+//
+// Local frame: bore on +z, z = 0 the end nearer the pen's tip.
+
+module pen_guide_ring(od = RING_OD, id = PEN_D, w = RING_W, cham = RING_CHAM) {
+    difference() {
+        union() {
+            cylinder(d1 = od - 2 * cham, d2 = od, h = cham);
+            translate([0, 0, cham]) cylinder(d = od, h = w - 2 * cham);
+            translate([0, 0, w - cham]) cylinder(d1 = od, d2 = od - 2 * cham, h = cham);
+        }
+        translate([0, 0, -1]) cylinder(d = id, h = w + 2);
+    }
+}
+
+/** Ring k of pen i, in the bot's frame. */
+module pen_guide_ring_at(i, k, rot = 0) {
+    p = station_xz(i, rot);
+    translate([p[0], RING_AT[k] + (i == 0 ? 0 : PEN_LIFT), p[1]])
+        rotate([-90, 0, 0]) pen_guide_ring();
+}
+
+/** Print this to find the fit: three rings at nominal and +-0,15, to try in
+ *  the magazine's own bore once it is printed. The middle one is marked. */
+module ring_gauge() {
+    for (k = [-1 : 1])
+        translate([k * (RING_OD + 4), 0, 0]) difference() {
+            pen_guide_ring(od = RING_OD + k * 0.15);
+            if (k == 0) translate([0, RING_OD / 2 - 1, RING_W / 2])
+                rotate([0, 90, 0]) cylinder(d = 1.2, h = RING_OD, center = true);
+        }
+}
+
 /** The band of the collar's REAR face the plunger may touch: outside the pen
  *  shafts' swept ring, inside the collar. Radii are from the magazine axis. */
 function collar_pad_band() = [PLU_PAD_R0, min(PLU_PAD_R1, collar_sweep())];
@@ -148,6 +191,8 @@ module roller_bracket_at(i) {
 // openscad -o collar.stl --export-format binstl -D PART=\"collar\" mounts.scad
 PART = "collar";
 if (PART == "collar") pen_collar_part();
+else if (PART == "ring") pen_guide_ring();
+else if (PART == "rings") ring_gauge();
 else if (PART == "roller") roller_bracket();
 else if (PART == "both") {
     pen_collar_part();

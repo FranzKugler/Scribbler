@@ -78,8 +78,10 @@ built and turn it by hand. At R = 11 the flank clearances are about 0,25 mm; if 
 hold that, the same envelope takes a pawl on a four-tooth star instead, which engages at r ≈ 22
 and stays further from the pen shafts.
 
-Eleven parts export: `chassis`, `magazine`, `gauge`, `wheel` and `crank` (geneva.scad),
-`bracket` and `wheel` (core.scad), `collar`, `roller`, `rail` and `carrier`.
+Twelve things export: `chassis`, `magazine` and its `gauge`, `wheel` and `crank` (geneva.scad,
+the test pair — the working wheel is part of the drum), `bracket`, `collar`, `roller`, `rail`,
+`carrier`, and `ring` / `rings` — those last two are turned in POM, not printed, and `rings`
+gives three at ±0,15 to try in the drum's own bore once it is printed.
 
 ## Looking at it
 
@@ -103,10 +105,15 @@ it**, because a clearance is a number computed from constants and the bug was in
 picture is the only check that covers that class, which is the reason this file prints the report
 rather than the other way round.
 
-Then it found three more, and those were not transforms but missing checks: the return springs'
-⌀22 seats stood 3,3 mm through the rollers' own track, and the two lower wall pads were 6,3 mm
-off the end of the plate, standing on air. Both are now rows in `CHECKS`, which is the rule —
-every clearance is a check, and a part that has a new neighbour has a new row.
+Then it found more, and those were not transforms but missing checks: the return springs' ⌀22
+seats stood 3,3 mm through the rollers' own track; the two lower wall pads were 6,3 mm off the
+end of the plate, standing on air; and the roller brackets' feet were 0,2 mm from the circle the
+pen shafts sweep. All of them are rows in `CHECKS` now, which is the rule — every clearance is a
+check, and a part that has a new neighbour has a new row.
+
+A fourth was caught by exporting rather than by looking: the guide rings were first drawn at
+⌀10,3 over a ⌀10 pen, a 0,15 mm wall that their own chamfers removed entirely, and the STL came
+out 5,1 mm tall instead of 6. `Ringwand traegt` is that lesson.
 
 ## The two keep-outs everything is built around
 
@@ -114,6 +121,10 @@ every clearance is a check, and a part that has a new neighbour has a new row.
 to its tail, so the ring r = 31…42 round the magazine axis is forbidden to anything fixed over the
 whole depth. That leaves outside the ring, or inside the core it encloses. The index drive went
 into the core, which costs no depth because the pens have already paid for it.
+
+The ring is the pens *with their adapters*: two ⌀12 guide rings each, which is what actually
+slides in the sleeve, so it is 30,5…42,5 and not 31…42. The machine never touches a pen; it
+touches an adapter set that varies with the pen and never with the machine.
 
 The way out, for anything that has to *touch* a pen, is the collar: it is ⌀24 on a ⌀10 pen, so
 its rear face reaches r 48,5 and the band **r 43…48,5 is collar that is never shaft, at any
@@ -180,7 +191,7 @@ so an unfinished corner cannot quietly pass as solved and cannot stop the rest r
 Mark one by adding `true` as the fourth field of its row in `CHECKS`, and say in the comment what
 is undecided. **There is one today**, `USB-Kabel frei vom Karussell` at −51 mm: the board's USB-C
 socket faces down into the carousel, and how the power cable leaves the bot is not decided — see
-PLAN.md §7.9. The other 48 rows are real.
+PLAN.md §7.9. The other 59 rows are real.
 
 Two worth knowing, because they are the ones that fail first:
 

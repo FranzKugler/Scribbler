@@ -581,6 +581,42 @@ boss grown to ⌀22 at its root to make the seat. The spring lives captive over 
 pulling a pen out backwards leaves it behind and changing a pen re-sets nothing. The spigot is
 also 6 mm more of rear guide for the pen, which costs nothing: that depth is already paid for.
 
+**The machine never touches the pen.** It touches an adapter set that varies with the pen and
+never with the machine: the ⌀24 collar at the back, and **two guide rings inside the sleeve**,
+which are what actually slides. Pens are 9,5 to 10 mm, and a bore that takes the biggest rattles
+in the smallest — but that is not what decides it, because 0,9 mm over 48,5 mm of guide is
+1,06° and, with the tip standing only 6 mm out in front of the bore, still 0,11 mm at the tip.
+What decides it is that a 48,5 mm printed bore held to a sliding fit is the hardest thing on the
+drum to print, and the return spring has **1,57 N while the pen is down and 0,41 N for the last
+millimetre of the stroke** — that is the whole budget for getting the pen back off the wall. With
+rings the fit moves off a 44 cm³ printed part and onto a 0,2 cm³ turned one: print the drum,
+measure what the bore came out at, make the rings to it. The bore need not even be straight over
+its length, because only two 6 mm bands ever touch it.
+
+The ring sets the bore, not the other way round. Between a ⌀10 pen and the old ⌀10,4 bore a ring
+has a **0,15 mm wall**, which is foil — the first draft of this was drawn exactly that way and
+its own chamfers ate the whole of it. A ring needs 1,0 mm, so ⌀12 over a ⌀10 pen, so the bore
+goes to **12,1**. The sleeve keeps its ⌀15,4 and its wall drops from 2,5 to 1,6 mm, so nothing
+outside the sleeve moves. `Ringwand traegt` is the check that was missing.
+
+One thing did move: the rings sweep r 30,5…42,5 where the shafts sweep 31…42, and the roller
+brackets' feet reached in to **r 42,2 — 0,2 mm off the shafts already, with nothing checking it**.
+The foot is now 12 mm radially instead of 14, which leaves 0,7 mm and still puts 1,5 mm of
+material round the ⌀9 post.
+
+POM or PTFE on ABS also takes `MU_PEN` from 0,30 to 0,20, and with it the pen force from 2,05 N
+to **2,21 N**. The carrier on its steel rod keeps `MU_ROD` = 0,30; they were one constant and are
+now two, because they were never the same sliding pair.
+
+**The mast carries two bushings.** It was a printed ⌀5,4 bore running straight on the ⌀5 tube —
+0,4 mm of play over 44 mm. Friction was never the issue (0,9 N·mm at the wheel, 2,1 at the crank
+against 147); the play was, and because the rear of the drum is held tightly by the three rollers
+all of it came out at the **front** disc, which is the one guiding the working pen's tip. Two
+sintered bronze 5 × 8 × 8 bushings, one pressed into each end of the hub, take it to about
+0,03 mm. Ball bearings buy nothing here: MR105 is ⌀10 outside and would force `HUB_OD` to 14, for
+a load of 1 N and four turns per pen change. The price is that the mast is now a size and not
+just a tube — see §7.8.
+
 **That ⌀22 seat is a flange on the rear face, 1,5 mm of the disc's 6 and no more.** The rear
 disc's rim is the rollers' track, and the track is what fixes `PLATE_R` = `CAR_R + SLEEVE_OD/2`:
 everything the disc carries is flush with it, deliberately. ⌀22 at `CAR_R` reaches r 47,5, which
@@ -589,6 +625,17 @@ pins once per station. Drawn through the whole plate — as it was until 2026-11
 exactly that. The bearing therefore sits at the front of the track, its front face flush with
 the disc's, with 1,5 mm to the belt plane in front of it and 0,5 mm to the flange behind it.
 `Laufbahn frei vom Federsitz` and `Laufbahn frei von den Huelsenbunden` hold both ends of it.
+
+**The Geneva wheel is part of the drum.** It was its own print on a ⌀7 stub with a flat;
+integrating it drops that joint, which was the weakest link in the index path, makes the angular
+relation between the slots and the stations geometry instead of assembly, and frees the bore —
+without a stub through the wheel the only thing inside the slot bottoms is the mast's clearance,
+which took `Schlitzgrund frei von der Nabe` from 1,06 mm to 1,56. The price is the only overhang
+on a part whose whole strategy is that nothing overhangs: a ⌀22 wheel on a ⌀12 hub is 5 mm of it,
+printed standing. A cone from the hub's end out to the wheel's front face turns that into **32°
+from the vertical**. There is room for the cone because the crank's *arm* lies behind the wheel,
+at y 63…69 — in front of the wheel only the pin reaches, and it stops at the wheel's own front
+face. `geneva.scad PART="wheel"` still exports the bare wheel for the test pair.
 
 ### 7.3 The index drive, in the core
 
@@ -865,6 +912,9 @@ reaches the shaft, the other does not.
   magazine and its fit gauge, Geneva wheel and crank, core bracket and core wheel, collar, roller
   bracket, plunger rail and carrier.
 - **Where the cable goes out** — §7.9, and the one row the clearance report still marks OFFEN.
+- **The mast's tolerance.** With bushings it has to be a size: a drawn ⌀5/⌀3 tube does not hold
+  h8. Either a precision tube — and the index servo's lead keeps running inside it, which is the
+  reason the mast is a tube at all — or ⌀5 ground rod with the lead outside it. Not decided.
 - **Order and measure the springs** (§7.4). Both are specified by rate rather than by part
   number, and the pen force of 2,05 N is a calculation with an assumed μ in it. A kitchen scale
   against the pen settles it; `ZUG_RATE` is the number that then moves.

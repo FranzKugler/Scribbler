@@ -97,7 +97,7 @@ module magazine_keepout(rot = 0) {
                 for (i = [0 : PEN_COUNT - 1]) {
                     p = station_xz(i, rot);
                     translate([p[0], p[1] - CAR_Z, -1])
-                        cylinder(d = PEN_FIT, h = PLATE_T + 2, $fn = 24);
+                        cylinder(d = SLEEVE_BORE, h = PLATE_T + 2, $fn = 24);
                 }
                 translate([0, 0, -1]) cylinder(d = MAST_OD + 0.6, h = PLATE_T + 2);
             }

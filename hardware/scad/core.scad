@@ -108,50 +108,7 @@ module core_bracket() {
 
 // ------------------------------------------------------ in the bot ---------
 
-/** The Geneva wheel, bored for the magazine's hub stub. */
-module geneva_wheel_part() {
-    difference() {
-        gen_wheel(bore = HUB_STUB_OD + 0.3);
-        // a flat, so the wheel and the magazine cannot creep apart
-        translate([-HUB_STUB_OD / 2, HUB_STUB_OD / 2 - 0.8, -1])
-            cube([HUB_STUB_OD, 1, GEN_W + 2]);
-    }
-}
-
-// One module per part rather than one for the group, because an assembly
-// wants to colour them apart and a colour set on the outside of a group
-// cannot be undone from inside it.
-
-/** The Geneva wheel on the magazine's hub, in its own plane. */
-module core_wheel_at(rot = 0) {
-    translate([0, GEN_Y, CAR_Z]) rotate([-90, 0, 0]) rotate([0, 0, rot])
-        geneva_wheel_part();
-}
-
-/** The crank: boss in the wheel's plane, arm plate behind it. Its local +z
- *  points towards the wall, so the arm ends up at the back. */
-module core_crank_at(crank = 0) {
-    translate([CRANK_XZ[0], GEN_Y + GEN_W, CRANK_XZ[1]]) rotate([90, 0, 0])
-        rotate([0, 0, -crank]) gen_crank(bore = 3.2);
-}
-
-/** The bracket that holds the mast and carries the servo. */
-module core_bracket_at() {
-    translate([0, SERVO_PLATE_Y, CAR_Z]) rotate([-90, 0, 0]) core_bracket();
-}
-
-module core_servo_at() {
-    translate([CRANK_XZ[0], SERVO_PLATE_Y, CRANK_XZ[1]]) servo_fs90r();
-}
-
-/** Same angle convention as station_xz: measured from +z towards +x. */
-module core_hall_at() {
-    translate([MAGNET_R * sin(HALL_ANGLE), HALL_Y, CAR_Z + MAGNET_R * cos(HALL_ANGLE)])
-        hall_ss49e();
-}
-
 module core(crank = 0, rot = 0) {
-    core_wheel_at(rot);
     core_crank_at(crank);
     core_bracket_at();
     core_servo_at();
@@ -161,5 +118,4 @@ module core(crank = 0, rot = 0) {
 // openscad -o core_bracket.stl --export-format binstl -D PART=\"bracket\" core.scad
 PART = "bracket";
 if (PART == "bracket") core_bracket();
-else if (PART == "wheel") geneva_wheel_part();
 else if (PART == "assembly") core();

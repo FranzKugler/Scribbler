@@ -15,7 +15,7 @@ converter in the Jobs tab that writes those jobs. None of it has run on hardware
 **Phase 8, the four-pen changer, is drawn** (PLAN.md section 7). What exists of it: the collision
 model in [hardware/scad](hardware/scad) with eleven printable parts — chassis, magazine, Geneva
 wheel and crank, core bracket, collar, roller bracket, plunger rail and carrier — all exporting,
-and an assembly view of the same parts in colour (`assembly.scad`); 49 clearance checks, 48
+and an assembly view of the same parts in colour (`assembly.scad`); 60 clearance checks, 59
 passing and one marked open — how the power cable leaves the bot, PLAN.md §7.9; and
 `Kinematics::Geometry::penBelowAxes`, which the changer needs and which nothing sets yet.
 **Nothing has been printed or built**, no spring has been ordered, and no firmware knows about
@@ -278,7 +278,12 @@ document; this is what must not be broken from elsewhere.
   down without saying so. Each such part carries one `mirror([0,1,0])` inside it, so the exported
   STL stays the real part, and uses `station_part_angle()` for anything angular. No clearance
   check can catch this class; `assembly.scad` is what catches it.
-- **The pen shafts sweep a ring**, r = 31…42 round the magazine axis, at every angle and over the
+- **The machine never touches a pen.** It touches an adapter set that varies with the pen and
+  never with the machine: the ⌀24 collar at the back, and two ⌀12 POM guide rings that are what
+  actually slides in the sleeve. Pens are 9,5…10 mm; the bore is 12,1 and is sized for the rings.
+  A part that is both on the pen and in the bore has almost no wall — check it before drawing it.
+- **The pen shafts sweep a ring**, r = 31…42 round the magazine axis — with their guide rings
+  30,5…42,5 — at every angle and over the
   pens' whole length. Nothing fixed may be in it. The index drive therefore lives inside the core
   the ring encloses. Anything that has to *touch* a pen does so through its collar, which is ⌀24
   on a ⌀10 shaft: the band **r 43…48,5 is collar that is never shaft, at any depth**, and that
