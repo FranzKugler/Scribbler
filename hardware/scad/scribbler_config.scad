@@ -62,6 +62,27 @@ PULLEY_SEAT_GAP =  1.0;   // between that flange and the motor's face
 MOTOR_FACE_Y   = BELT_Y + PULLEY_BACK + PULLEY_SEAT_GAP;
 SHAFT_TIP_Y    = MOTOR_FACE_Y - MOTOR_SHAFT_L;
 
+MOTOR_BOLT_PITCH = 31.0;  // [S] NEMA 17
+
+// [D] Three bolts per motor, not four. The one left out is the OUTER UPPER
+// one, at |x| = 60,25 and z = +15,5. It is outside the belt corridor and
+// above the pulley axes, which is exactly the quadrant the belt sweeps - and
+// a motor bolt is not a hole in a plate, it is the far end of a post that has
+// to reach from the plate at y = 5 back to the motor's face at y = 50 and
+// therefore straight through the belt plane at y = 41. The hole on its own is
+// harmless, being 36 mm in front of the belt; what is not harmless is leaving
+// an invitation to build the post. Three bolts hold a NEMA 17.
+function motor_bolts() =
+    [for (sx = [-1, 1], hx = [-1, 1], hz = [-1, 1])
+        if (!(sx * hx > 0 && hz > 0))
+            [sx * AXIS_DX / 2 + hx * MOTOR_BOLT_PITCH / 2,
+             hz * MOTOR_BOLT_PITCH / 2]];
+
+// Of the bolts that are above the axes, how far the worst one stays inside
+// the corridor. Below the axes there is no belt at all, so they do not count.
+function motor_bolt_corridor() =
+    min([for (b = motor_bolts()) if (b[1] > 0) CORRIDOR_X - abs(b[0])]);
+
 SHELL_W        = 170.0;   // [S] overall width at the motor band
 SHELL_TOP_Z    =  116.5;  // [S] top edge of Mural's shell
 SHELL_BOT_Z    = -29.2;   // [S] bottom edge of Mural's shell
@@ -689,6 +710,7 @@ CHECKS = [
     ["Unteres Pad auf dem Lobe-Rand",         pad_r(0) - (CHASSIS_R_LOW - CHASSIS_RIM), 0],
     ["Pads frei von den Rollenboecken",
         pad_to_post() - (ROLLER_FOOT_W + PAD_D) / 2,                                   1],
+    ["Motorbolzen ueber der Achse im Korridor", motor_bolt_corridor(),                 1],
     ["Platine im Gurtkorridor",               CORRIDOR_X - board_w() / 2,              1],
     ["Platine ueber den Motoren",             BOARD_Z0 - MOTOR_BODY / 2,               2],
     ["Platine ueber dem Karussell",           BOARD_Z0 - (CAR_Z + collar_sweep()),     2],

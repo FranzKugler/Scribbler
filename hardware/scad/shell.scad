@@ -125,10 +125,9 @@ module chassis_part() {
             // standoffs for the board
             for (h = board_holes()) translate([h[0], h[1], 0])
                 cylinder(d = BOSS_D, h = CHASSIS_T + BOARD_STANDOFF);
-            // the motors' four mounting bosses each
-            for (sx = [-1, 1], hx = [-15.5, 15.5], hz = [-15.5, 15.5])
-                translate([sx * AXIS_DX / 2 + hx, hz, 0])
-                    cylinder(d = BOSS_D, h = CHASSIS_T);
+            // the motors' mounting bosses: three each, see motor_bolts()
+            for (b = motor_bolts())
+                translate([b[0], b[1], 0]) cylinder(d = BOSS_D, h = CHASSIS_T);
             // the two bosses the plunger rail's foot stands on, straight
             // above the magazine axis at the rail's own radius
             for (sx = [-1, 1])
@@ -148,8 +147,8 @@ module chassis_part() {
             f = roller_foot_xz(i);
             translate([f[0], f[1], -1]) cylinder(d = M3, h = 60);
         }
-        for (sx = [-1, 1], hx = [-15.5, 15.5], hz = [-15.5, 15.5])
-            translate([sx * AXIS_DX / 2 + hx, hz, -1]) cylinder(d = M3, h = CHASSIS_T + 2);
+        for (b = motor_bolts())
+            translate([b[0], b[1], -1]) cylinder(d = M3, h = CHASSIS_T + 2);
         // blind holes for the rail's two M3 inserts, from the back face
         for (sx = [-1, 1])
             translate([sx * PLU_FOOT_PITCH / 2, CAR_Z + PLU_R, CHASSIS_T + PLU_FOOT_LIFT - 4.2])

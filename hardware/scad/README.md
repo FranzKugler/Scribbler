@@ -180,7 +180,7 @@ so an unfinished corner cannot quietly pass as solved and cannot stop the rest r
 Mark one by adding `true` as the fourth field of its row in `CHECKS`, and say in the comment what
 is undecided. **There is one today**, `USB-Kabel frei vom Karussell` at −51 mm: the board's USB-C
 socket faces down into the carousel, and how the power cable leaves the bot is not decided — see
-PLAN.md §7.9. The other 47 rows are real.
+PLAN.md §7.9. The other 48 rows are real.
 
 Two worth knowing, because they are the ones that fail first:
 
