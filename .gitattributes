@@ -1,0 +1,9 @@
+# Vendor CAD and the meshes made from it: store the bytes exactly as the
+# vendor or the converter wrote them, with no line-ending translation.
+# Some of these are text (STEP, and OpenSCAD's own ASCII STL) and some are
+# binary, so git guesses per file - a guess that mangles a binary STL the
+# day one lands under a name that used to hold an ASCII one.
+*.stl  binary
+*.STL  binary
+*.step binary
+*.STEP binary
