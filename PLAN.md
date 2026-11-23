@@ -864,6 +864,15 @@ shorter still. It costs nothing, but it has to be asked for at order time, which
 `RET_SOLID` now reads 5,5 as a specification rather than 9,0 as the block of an assumed nine
 coils of 1 mm.
 
+**And the collapse of §7.12 does not threaten the tension spring — it argues for it.** The depth
+argument above is about `F/k`, not about `F`, and `F/k` is the one thing being kept: the force
+comes down by twenty, but so does the rate, because the point of the 5 mm float is that the force
+must *not* move across it. At 0,45 N and the ≤ 0,01 N/mm that 5 mm of float wants, a compression
+spring would need 45 mm of precompression — a free length 45 mm longer than its working length,
+standing behind the carrier. An extension spring has **initial tension**, which is exactly that
+behaviour built into the part: most of the force present at zero extension, and only a small rate
+on top. A compression spring has no equivalent, and that is now the better half of the reason.
+
 **Why the return spring is not round the pen.** A spring whose bore clears a 10 mm shaft needs
 De ≥ 12 with Di ≥ 10,8, so wire ≤ 0,6 mm — and no stock range carries that combination.
 Sodemann's De 12,19 family starts at d = 1,70, which gives Di 8,79 (it would not pass over the
