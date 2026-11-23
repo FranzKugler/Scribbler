@@ -387,7 +387,13 @@ RET_DE         = 20.4;    // [S] catalogue De 20,32 (0,800") plus tolerance
 RET_DI         = 17.6;
 RET_L0         = 21.0;
 RET_RATE       =  0.165;  // N/mm; 1,57 N drawing, 0,41 N retracted
-RET_SOLID      =  9.0;    // n * d, 9 coils of 1,0 mm
+// [D] A REQUIREMENT on the spring, not a measurement: the plunger's float has
+// to fit in front of it. The pad may travel PLU_FLOAT forward of nominal, and
+// there the gap is ret_gap_draw() - PLU_FLOAT = 6,5 mm, so the spring has to
+// go solid shorter than that. At De 20,4 it means few thick coils rather than
+// many thin ones - 4,2 mm at d = 0,8 even at today's 0,165 N/mm - so it costs
+// nothing, but it has to be asked for when the spring is ordered.
+RET_SOLID      =  5.5;    // [D] block length the spring may not exceed
 RET_SEAT_D     = 22.0;    // flange on the rear sleeve boss, the spring's seat
 // [D] 1,5 and not 2,0, and ONLY on the rear face. The flange reaches r 47,5,
 // which is 3,3 mm past the roller track at PLATE_R - so every millimetre of
@@ -822,10 +828,22 @@ PLU_PAD_R1     = PLU_RINNER;
 PLU_PAD_T      =  3.0;
 PLU_CAR_HALF   =  8.6;    // the carrier fills the channel: that is what
                           //   stops it turning on its rod
-PLU_FLOAT      =  2.0;    // [D] how far forward of nominal the pad may travel
+// [D] 5, not 2. The float is not slack, it is the TOLERANCE BAND: the band of
+// standoff over which the spring still pulls and therefore still sets the pen
+// force. Paper that is not flat against the wall, a plastered wall, a pen
+// re-clamped by hand and a tip that wears are millimetres between them, and
+// the bot is 0,006 N/mm stiff against its own wall (PLAN.md 7.12) - so
+// outside this band there is no force at all: the pen either misses the paper
+// or lifts the bot off its pads. 2 mm was also a constant that nothing in the
+// model used; three checks below now have to honour it, and that is what made
+// the rest of this block move.
+PLU_FLOAT      =  5.0;    // [D] how far forward of nominal the pad may travel
 PLU_CLEAR      =  3.0;    // [D] gap behind a retracted collar when pulled back
-PLU_CRANK      =  6.5;    // servo crank; stroke is twice this
-PLU_SLOT_LOST  =  3.0;    // lost motion in the slot, so the spring sets force
+// The crank has to turn the whole stroke AND the lost motion, and the lost
+// motion has to be at least the float - otherwise the pin reaches the slot's
+// far wall inside the band and the servo, not the spring, becomes the stop.
+PLU_CRANK      =  8.5;    // servo crank; stroke is twice this
+PLU_SLOT_LOST  =  6.0;    // lost motion in the slot, so the spring sets force
 // [D] 97, not 92: the MG90S hangs off the rail's side with its body reaching
 // 21,25 mm forward of its own axis, and at 92 that corner stood 1,4 mm inside
 // the right motor's rear face at y = 72,15. 97 clears it by 3,6.
@@ -1037,7 +1055,13 @@ CHECKS = [
     ["Stoesselstange ausserhalb der Bundbahn", (PLU_R - PLU_ROD_D / 2) - collar_sweep(), 1.5],
     ["Stoesselschiene frei an den Motoren vorbei",
                                               (AXIS_DX / 2 - MOTOR_BODY / 2) - PLU_RAIL_W / 2, MARGIN],
-    ["Servohub deckt den Stoesselweg",        2 * PLU_CRANK - plu_stroke(),   0.5],
+    ["Servohub deckt Hub und Leerweg",
+        2 * PLU_CRANK - plu_stroke() - PLU_SLOT_LOST,                          0.5],
+    ["Leerweg deckt den Float",               PLU_SLOT_LOST - PLU_FLOAT,      0.5],
+    ["Float passt vor die Blocklaenge",
+        ret_gap_draw() - RET_SOLID - PLU_FLOAT,                                0.5],
+    ["Kurbeltasche bleibt in der Schiene",
+        (PLU_RINNER - PLU_R + PLU_RAIL_H) - (PLU_CRANK + 4),                   1.0],
     ["Schlitz liegt im Schlitten",            PLU_CARRIER_L - (plu_slot_x0() + PLU_SLOT_LOST + PLU_PIN_D), 3],
     // The tabs, not the body: they stand 4,85 mm proud of it at each end, and
     // it is a tab corner that comes closest to the motor.

@@ -797,7 +797,8 @@ stays what it was.
 | Guide | ⌀6 steel rod; the carrier's only sliding pair, and steel because printed-on-printed here is 0,4 |
 | Carrier | 32 mm long, fills the channel so the walls stop it turning on the rod |
 | Pad | a flat plate the carrier's own width, hanging from r 50 down to r 43; only r 43…48,5 of it ever touches |
-| Stroke | 10 mm, from pad face y 67 to 77; crank 6,5 gives 13, the extra 3 is the lost motion |
+| Stroke | 10 mm, from pad face y 67 to 77; crank 8,5 gives 17 — 10 of stroke, 6 of lost motion, 1 spare |
+| Float | **5 mm**, the band of standoff over which the spring still sets the force — §7.12 |
 | Servo | MG90S on the rail's side at y 97, output axis along x, body out past the motors |
 | Spring | 1 × tension **above the rod**, L0 41, 0,37 N/mm, anchored at y 16, 10 mm extension drawing and 20 free |
 
@@ -851,7 +852,17 @@ have to do rather than by a part number:
 | rate | 0,165 N/mm | 0,370 N/mm |
 | works between | 11,5 mm (drawing) and 18,5 mm | 10 and 20 mm of extension |
 | force | 1,57 N / 0,41 N | 4,20 N / 7,90 N |
-| block / max | block 9 mm, 2,5 mm in hand | 49 % of L0 extended |
+| **block** | **≤ 5,5 mm** — a requirement, see below | 49 % of L0 extended |
+
+**Both force columns are wrong by about an order of magnitude** — §7.12. The rates and the forces
+wait for a pen on a scale; the block length does not, because it is what the plunger's 5 mm of
+float has to fit in front of. At the far end of the float the gap round the spigot is
+11,5 − 5 = 6,5 mm, so the spring has to go solid shorter than that. At De 20,4 that means **few
+thick coils rather than many thin ones** — d = 0,8 with about three active coils is 4,2 mm solid
+even at today's 0,165 N/mm, and as the rate comes down the wire gets thinner and the block
+shorter still. It costs nothing, but it has to be asked for at order time, which is why
+`RET_SOLID` now reads 5,5 as a specification rather than 9,0 as the block of an assumed nine
+coils of 1 mm.
 
 **Why the return spring is not round the pen.** A spring whose bore clears a 10 mm shaft needs
 De ≥ 12 with Di ≥ 10,8, so wire ≤ 0,6 mm — and no stock range carries that combination.
@@ -1273,6 +1284,14 @@ long lifts the pads at the first hundredth of a millimetre. The spring is not th
 force *large* — it is there to make a force *exist* across a tolerance band that paper thickness,
 wall flatness and the bot's own tilt will be millimetres wide.
 
+That band is `PLU_FLOAT`, and on 2026-11-23 it went from 2 mm to **5**. It had been a constant
+that nothing in the model used; three rows now honour it, and they are what pulled the rest of
+the plunger along. The lost motion in the carrier's slot has to be at least the float, or the pin
+reaches the slot's far wall inside the band and the servo becomes the stop after all — 6 mm. The
+crank has to turn the stroke *and* the lost motion — 8,5 mm instead of 6,5. And the return
+spring's block length has to fit in front of the float, which is a specification on a spring that
+has not been bought: ≤ 5,5 mm.
+
 **What this means for §7.4.** The architecture — force from springs, never from the servo, with
 the servo's lost motion keeping it out of the chain — is right and stays, and the stiffness number
 above is why. What is wrong is every
@@ -1300,6 +1319,6 @@ holds 6 N·mm instead of 51, which is 3 % of an MG90S — an SG90 would do, and 
 knowing before one is bought.
 
 Open, and to be settled before any spring is ordered (§7.4 specifies them by rate precisely so
-this can move): the target pen force, both spring rates, and how much float the plunger needs —
-2 mm is certainly too little if the spring is to be soft. A kitchen scale against a real pen on
-real paper settles the first, and that can be done on the bench before the bot ever hangs.
+this can move): the target pen force and both spring rates. The float is settled at 5 mm and the
+geometry has followed it. A kitchen scale against a real pen on real paper settles the rest, and
+that can be done on the bench before the bot ever hangs.
