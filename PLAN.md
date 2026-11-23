@@ -1236,7 +1236,8 @@ Asked on 2026-11-23: why does the pen need 2 N at all? It does not, and it canno
 **The bot hangs on a vertical wall, so gravity presses it against nothing.** The only thing
 holding it there is that the belts run from the pulleys at y = 41 out to anchors on the wall at
 y = 0, so each tension has an inward component T·41/L. Carry the weight on two belts and the two
-terms collapse, to within a percent over the whole area, into
+terms collapse — exactly, not approximately, and independently of where the bot is and of the
+anchor distance, because the same `T/L` sum appears in both equilibria — into
 
 ```
 F_wand  =  midPulleyToWall · m · g / (drop below the anchor line)
@@ -1255,8 +1256,26 @@ out of plane.
 The force chain as drawn delivers **2,21 N**. That is 3 to 15 times what there is. The row
 `Stiftkraft unter der Wandanpressung` is open, at −1,95 N.
 
+**And it is why the pen has to be on a spring at all, which is the other half of the question.**
+If the plunger were a rigid drive — the servo positioning the carrier, the return spring keeping
+the collar against the pad, nothing compliant anywhere — then the pen force would be whatever the
+standoff gave. Differentiate the line above and that is `dF/dδ = m·g / drop`:
+
+| drop | out-of-plane stiffness | overtravel needed for 0,2 N |
+|---|---|---|
+| 300 mm | 0,019 N/mm | 11 mm |
+| 600 mm | 0,009 N/mm | 21 mm |
+| 900 mm | 0,006 N/mm | 32 mm |
+
+**The bot is six thousandths of a newton per millimetre stiff against its own wall.** There is no
+"press a little harder" regime: a rigid pen that lands short draws nothing, and one that lands
+long lifts the pads at the first hundredth of a millimetre. The spring is not there to make the
+force *large* — it is there to make a force *exist* across a tolerance band that paper thickness,
+wall flatness and the bot's own tilt will be millimetres wide.
+
 **What this means for §7.4.** The architecture — force from springs, never from the servo, with
-the servo's lost motion keeping it out of the chain — is right and stays. What is wrong is every
+the servo's lost motion keeping it out of the chain — is right and stays, and the stiffness number
+above is why. What is wrong is every
 number in it, and one structural thing with it: the plunger's spring has to beat a 1,57 N return
 spring to deliver what should be about 0,2 N, so the pen force is the small difference of two
 large sprung forces, and a 10 % error in either moves it by 70 %. Both springs have to come down
@@ -1272,7 +1291,15 @@ force, and the `penBelowAxes = 40` the changer needs costs none of it. Another: 
 is a lever on it too — 41 → 60 mm would be +46 % — but it is a calibrated constant of the
 kinematic model and Mural's, so it is not free.
 
+The shape of the answer, not yet dimensioned: the return spring has almost nothing to do — the
+pen is horizontal, so its two POM rings carry about 0,15 N of pen weight and 0,03 N of friction,
+and the bayonet now defines the retracted position, so 0,2 N of return spring would do where
+1,57 stands. Then the plunger's spring is about 0,45 N and the pen gets its 0,2, and all three
+numbers are the same size instead of two large ones nearly cancelling. The plunger servo then
+holds 6 N·mm instead of 51, which is 3 % of an MG90S — an SG90 would do, and that is worth
+knowing before one is bought.
+
 Open, and to be settled before any spring is ordered (§7.4 specifies them by rate precisely so
-this can move): the target pen force, both spring rates, and whether the plunger needs more than
-2 mm of float. A kitchen scale against the pen settles the first, and that can be done on the
-bench before the bot ever hangs.
+this can move): the target pen force, both spring rates, and how much float the plunger needs —
+2 mm is certainly too little if the spring is to be soft. A kitchen scale against a real pen on
+real paper settles the first, and that can be done on the bench before the bot ever hangs.
