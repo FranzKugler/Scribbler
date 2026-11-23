@@ -189,11 +189,18 @@ module wall() {
 // this draws one plausible pair. What it is here to show is that the belts
 // leave upwards and outwards in the plane y = BELT_Y, which is the reason
 // nothing above the pulley axes may cross x = +-CORRIDOR_X.
+//
+// On edge, not flat: the 6 mm width lies along the pulley axis and only the
+// 1,5 mm back is in the x/z plane. Drawn the other way round it looks like a
+// ribbon facing the room and makes the corridor look far wider than it is.
+// It leaves at the pitch circle, not at the axis, because that is where a
+// belt actually parts from its pulley.
 module belts(angle = 40, len = 150) {
     for (sx = [-1, 1])
-        color(C_BELT) translate([sx * AXIS_DX / 2, BELT_Y - 0.75, 0])
-            rotate([0, sx * angle, 0]) translate([-3, 0, 0])
-                cube([6, 1.5, len]);
+        color(C_BELT) translate([sx * AXIS_DX / 2, BELT_Y - BELT_W / 2, 0])
+            rotate([0, sx * angle, 0])
+                translate([-BELT_T / 2, 0, PULLEY_D / 2])
+                    cube([BELT_T, BELT_W, len]);
 }
 
 // ---------------------------------------------------------------- scene -----

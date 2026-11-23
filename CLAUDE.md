@@ -273,6 +273,11 @@ document; this is what must not be broken from elsewhere.
   `scribbler_config.scad` with its source tagged `[K]` firmware, `[S]` measured, `[D]` decided —
   and so do the checks. A dimension used in two files is a bug.
 - **Angles** are measured from +z towards +x, the way `station_xz()` does it.
+- **A part drawn as a 2D profile in the bot's x/z plane is in a left-handed frame** — (bot x,
+  bot z, bot y) swaps two axes, so no rotation places it and `rotate([-90,0,0])` turns it upside
+  down without saying so. Each such part carries one `mirror([0,1,0])` inside it, so the exported
+  STL stays the real part, and uses `station_part_angle()` for anything angular. No clearance
+  check can catch this class; `assembly.scad` is what catches it.
 - **The pen shafts sweep a ring**, r = 31…42 round the magazine axis, at every angle and over the
   pens' whole length. Nothing fixed may be in it. The index drive therefore lives inside the core
   the ring encloses. Anything that has to *touch* a pen does so through its collar, which is ⌀24

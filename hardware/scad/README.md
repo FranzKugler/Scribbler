@@ -29,6 +29,23 @@ Station angles are measured from +z towards +x, so station 0 is straight up from
 axis and station 2 straight down. Both `station_xz()` and the hall's finger use that convention;
 if you add something angular, use it too.
 
+### The one trap in that frame
+
+A plate drawn as a 2D profile with the bot's **z as its own y**, extruded towards the room, has
+the frame (bot x, bot z, bot y). Swapping two axes is a reflection, so **no rotation maps it onto
+the bot** — and `rotate([-90, 0, 0])`, which looks like the obvious placement, silently turns it
+upside down.
+
+Every such part therefore carries **one `mirror([0, 1, 0])` around its body**, and is then placed
+with the same `rotate([-90, 0, 0])` as everything else. The mirror lives inside the part, so the
+exported STL is still the part you print. `chassis_part()`, `core_bracket()` and
+`magazine_part()` do it; `scribbler_config.scad` has the note, and `station_part_angle()` is the
+angle to turn a feature by **inside** such a part, because `rotate([0,0,a])` turns +y towards −x
+while the stations run from +z towards +x.
+
+On a four-fold part like the magazine that last one is invisible — every bore still lines up, and
+only *which* bore is station 0 changes, which is exactly what the hall has to recognise.
+
 ## The files
 
 | | |
@@ -78,6 +95,13 @@ every placement in it comes from the module that owns the part, so the picture c
 from the model. It prints the clearance report too, so a picture can never quietly be of a layout
 that no longer passes — but `scribbler_geometry.scad` is still the file that decides, because it
 is the one drawing the bodies the checks are written against.
+
+It earned that on its first day. Two parts were placed upside down — the chassis had its magazine
+lobe above the motors and the working pen's hole 40 mm *above* the axes, the core bracket reached
+up from the magazine axis while its crank hangs below it — and **not one of the 43 clearances saw
+it**, because a clearance is a number computed from constants and the bug was in a transform. A
+picture is the only check that covers that class, which is the reason this file prints the report
+rather than the other way round.
 
 ## The two keep-outs everything is built around
 

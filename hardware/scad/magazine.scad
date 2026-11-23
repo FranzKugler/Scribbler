@@ -38,7 +38,11 @@ CAGE_H   = REAR_Y1 - FRONT_Y0;          // 44,5
 STUB_Y1  = GEN_Y + GEN_W;               // the hub ends past the Geneva wheel
 
 // Local frame of the printed part: axis on +z, z = 0 at the front disc's
-// front face. The magazine() module below puts it into the bot's frame.
+// front face, and x/y as the bot's x/z. Left handed like the chassis, so the
+// part carries one mirror - see the handedness note in scribbler_config.scad.
+// Here it changes no geometry at all, because everything on this part sits at
+// four-fold symmetric angles; what it changes is WHICH bore is station 0, and
+// that is the one the hall has to recognise.
 function local_z(y) = y - FRONT_Y0;
 
 // ---------------------------------------------------------------- discs ----
@@ -48,7 +52,7 @@ function local_z(y) = y - FRONT_Y0;
 // the return spring stands on and the spring is De 20,4.
 module disc_spine(t, boss = SLEEVE_OD) {
     cylinder(d = HUB_OD, h = t);
-    for (i = [0 : PEN_COUNT - 1]) rotate([0, 0, station_angle(i)]) {
+    for (i = [0 : PEN_COUNT - 1]) rotate([0, 0, station_part_angle(i)]) {
         translate([-ARM_W / 2, 0, 0]) cube([ARM_W, CAR_R, t]);
         translate([0, CAR_R, 0]) cylinder(d = boss, h = t);
     }
@@ -73,12 +77,12 @@ module rear_disc() {
 // ----------------------------------------------------------- the cage ------
 
 module sleeves() {
-    for (i = [0 : PEN_COUNT - 1]) rotate([0, 0, station_angle(i)])
+    for (i = [0 : PEN_COUNT - 1]) rotate([0, 0, station_part_angle(i)])
         translate([0, CAR_R, 0]) cylinder(d = SLEEVE_OD, h = CAGE_H);
 }
 
 module webs() {
-    for (i = [0 : PEN_COUNT - 1]) rotate([0, 0, station_angle(i)])
+    for (i = [0 : PEN_COUNT - 1]) rotate([0, 0, station_part_angle(i)])
         translate([-WEB_T / 2, 0, 0]) cube([WEB_T, CAR_R, CAGE_H]);
 }
 
@@ -86,7 +90,7 @@ module webs() {
 // runs over it, seated on the disc's back face; it is also 6 mm more of rear
 // guide for the pen, which costs nothing because the depth is already paid.
 module rear_spigots() {
-    for (i = [0 : PEN_COUNT - 1]) rotate([0, 0, station_angle(i)])
+    for (i = [0 : PEN_COUNT - 1]) rotate([0, 0, station_part_angle(i)])
         translate([0, CAR_R, local_z(REAR_Y1) - 0.01])
             cylinder(d = SLEEVE_OD, h = RET_GUIDE + 0.01);
 }
@@ -101,7 +105,7 @@ module hub() {
 // --------------------------------------------------------- what is cut -----
 
 module pen_bores() {
-    for (i = [0 : PEN_COUNT - 1]) rotate([0, 0, station_angle(i)])
+    for (i = [0 : PEN_COUNT - 1]) rotate([0, 0, station_part_angle(i)])
         translate([0, CAR_R, -1]) {
             cylinder(d = PEN_FIT, h = local_z(REAR_Y1) + RET_GUIDE + 2);
             // lead-in at the spigot's end, so a pen finds its hole blind
@@ -111,7 +115,7 @@ module pen_bores() {
 }
 
 module magnet_pockets() {
-    for (i = [0 : PEN_COUNT - 1]) rotate([0, 0, station_angle(i)])
+    for (i = [0 : PEN_COUNT - 1]) rotate([0, 0, station_part_angle(i)])
         translate([0, MAGNET_R, local_z(REAR_Y1) - MAGNET_H])
             cylinder(d = MAGNET_D, h = MAGNET_H + 1);
 }
@@ -128,7 +132,7 @@ module mast_bore() {
 // ------------------------------------------------------------- the part ----
 
 module magazine_part() {
-    difference() {
+    mirror([0, 1, 0]) difference() {
         union() {
             hub();
             sleeves();

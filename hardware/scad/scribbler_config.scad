@@ -69,6 +69,10 @@ SHELL_BOT_Z    = -29.2;   // [S] bottom edge of Mural's shell
 // The belts leave the pulleys upwards and outwards, in the plane y = BELT_Y.
 // Above the pulley axes nothing may stick out past them, or the belt rubs.
 CORRIDOR_X     = AXIS_DX / 2;             // [S] 44.75
+// The belt runs on edge: its 6 mm width lies along the pulley axis, which is
+// the bot's y, and only its 1,5 mm back is in the x/z plane.
+BELT_W         = 6.0;     // [S] GT2, 6 mm
+BELT_T         = 1.5;     // [S] back thickness, teeth not counted
 
 // ------------------------------------------------------------- the stifts ---
 
@@ -126,6 +130,29 @@ function station_angle(i) = i * 360 / PEN_COUNT;
 function station_xz(i, rot = 0) =
     let(a = station_angle(i) + rot)
     [CAR_R * sin(a), CAR_Z + CAR_R * cos(a)];
+
+// --------------------------------------- parts drawn in the bot's x/z plane ---
+//
+// A plate whose 2D profile is drawn with the bot's z as its own y, and then
+// extruded towards the room, has the frame (bot x, bot z, bot y). That is
+// LEFT handed - swapping two axes is a reflection - so no rotation maps it
+// onto the bot, and placing it with rotate([-90,0,0]) silently turns it
+// upside down. Found on 2026-11-23 by looking at assembly.scad: the chassis
+// had its magazine lobe above the motors and its pen hole 40 mm above the
+// axes instead of below.
+//
+// The rule, for every such part:
+//   * the part carries ONE mirror([0,1,0]) around its whole body, and then
+//     its own x/y IS the bot's x/z and its +z points into the room;
+//   * it is placed with the same rotate([-90,0,0]) as everything else;
+//   * the exported STL is the real part, because the mirror is inside it.
+//
+// And inside such a part a feature drawn on +y has to be turned by this, not
+// by station_angle: rotate([0,0,a]) turns +y towards -x, while the stations
+// run from +z towards +x. On a four-fold magazine getting this wrong is
+// invisible - every bore still lines up - and shows only in which bore is
+// station 0, which is the one the hall has to recognise.
+function station_part_angle(i, rot = 0) = -(station_angle(i) + rot);
 
 // ------------------------------------------------------- the index drive ----
 //

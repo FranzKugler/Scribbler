@@ -44,8 +44,12 @@ POST_D  = 9.0;
 WINDOW_R = 4.0;         // corner radius of the lightening windows
 SPINE_Z0 = 18.0;        // how far the body reaches down into the lobe
 
-// Local frame of the printed part: x and z as in the bot, z = 0 at the
-// chassis's own front face. chassis() below puts it into the bot's frame.
+// Local frame of the printed part: x and y as in the bot's x and z, z = 0 at
+// the chassis's own front face and +z into the room. That frame is left
+// handed, so chassis_part() carries the one mirror that pays for it - see the
+// handedness note in scribbler_config.scad. Without it the plate is placed
+// upside down and nothing says so: the lobe lands above the motors and the
+// working pen's hole 40 mm above the axes.
 
 // ------------------------------------------------------------- outline ----
 
@@ -101,7 +105,7 @@ module plate_2d() {
 // ------------------------------------------------------------- the part ---
 
 module chassis_part() {
-    difference() {
+    mirror([0, 1, 0]) difference() {
         union() {
             linear_extrude(height = CHASSIS_T) plate_2d();
             // the mast's root, standing off the back face

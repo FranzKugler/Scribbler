@@ -46,8 +46,11 @@ CRANK_XZ   = crank_xz();  // [x, z] of the crank axis, GEN_A below the magazine
 
 // ------------------------------------------------------- the bracket ------
 //
-// Local frame: x and z as in the bot, origin on the magazine axis, y = 0 at
-// the plate's front face.
+// Local frame: x and y as in the bot's x and z, origin on the magazine axis,
+// z = 0 at the plate's front face. Left handed, so core_bracket() carries one
+// mirror - the handedness note in scribbler_config.scad says why. Without it
+// the bracket reaches up from the magazine axis while the crank hangs below
+// it, and the servo shelf is nowhere near the servo.
 
 module bracket_plate_2d() {
     hull() {
@@ -70,7 +73,7 @@ module servo_pocket() {
 }
 
 module core_bracket() {
-    difference() {
+    mirror([0, 1, 0]) difference() {
         union() {
             linear_extrude(height = SERVO_PLATE_T) bracket_plate_2d();
             // The clamp stands BEHIND the plate. Forward of it is the Geneva
@@ -94,8 +97,10 @@ module core_bracket() {
         translate([CRANK_XZ[0], CRANK_XZ[1] - CAR_Z, -1])
             cylinder(d = 10, h = SERVO_PLATE_T + 2);
         servo_pocket();
-        // the hall sensor, sensing face towards the magazine
-        rotate([0, 0, HALL_ANGLE - 90])
+        // The hall sensor, sensing face towards the magazine. Same angle as
+        // the finger above it - these two had opposite signs, which only
+        // HALL_ANGLE = 90 kept from showing.
+        rotate([0, 0, 90 - HALL_ANGLE])
             translate([MAGNET_R - HALL_W / 2, -HALL_T / 2, -(SERVO_PLATE_Y - HALL_Y) - 0.5])
                 cube([HALL_W, HALL_T, 6]);
     }
