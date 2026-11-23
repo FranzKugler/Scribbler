@@ -203,10 +203,19 @@ module pcb() {
     color([0.80, 0.80, 0.82])
         translate([BOARD_SD_X - 7.0, BOARD_T, -board_h() / 2 + BOARD_SD_E - 7.25])
             cube([14.0, 1.9, 14.5]);
-    // U4, the XIAO on its back pads, in the middle of the board
+    // U4, the XIAO on its back pads. 21,1 x 17,8 and 4,5 tall, measured from
+    // hardware/pcb/libs/3dmodels - it is the standard XIAO outline, not the
+    // 27,5 long one this was first drawn at.
     color([0.12, 0.12, 0.14])
-        translate([-10.5, BOARD_T, -board_h() / 2 + 19.0])
-            cube([21.0, 3.5, 27.5]);
+        translate([-10.55, BOARD_T, -board_h() / 2 + 24.0])
+            cube([21.1, 4.5, 17.8]);
+}
+
+/** One belt idler in the bot's frame: a 623ZZ inboard of its pulley, level
+ *  with the pulley's axis, centred on the belt. sx = -1 is the left one. */
+module belt_idler(sx) {
+    p = idler_xz(sx);
+    translate([p[0], BELT_Y - IDLER_W / 2, p[1]]) bearing_623zz();
 }
 
 /** The board in the bot's frame, held off the chassis by BOARD_STANDOFF.

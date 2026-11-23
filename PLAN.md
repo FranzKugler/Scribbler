@@ -967,3 +967,54 @@ gets 5 V at whatever the host allows. A charge-only or USB-2.0-only pigtail will
 
 For (c) the mass figure is an estimate — the board has not been weighed, and §7.7's budget should
 be re-run from the real part rather than from 40 g.
+
+### 7.10 The belt, and the two bearings it needs
+
+**It is one belt, not two.** Both ends are anchored at the wall, it comes down to the bot, round
+one pulley, hangs in a slack U underneath, and goes back up round the other to its own anchor.
+That one fact decides a lot, and it was nowhere in writing until 2026-11-23.
+
+**The run after each pulley is the slack side.** It carries nothing; it just falls. So the belt
+leaves the pulley the moment its tension goes, and the engaged arc is whatever the geometry
+gives — for a belt falling on the outboard side that is `90° − α`, where α is the belt's
+elevation:
+
+| pen in the area | α | wrap, no idler | wrap, idler inboard |
+|---|---|---|---|
+| top right (shallowest left belt) | 18° | 72° — 3,2 teeth | 108° — 4,8 teeth |
+| middle | 50° | 40° — 1,8 teeth | 140° — 6,2 teeth |
+| bottom left (steepest) | 80° | **10° — 0,4 teeth** | 170° — 7,6 teeth |
+
+Half a tooth of sixteen. The belt would ratchet and climb its flanges. **One 623ZZ per pulley** —
+the same bearing as the magazine's three rollers, so no new part number — placed **inboard of the
+pulley and level with its axis**, at a centre distance of **10,85 mm**. That is Mural's own
+spacing, measured out of its STEP, and it puts the bearing's surface 0,11 mm inside where the
+belt's back wants to be: a pressure roller with a little preload, not a loose guide. It holds the
+belt in mesh round the bottom of the pulley as far as the idler.
+
+#### Open: where the slack run falls
+
+The trade is monotone. The further round the idler sits, the more wrap it buys — and the further
+**inboard** the belt then falls, because the fall leaves tangentially at the idler's side of the
+pulley. With the idler at the pulley's axis height the fall is at
+
+```
+|x| = AXIS_DX/2 − PULLEY_D/2 = 39,7 mm
+```
+
+and the rear disc's radius is 44,2. The run is **4,5 mm inside the disc**, and the only separation
+left is depth: the belt is 6 mm wide on the plane y = 41, so it reaches y = 44, while the disc
+starts at 42,5. **1,5 mm of overlap.** `Gurtruecklauf vor dem Rueckteller` is that row, and it is
+marked OFFEN.
+
+Mural never met this, because Mural has no magazine under its pulleys. The levers, none chosen:
+
+| | what it costs |
+|---|---|
+| **Idler further round, fall outboard** at \|x\| 49,8 — clears the disc by 5,6 and the collar circle by 1,3 | the wrap goes back to 10…72°, which is what the idler was for |
+| **Idler at the bottom**, fall at \|x\| 44,75 — clears the disc by 0,55 | wrap 18…80°, no better than nothing at the shallow end |
+| **Rear disc back to y ≥ 45** | it is 6 mm thick and the motor face is at 50; the rim has to carry a 4 mm bearing and a 1,5 mm spring flange, so 6 is already the minimum |
+| **A 3 mm belt** — y 39,5…42,5, so the disc clears at 42,5 | halves the belt, changes the pulleys and the idlers, and departs from Mural |
+
+The first and the last are the real candidates. It wants a decision before the motor carrier is
+drawn, because the idler hangs off it.

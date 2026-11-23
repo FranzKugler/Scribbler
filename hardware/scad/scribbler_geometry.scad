@@ -62,11 +62,14 @@ module motors() {
             color(C_BOUGHT) nema17();
 }
 
-// Placed on the belt plane itself - that is the pulley's datum.
+// Placed on the belt plane itself - that is the pulley's datum. Each one has
+// its idler inboard of it, which is what gives the belt any wrap at all.
 module pulleys() {
-    for (sx = [-1, 1])
+    for (sx = [-1, 1]) {
         translate([sx * AXIS_DX / 2, BELT_Y, 0])
             color(C_BOUGHT) gt2_pulley_16t();
+        color(C_FIXED) belt_idler(sx);
+    }
 }
 
 // Each belt leaves its pulley upwards and outwards and runs to an anchor on

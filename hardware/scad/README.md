@@ -189,9 +189,10 @@ of only reading about it.
 `OFFEN` is a clearance whose part has not been designed yet. It is reported and never asserted,
 so an unfinished corner cannot quietly pass as solved and cannot stop the rest rendering either.
 Mark one by adding `true` as the fourth field of its row in `CHECKS`, and say in the comment what
-is undecided. **There is one today**, `USB-Kabel frei vom Karussell` at −51 mm: the board's USB-C
-socket faces down into the carousel, and how the power cable leaves the bot is not decided — see
-PLAN.md §7.9. The other 59 rows are real.
+is undecided. **There are two today.** `USB-Kabel frei vom Karussell` at −51 mm: the board's USB-C
+socket faces down into the carousel, and how the power cable leaves the bot is not decided
+(PLAN.md §7.9). `Gurtruecklauf vor dem Rueckteller` at −1,5 mm: the belt's slack run falls inside
+the rear disc's radius, and buying it clearance costs wrap (§7.10). The other 62 rows are real.
 
 Two worth knowing, because they are the ones that fail first:
 

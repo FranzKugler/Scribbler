@@ -79,6 +79,7 @@ C_CHASSIS  = [0.20, 0.42, 0.66];        // the one plate everything hangs off
 C_MAGAZINE = [0.93, 0.62, 0.16];        // the drum, one printed part
 C_BRACKET  = [0.25, 0.62, 0.35];        // core bracket on the mast
 C_RING     = [0.95, 0.85, 0.30];        // the two guide rings per pen
+C_IDLER    = [0.90, 0.55, 0.10];        // the belt idler, one per pulley
 C_CRANK    = [0.56, 0.35, 0.70];        // Geneva crank on the servo
 C_COLLAR   = [0.80, 0.25, 0.25];        // one per pen, clamped
 C_ROLLER   = [0.58, 0.53, 0.18];        // roller brackets, three of them
@@ -101,6 +102,7 @@ module legend() {
     echo("  violett    Kurbel           rot      Buende (4)");
     echo("  oliv       Rollenboecke (3) navy     Stoesselschiene");
     echo("  magenta    Stoesselschlitten grau    Kaufteile, Mast, Stange");
+    echo("  orange     Andrucklager (2)");
     echo(str("  Stifte in den vier Farben; Zustand: ", STATE,
              ", EXPLODE = ", EXPLODE));
 }
@@ -177,6 +179,7 @@ module bought_drive() {
     for (sx = [-1, 1]) {
         translate([sx * AXIS_DX / 2, MOTOR_FACE_Y, 0]) color(C_BOUGHT) nema17();
         translate([sx * AXIS_DX / 2, BELT_Y, 0]) color(C_BOUGHT) gt2_pulley_16t();
+        color(C_IDLER) belt_idler(sx);
     }
 }
 
@@ -188,22 +191,30 @@ module wall() {
     color(C_WALL) translate([-110, -2.0, -200]) cube([220, 2.0, 340]);
 }
 
-// Indicative only: a belt's real angle depends on where the bot hangs, and
-// this draws one plausible pair. What it is here to show is that the belts
-// leave upwards and outwards in the plane y = BELT_Y, which is the reason
-// nothing above the pulley axes may cross x = +-CORRIDOR_X.
+// One belt, drawn as the three runs it really has: up and out to each anchor,
+// and the two that go straight down from the idlers into the slack U that
+// hangs under the bot. The U itself is not drawn - how deep it hangs is the
+// builder's business - but the down-runs are, because they are the reason
+// the wrap is so small without an idler.
 //
-// On edge, not flat: the 6 mm width lies along the pulley axis and only the
-// 1,5 mm back is in the x/z plane. Drawn the other way round it looks like a
-// ribbon facing the room and makes the corridor look far wider than it is.
-// It leaves at the pitch circle, not at the axis, because that is where a
-// belt actually parts from its pulley.
-module belts(angle = 40, len = 150) {
-    for (sx = [-1, 1])
+// The anchor angle is indicative: it depends on where the bot hangs. What is
+// NOT indicative is that the belt runs on edge - the 6 mm width lies along
+// the pulley axis and only the 1,38 mm back is in the x/z plane. Drawn flat
+// it looks like a ribbon facing the room and makes the belt corridor look
+// far wider than it is.
+module belts(angle = 40, len = 150, drop = 120) {
+    for (sx = [-1, 1]) {
+        // up to the anchor, leaving at the pitch circle
         color(C_BELT) translate([sx * AXIS_DX / 2, BELT_Y - BELT_W / 2, 0])
             rotate([0, sx * angle, 0])
                 translate([-BELT_T / 2, 0, PULLEY_D / 2])
                     cube([BELT_T, BELT_W, len]);
+        // and down from the pinch into the U
+        color(C_BELT)
+            translate([sx * (AXIS_DX / 2 - PULLEY_D / 2) - BELT_T / 2,
+                       BELT_Y - BELT_W / 2, -drop])
+                cube([BELT_T, BELT_W, drop]);
+    }
 }
 
 // ---------------------------------------------------------------- scene -----

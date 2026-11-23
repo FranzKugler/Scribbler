@@ -91,9 +91,60 @@ SHELL_BOT_Z    = -29.2;   // [S] bottom edge of Mural's shell
 // Above the pulley axes nothing may stick out past them, or the belt rubs.
 CORRIDOR_X     = AXIS_DX / 2;             // [S] 44.75
 // The belt runs on edge: its 6 mm width lies along the pulley axis, which is
-// the bot's y, and only its 1,5 mm back is in the x/z plane.
-BELT_W         = 6.0;     // [S] GT2, 6 mm
-BELT_T         = 1.5;     // [S] back thickness, teeth not counted
+// the bot's y, and only its thickness is in the x/z plane.
+BELT_W         = 6.0;     // [S] GT2, 6 mm wide
+BELT_T         = 1.38;    // [S] overall, teeth included
+BELT_TOOTH_H   = 0.75;    // [S] GT2 tooth height
+BELT_PLD       = 0.254;   // [S] pitch line distance, back of the belt to pitch
+
+// ------------------------------------------------------- the belt idlers ---
+//
+// [S] It is ONE belt, not two. Both its ends are anchored at the wall, it
+// comes down to the bot, round one pulley, hangs in a slack U underneath and
+// goes back up round the other to its own anchor.
+//
+// [D] That is what makes an idler structural rather than a nicety. The run
+// after the pulley is the SLACK side - it carries nothing, it just falls into
+// the U - so the belt leaves the pulley the moment its tension goes, and the
+// engaged arc is only what the geometry gives. Falling on the outboard side,
+// that arc is 90 - alpha: 72 degrees with the pen at the top right of the
+// area, and 10 at the bottom left. Half a tooth of sixteen.
+//
+// One 623ZZ per pulley - the same bearing as the magazine's three rollers -
+// placed INBOARD of it and level with its axis. It holds the belt in mesh
+// past the point where the tension stops, so the arc runs from where the
+// belt arrives, round the bottom, to the idler: 108 to 170 degrees, five to
+// seven teeth.
+//
+// This is a monotone trade and it is worth stating: the further round the
+// idler sits, the more wrap and the further INBOARD the belt then falls. The
+// fall lands at x = AXIS_DX/2 - PULLEY_D/2 = 39,7, and that is 4,5 mm inside
+// the rear disc's own radius. See the open check at the end.
+IDLER_D        = 10.0;    // [S] 623ZZ, the same part as the rollers
+IDLER_W        =  4.0;
+IDLER_PIN_D    =  3.0;
+// [S] Mural's own spacing, measured out of its STEP. At 10,85 the bearing's
+// surface lands 0,11 mm inside where the belt's back wants to be, so it is a
+// pressure roller with a little preload and not a loose guide.
+IDLER_AT       = 10.85;
+IDLER_POLAR    = 90;      // from +z towards +x, for the LEFT pulley: inboard
+// [D] The shallowest belt there is: pen at the top right of the area, so the
+// left belt runs almost across. It is the worst case for the wrap.
+BELT_ALPHA_MIN = 18;
+// [D] And the steepest: pen at the bottom left, the left belt almost vertical.
+BELT_ALPHA_MAX = 80;
+
+function idler_xz(sx) = [sx * (AXIS_DX / 2 - IDLER_AT), 0];
+// Where the belt's back sits once it is seated on the pulley's teeth.
+function belt_back_r() = PULLEY_D / 2 + (BELT_T - BELT_TOOTH_H + BELT_PLD);
+// Direction from a pulley towards its anchor, for a belt at `alpha` above
+// the horizontal, and the wrap the idler then forces.
+function belt_dir(alpha) = atan2(-cos(alpha), sin(alpha));
+function belt_wrap(alpha) = ((belt_dir(alpha) - 90) - IDLER_POLAR + 720) % 360;
+// What the same belt gets with no idler at all, falling on the outboard side.
+function belt_wrap_bare(alpha) = 90 - alpha;
+// Where the slack run falls, once the idler has held the belt round to it.
+function belt_drop_x() = AXIS_DX / 2 - PULLEY_D / 2;
 
 // ------------------------------------------------------------- the stifts ---
 
@@ -808,6 +859,20 @@ CHECKS = [
     ["Unteres Pad auf dem Lobe-Rand",         pad_r(0) - (CHASSIS_R_LOW - CHASSIS_RIM), 0],
     ["Pads frei von den Rollenboecken",
         pad_to_post() - (ROLLER_FOOT_W + PAD_D) / 2,                                   1],
+    // the belt idlers
+    ["Andrucklager liegt am Gurt an",
+        belt_back_r() + IDLER_D / 2 - IDLER_AT,                                        0],
+    ["Andrucklager frei vom Pulleyzahn",
+        IDLER_AT - IDLER_D / 2 - PULLEY_TOOTH_D / 2,                                   0.3],
+    ["Andrucklager vor den Motoren",   MOTOR_FACE_Y - (BELT_Y + IDLER_W / 2),          1],
+    // OFFEN. The slack run falls at |x| = 39,7, which is inside the rear
+    // disc's radius of 44,2, so the only separation left is depth - and the
+    // belt is 6 mm wide on the plane y = 41, so it reaches 44 while the disc
+    // starts at 42,5. Mural never met this: Mural has no magazine under its
+    // pulleys. Moving the idler outboard fixes the fall and costs the wrap,
+    // one for one. PLAN.md 7.10.
+    ["Gurtruecklauf vor dem Rueckteller",
+        PLATE_REAR_Y - (BELT_Y + BELT_W / 2),                                    1, true],
     ["Motorbolzen ueber der Achse im Korridor", motor_bolt_corridor(),                 1],
     ["Platine im Gurtkorridor",               CORRIDOR_X - board_w() / 2,              1],
     ["Platine ueber den Motoren",             BOARD_Z0 - MOTOR_BODY / 2,               2],
@@ -835,6 +900,13 @@ module report() {
     echo(str("  Kraefte: Pad ", r2(pad_force()), " N, Rueckholfeder ",
              r2(ret_force()), " N, auf dem Papier ", r2(pen_force()),
              " N (Ziel ", PEN_FORCE, ")"));
+    echo(str("  Gurt: Umschlingung ", round(belt_wrap(BELT_ALPHA_MIN)), " bis ",
+             round(belt_wrap(BELT_ALPHA_MAX)), " Grad, also ",
+             r2(belt_wrap(BELT_ALPHA_MIN) / 360 * GEN_N * 4), " bis ",
+             r2(belt_wrap(BELT_ALPHA_MAX) / 360 * GEN_N * 4),
+             " von 16 Zaehnen (ohne Lager ",
+             r2(belt_wrap_bare(BELT_ALPHA_MAX) / 360 * 16), " bis ",
+             r2(belt_wrap_bare(BELT_ALPHA_MIN) / 360 * 16), ")"));
     for (c = CHECKS)
         echo(str(c[1] >= c[2] ? "  OK    " : (c[3] ? "  OFFEN " : "  FAIL  "),
                  c[0], ": ", round(c[1] * 100) / 100, " mm (gefordert ", c[2], ")"));

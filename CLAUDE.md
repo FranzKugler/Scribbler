@@ -15,8 +15,8 @@ converter in the Jobs tab that writes those jobs. None of it has run on hardware
 **Phase 8, the four-pen changer, is drawn** (PLAN.md section 7). What exists of it: the collision
 model in [hardware/scad](hardware/scad) with eleven printable parts — chassis, magazine, Geneva
 wheel and crank, core bracket, collar, roller bracket, plunger rail and carrier — all exporting,
-and an assembly view of the same parts in colour (`assembly.scad`); 60 clearance checks, 59
-passing and one marked open — how the power cable leaves the bot, PLAN.md §7.9; and
+and an assembly view of the same parts in colour (`assembly.scad`); 64 clearance checks, 62
+passing and two marked open — how the power cable leaves the bot, PLAN.md §7.9; and
 `Kinematics::Geometry::penBelowAxes`, which the changer needs and which nothing sets yet.
 **Nothing has been printed or built**, no spring has been ordered, and no firmware knows about
 any of it.
@@ -26,9 +26,11 @@ built; this file describes what is, plus the rules. Do not describe here what ha
 
 ## Project overview
 
-Scribbler is firmware and web UI for a wall-hanging two-belt pen plotter (polargraph). The bot hangs
-from two GT2 belts running to two anchors on the wall; two NEMA17 steppers wind the belts, a servo
-lifts the pen.
+Scribbler is firmware and web UI for a wall-hanging belt pen plotter (polargraph). The bot hangs
+from **one** GT2 belt: both its ends are anchored at the wall, it comes down to the bot, round one
+pulley, hangs in a slack U underneath, and goes back up round the other. Two NEMA17 steppers wind
+it, a servo lifts the pen. The run after each pulley is therefore the slack side, which is why
+each pulley needs an idler to hold the belt in mesh — PLAN.md §7.10.
 
 It is a fusion of two things:
 
