@@ -47,9 +47,10 @@ function local_z(y) = y - FRONT_Y0;
 
 // ---------------------------------------------------------------- discs ----
 
-// Hub, four arms and four sleeve bosses - the pattern both discs share. On
-// the rear disc the boss grows to RET_SEAT_D, because its back face is what
-// the return spring stands on and the spring is De 20,4.
+// Hub, four arms and four sleeve bosses - the pattern both discs share. The
+// boss is SLEEVE_OD on both, which is exactly flush with PLATE_R: the rear
+// disc's rim is the rollers' track, and nothing the disc carries may stand
+// through it. The spring's bigger seat is a separate flange, behind them.
 module disc_spine(t, boss = SLEEVE_OD) {
     cylinder(d = HUB_OD, h = t);
     for (i = [0 : PEN_COUNT - 1]) rotate([0, 0, station_part_angle(i)]) {
@@ -64,9 +65,20 @@ module front_disc() {
 
 // The rear disc adds the rim the three rollers run on. It has to be a closed
 // ring: the rollers stand still while the magazine turns.
+//
+// And it carries the return springs' seats - a flange of RET_SEAT_D round
+// each sleeve, reaching r 47,5, which is 3,3 mm PAST the track. So the flange
+// gets only the rear RET_SEAT_T of the disc, behind the bearings, and the
+// front of the disc stays a clean circle of PLATE_R. Drawn through the whole
+// plate, as it was, the four flanges swept the three bearings off their pins
+// once per station.
 module rear_disc() {
     translate([0, 0, local_z(REAR_Y0)]) {
-        disc_spine(PLATE_T, RET_SEAT_D);
+        disc_spine(PLATE_T);
+        translate([0, 0, PLATE_T - RET_SEAT_T])
+            for (i = [0 : PEN_COUNT - 1]) rotate([0, 0, station_part_angle(i)])
+                translate([0, CAR_R, 0])
+                    cylinder(d = RET_SEAT_D, h = RET_SEAT_T);
         difference() {
             cylinder(r = PLATE_R, h = PLATE_T);
             translate([0, 0, -1]) cylinder(r = PLATE_R - RIM_W, h = PLATE_T + 2);

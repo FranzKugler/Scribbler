@@ -103,6 +103,11 @@ it**, because a clearance is a number computed from constants and the bug was in
 picture is the only check that covers that class, which is the reason this file prints the report
 rather than the other way round.
 
+Then it found three more, and those were not transforms but missing checks: the return springs'
+⌀22 seats stood 3,3 mm through the rollers' own track, and the two lower wall pads were 6,3 mm
+off the end of the plate, standing on air. Both are now rows in `CHECKS`, which is the rule —
+every clearance is a check, and a part that has a new neighbour has a new row.
+
 ## The two keep-outs everything is built around
 
 **The pen shafts sweep a ring.** Every station passes every angle, and a pen is solid from its tip
@@ -175,7 +180,7 @@ so an unfinished corner cannot quietly pass as solved and cannot stop the rest r
 Mark one by adding `true` as the fourth field of its row in `CHECKS`, and say in the comment what
 is undecided. **There is one today**, `USB-Kabel frei vom Karussell` at −51 mm: the board's USB-C
 socket faces down into the carousel, and how the power cable leaves the bot is not decided — see
-PLAN.md §7.9. The other 42 rows are real.
+PLAN.md §7.9. The other 47 rows are real.
 
 Two worth knowing, because they are the ones that fail first:
 

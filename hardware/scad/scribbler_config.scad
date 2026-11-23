@@ -220,7 +220,14 @@ RET_L0         = 21.0;
 RET_RATE       =  0.165;  // N/mm; 1,57 N drawing, 0,41 N retracted
 RET_SOLID      =  9.0;    // n * d, 9 coils of 1,0 mm
 RET_SEAT_D     = 22.0;    // flange on the rear sleeve boss, the spring's seat
-RET_SEAT_T     =  2.0;
+// [D] 1,5 and not 2,0, and ONLY on the rear face. The flange reaches r 47,5,
+// which is 3,3 mm past the roller track at PLATE_R - so every millimetre of
+// it that is not behind the rollers is a collision. Drawn through the whole
+// 6 mm plate it swept the three bearings away four times per revolution;
+// found 2026-11-23 in the assembly view. 1,5 mm leaves the bearing 4,0 mm of
+// track and 0,5 mm of air, and 1,5 mm of ABS under 1,57 N over a 3,3 mm
+// overhang is not the part that will break.
+RET_SEAT_T     =  1.5;
 RET_LIP        =  1.0;    // depth of the seat turned into the collar's face
 // [D] The sleeve boss carries on behind the rear disc as a spigot this long,
 // so the spring is guided over its whole travel and cannot buckle off the
@@ -256,8 +263,16 @@ HUB_WALL       = 1.0;     // [D] printed bore straight on the tube
 // the rear plate is already behind the belts, where width is free.
 ROLLER_N       = 3;       // 623ZZ
 ROLLER_R       = 5.0;     // flange radius
+ROLLER_W       = 4.0;     // [S] 623ZZ is 3 x 10 x 4
 ROLLER_AT      = PLATE_R + ROLLER_R;   // axis distance from the magazine axis
 ROLLER_ANGLES  = [45, 165, 285];       // clear of the stations
+ROLLER_FOOT_W  = 26.0;    // the bracket's foot, tangential; a check needs it
+ROLLER_FOOT_L  = 14.0;    // and radial
+
+// [D] The bearing runs on the FRONT of the track, its front face flush with
+// the disc's. Behind it is the spring seat; in front of it is 1,5 mm to the
+// belt plane, which is all there is.
+function roller_bearing_y() = PLATE_REAR_Y;
 
 // [D] The bracket mounts in FRONT of the rim, not behind it. Behind it is
 // where the collars travel - r 23,5 to 48,5 at y 60 to 74 - and a bracket
@@ -292,10 +307,27 @@ CHASSIS_SPOKE  = 10.0;    // width of the four arms in the lobe
 CHASSIS_RIM    =  7.0;    // radial width of the lobe's rim
 PEN_HOLE_D     = 13.0;    // the working pen, with room for the station's play
 
-// [D] Wall pads: three of them, so the bot cannot rock. Two low and wide
-// apart, one at the top, all clear of the pen and of the belts.
-PAD_AT = [[-38, -118], [38, -118], [0, 80]];
+// [D] Wall pads: three of them, so the bot cannot rock. Two low, one at the
+// top, all clear of the pen and of the belts.
+//
+// The two low ones sit ON the lobe's rim, between the roller posts. They used
+// to be at (+-38, -118), which is r 56,3 from the magazine axis against a
+// lobe of 50: they stood on air, 6,3 mm off the end of the plate. Found
+// 2026-11-23 in the assembly view, where they are two blue discs with nothing
+// behind them. Putting them back on the rim costs 10 mm of stance and gains a
+// closed ring behind each pad, which a 3 mm tab reaching out to r 56 would
+// never have given.
+PAD_ANGLES = [135, 225];                          // between the roller posts
+PAD_R      = CHASSIS_R_LOW - CHASSIS_RIM / 2;     // 46,5, the rim's centre line
+PAD_AT = concat([for (a = PAD_ANGLES) [PAD_R * sin(a), CAR_Z + PAD_R * cos(a)]],
+                [[0, 80]]);
 PAD_D  = 10.0;
+
+function pad_r(i) = norm([PAD_AT[i][0], PAD_AT[i][1] - CAR_Z]);
+// The smallest angle between a pad and a roller post, as a chord on the rim.
+function pad_to_post() =
+    min([for (a = PAD_ANGLES, b = ROLLER_ANGLES)
+            2 * PAD_R * abs(sin((a - b) / 2))]);
 
 // --------------------------------------------------------- the board -------
 //
@@ -603,7 +635,14 @@ CHECKS = [
     ["Teller im Gurtkorridor",                CORRIDOR_X - PLATE_R,           0.5],
     ["Rueckteller vor den Motoren",           MOTOR_FACE_Y - (PLATE_REAR_Y + PLATE_T), MARGIN],
     ["Tellerrand ausserhalb der Schaefte",    PLATE_R - (CAR_R + PEN_OR),     MARGIN],
-    ["Laufrollen hinter der Riemenebene",     PLATE_REAR_Y - BELT_Y,          MARGIN],
+    ["Laufrollen hinter der Riemenebene",     roller_bearing_y() - BELT_Y,    MARGIN],
+    // What the disc carries may not stand through its own running track. The
+    // sleeve bosses are flush with it by construction - PLATE_R is defined as
+    // CAR_R + SLEEVE_OD/2 - and the spring's seat is bigger, so it is allowed
+    // only behind the bearing.
+    ["Laufbahn frei von den Huelsenbunden",   PLATE_R - (CAR_R + SLEEVE_OD / 2), 0],
+    ["Laufbahn frei vom Federsitz",
+        (PLATE_REAR_Y + PLATE_T - RET_SEAT_T) - (roller_bearing_y() + ROLLER_W), 0.25],
     ["Laufrollen im Gehaeuse",                SHELL_W / 2 - (ROLLER_AT + ROLLER_R), MARGIN],
     ["Indexantrieb hinter dem Rueckteller",   (GEN_Y - GEN_W - GEN_GAP) - (PLATE_REAR_Y + PLATE_T), MARGIN],
     ["Buende frei an den Motoren vorbei",     sweep_vs_motors(COLLAR_OD / 2), MARGIN],
@@ -645,6 +684,11 @@ CHECKS = [
     ["Chassis hinter der Wandebene",          CHASSIS_Y - PAD_H,                       0],
     ["Zurueckgezogene Spitze frei vom Chassis", PEN_LIFT - (CHASSIS_Y + CHASSIS_T),    1.5],
     ["Chassislobe umschliesst die Rollen",    CHASSIS_R_LOW - ROLLER_AT,               0.5],
+    // A pad has to have plate behind it, and the rim is the only ring there is
+    ["Unteres Pad innerhalb der Lobe",        CHASSIS_R_LOW - pad_r(0),                0],
+    ["Unteres Pad auf dem Lobe-Rand",         pad_r(0) - (CHASSIS_R_LOW - CHASSIS_RIM), 0],
+    ["Pads frei von den Rollenboecken",
+        pad_to_post() - (ROLLER_FOOT_W + PAD_D) / 2,                                   1],
     ["Platine im Gurtkorridor",               CORRIDOR_X - board_w() / 2,              1],
     ["Platine ueber den Motoren",             BOARD_Z0 - MOTOR_BODY / 2,               2],
     ["Platine ueber dem Karussell",           BOARD_Z0 - (CAR_Z + collar_sweep()),     2],

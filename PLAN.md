@@ -581,6 +581,15 @@ boss grown to ⌀22 at its root to make the seat. The spring lives captive over 
 pulling a pen out backwards leaves it behind and changing a pen re-sets nothing. The spigot is
 also 6 mm more of rear guide for the pen, which costs nothing: that depth is already paid for.
 
+**That ⌀22 seat is a flange on the rear face, 1,5 mm of the disc's 6 and no more.** The rear
+disc's rim is the rollers' track, and the track is what fixes `PLATE_R` = `CAR_R + SLEEVE_OD/2`:
+everything the disc carries is flush with it, deliberately. ⌀22 at `CAR_R` reaches r 47,5, which
+is 3,3 mm *past* the track, so any of it that is not behind the bearings sweeps them off their
+pins once per station. Drawn through the whole plate — as it was until 2026-11-23 — it did
+exactly that. The bearing therefore sits at the front of the track, its front face flush with
+the disc's, with 1,5 mm to the belt plane in front of it and 0,5 mm to the flange behind it.
+`Laufbahn frei vom Federsitz` and `Laufbahn frei von den Huelsenbunden` hold both ends of it.
+
 ### 7.3 The index drive, in the core
 
 The pen shafts sweep the ring r = 31…42 round the magazine axis at every angle and over their

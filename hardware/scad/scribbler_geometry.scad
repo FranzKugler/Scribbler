@@ -136,7 +136,7 @@ module index_drive(crank = 0, rot = 0) {
 // caught a collision once gets drawn from then on.
 module rollers() {
     for (ang = ROLLER_ANGLES)
-        translate([ROLLER_AT * sin(ang), PLATE_REAR_Y + PLATE_T / 2 - 2,
+        translate([ROLLER_AT * sin(ang), roller_bearing_y(),
                    CAR_Z + ROLLER_AT * cos(ang)])
             color(C_FIXED) bearing_623zz();
     for (i = [0 : len(ROLLER_ANGLES) - 1])

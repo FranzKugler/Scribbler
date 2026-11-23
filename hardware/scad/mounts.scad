@@ -85,8 +85,8 @@ module pen_collar_at(i, rot = 0) {
 // the bot's +y. The two M3 holes lie on a line tangential to the track.
 
 FOOT_T   = 4.0;
-FOOT_W   = 26.0;
-FOOT_L   = 14.0;
+FOOT_W   = ROLLER_FOOT_W;   // in the config: the pads share this rim
+FOOT_L   = ROLLER_FOOT_L;
 FOOT_PITCH = 18.0;      // between the two M3 holes
 PIN_D    = 3.0;         // the 623ZZ runs on a 3 mm shaft
 BOSS_D   = 9.0;

@@ -152,8 +152,7 @@ module printed_rollers() {
     back(1) for (i = [0 : len(ROLLER_ANGLES) - 1]) {
         a = ROLLER_ANGLES[i];
         color(C_ROLLER) roller_bracket_at(i);
-        color(C_BOUGHT) translate([ROLLER_AT * sin(a),
-                                   PLATE_REAR_Y + PLATE_T / 2 - 2,
+        color(C_BOUGHT) translate([ROLLER_AT * sin(a), roller_bearing_y(),
                                    CAR_Z + ROLLER_AT * cos(a)]) bearing_623zz();
     }
 }

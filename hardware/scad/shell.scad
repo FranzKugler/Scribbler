@@ -95,8 +95,11 @@ module plate_2d() {
         // two windows: behind the board, and in the spine between the lobe
         // and the motors. Both clear of the roller posts.
         offset(r = WINDOW_R) offset(delta = -WINDOW_R) {
+            // It stops 6 mm short of the board's top edge, not 8: above
+            // that is the upper wall pad at z = 80, and a pad wants plate
+            // behind it rather than a window.
             translate([-board_w() / 2 + 10, BOARD_Z0 + 8])
-                square([board_w() - 20, board_h() - 16]);
+                square([board_w() - 20, board_h() - 22]);
             translate([-28, CAR_Z + SPINE_Z0 + 4]) square([56, 26]);
         }
     }
