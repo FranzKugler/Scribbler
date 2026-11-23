@@ -1,0 +1,176 @@
+# hardware/scad — the pen changer's geometry
+
+A collision model of the four-pen magazine, written in OpenSCAD. Its job is not to look like the
+bot: it is to say, in numbers, whether the parts can share the space. Every run prints a pass /
+fail line per clearance.
+
+```
+openscad -o out.png hardware/scad/scribbler_geometry.scad
+```
+
+The picture is a by-product; the report goes to stderr. Nothing else is needed to use this — the
+vendor meshes in `../stl` are optional (see *Vitamins* below).
+
+## The frame
+
+Origin is the **midpoint of the two pulley axes, projected onto the wall**.
+
+| | |
+|---|---|
+| +x | to the right, along the line between the pulley axes |
+| +y | away from the wall, into the room; the wall is the plane y = 0 |
+| +z | up |
+
+So the pulley axes are at (±44,75, 41, 0) and the working pen at (0, \*, −40). With
+`PEN_DROP = 0` the pen is the origin, which is the only case `Kinematics` describes today — see
+PLAN.md §7.1.
+
+Station angles are measured from +z towards +x, so station 0 is straight up from the magazine's
+axis and station 2 straight down. Both `station_xz()` and the hall's finger use that convention;
+if you add something angular, use it too.
+
+## The files
+
+| | |
+|---|---|
+| `scribbler_config.scad` | every number, with where it came from: `[K]` the firmware, `[S]` measured from Mural's STEP or a vendor model, `[D]` a decision with its reason. Also the checks. |
+| `scribbler_geometry.scad` | the scene. `$t` turns the crank and the magazine follows through the real Geneva motion. |
+| `vitamins.scad` | bought parts, as envelopes or as vendor meshes |
+| `geneva.scad` | the index drive, parametric in the slot count |
+| `magazine.scad` | the printed drum |
+| `core.scad` | the bracket on the mast, the wheel on the hub, the crank on the servo |
+| `shell.scad` | the chassis: one plate at the front that everything hangs off |
+| `plunger.scad` | the rail and carrier that press the working pen on the wall |
+| `mounts.scad` | the pen collar and the roller bracket |
+
+Printing one part:
+
+```
+# PowerShell
+openscad -o magazine.stl --export-format binstl -D PART=\"magazine\" hardware/scad/magazine.scad
+# Git Bash
+openscad -o magazine.stl --export-format binstl -D PART='"magazine"' hardware/scad/magazine.scad
+```
+
+`magazine.scad` also has `PART="gauge"`: one sleeve at three bores, nominal and ±0,15. Print that
+before the drum and set `PEN_FIT` from whichever slides without rattling.
+
+`geneva.scad` has `PART="wheel"` and `PART="crank"`. Print that pair before anything else is
+built and turn it by hand. At R = 11 the flank clearances are about 0,25 mm; if a printer cannot
+hold that, the same envelope takes a pawl on a four-tooth star instead, which engages at r ≈ 22
+and stays further from the pen shafts.
+
+Eleven parts export: `chassis`, `magazine`, `gauge`, `wheel` and `crank` (geneva.scad),
+`bracket` and `wheel` (core.scad), `collar`, `roller`, `rail` and `carrier`.
+
+## The two keep-outs everything is built around
+
+**The pen shafts sweep a ring.** Every station passes every angle, and a pen is solid from its tip
+to its tail, so the ring r = 31…42 round the magazine axis is forbidden to anything fixed over the
+whole depth. That leaves outside the ring, or inside the core it encloses. The index drive went
+into the core, which costs no depth because the pens have already paid for it.
+
+The way out, for anything that has to *touch* a pen, is the collar: it is ⌀24 on a ⌀10 pen, so
+its rear face reaches r 48,5 and the band **r 43…48,5 is collar that is never shaft, at any
+depth**. That 5,5 mm band is where the plunger's pad pushes, and it is the reason the plunger can
+be axial — it never enters the ring, and it clears the way by pulling straight back behind the
+collars rather than swinging out sideways.
+
+**The belts run up and outwards from the pulleys.** Above the pulley axes nothing may cross
+x = ±44,75 while it is anywhere near the belt plane. Behind the belt plane (y > 41) and well in
+front of it the limit does not apply, which is what lets the roller brackets sit at radius 54 —
+and what lets the chassis be 132 mm wide at y = 2…5, where no belt ever is.
+
+**And the 47 mm between the motor bodies.** Anything at |x| < 23,6 may pass through the motors'
+depth, y 50…72. The plunger's rail lives there, and so does its servo — just behind the motors,
+3,1 mm clear of the right one's rear tabs.
+
+## Mass
+
+It is worth re-running when a part changes, because the magazine hangs 76,5 mm below the pulley
+axes and `axesToCenterOfMass` is paid for there. Export the parts, then take the printed volumes
+out of the STLs — ABS at 35 % infill is an effective 0,47 g/cm³ once walls and solid layers are
+counted:
+
+```python
+import trimesh
+m = trimesh.load("chassis.stl", force="mesh")
+print(abs(m.volume) / 1000 * 1.04 * 0.45, "g")     # ABS, 35 % infill
+```
+
+and put each part at its own height: the STL's own y is the bot's z for the chassis, the
+magazine and its satellites sit at CAR_Z = −76,5, and the plunger's parts at
+CAR_Z + PLU_R + their local z.
+
+As drawn the bot is **574 g with the centre of mass 17,6 mm below the axes** — 4 % heavier than
+Mural and hanging more stably, because this chassis is lighter than Mural's two shells by about
+what the magazine, its pens and the plunger weigh together. Printed parts are 68 g of it. The
+full budget is in PLAN.md §7.7, including the part that matters most: the centre of mass moves
+6,9 mm between an empty magazine and a full one.
+
+## Reading the report
+
+```
+  Kraefte: Zugfeder 4.2 N zeichnend / 7.9 N frei, Servo 51.35 N*mm (29 % MG90S)
+  Kraefte: Pad 4.09 N, Rueckholfeder 1.57 N, auf dem Papier 2.05 N (Ziel 2)
+  OK    Stiftkreis frei an den Motoren vorbei: 18.19 mm (gefordert 1)
+  FAIL  Kurbel bleibt im Kern: -0.06 mm (gefordert 1)
+```
+
+The two force lines are not clearances and are never asserted. They are the chain from the
+plunger's springs to what is left on the paper, and they are printed because every term in them
+is a guess away from being wrong — see PLAN.md §7.4.
+
+The number is the clearance; `gefordert` is what that clearance has to be. `STRICT = true` turns
+a FAIL into an assert, which stops the render — set it false to look at a failing layout instead
+of only reading about it.
+
+`OFFEN` is a clearance whose part has not been designed yet. It is reported and never asserted,
+so an unfinished corner cannot quietly pass as solved and cannot stop the rest rendering either.
+Mark one by adding `true` as the fourth field of its row in `CHECKS`, and say in the comment what
+is undecided. **There are none today** — all 41 rows are real.
+
+Two worth knowing, because they are the ones that fail first:
+
+- *Stiftkreis frei an den Motoren vorbei* samples the whole swept circle, not the four stations.
+  The stations clear the motors comfortably at pitch radii that the path between them does not.
+- *Kurbel bleibt im Kern* is what sizes the Geneva: `GEN_A + GEN_CRANK + pin/2 + rim` against
+  `CAR_R − PEN_OR`. It has 1,4 mm in hand, and it is the reason `GEN_R` is 11 and not 12.
+
+To see a layout fail on purpose:
+
+```
+openscad -o out.png -D PEN_DROP=0 -D CAR_R=35 -D STRICT=false hardware/scad/scribbler_geometry.scad
+```
+
+## Vitamins
+
+Bought parts draw as primitives by default, built from envelopes measured off the vendor models,
+so the model is correct and fast without any mesh present. To see the real thing:
+
+```
+openscad -D VIT_STL=[\"fs90r\",\"mg90s\",\"pulley\",\"bearing\",\"nema17\"] ... 
+```
+
+`nema17` is off by default: 85 000 facets, and the count comes from the model's 176 solids, not
+from the tessellation, so no deflection makes it smaller.
+
+A vendor STEP becomes a mesh with `scripts/step2stl.py`, which runs inside FreeCAD and prints the
+bounding box of what it wrote. That box is how the entry in `VIT_FIX` is worked out: each vitamin's
+module says what datum it wants, and `VIT_FIX` rotates and shifts the mesh onto it.
+
+```
+"C:\Program Files\FreeCAD 1.0\bin\freecadcmd.exe" scripts/step2stl.py -- \
+    hardware/stl/servo_fs90r.STEP hardware/stl/servo_fs90r.stl [deflection]
+```
+
+The report is the first six lines; everything after is FreeCAD's own banner and one line per
+percent, which comes from C++ and cannot be silenced from the script.
+
+## What this model is not
+
+It has no wiring, and the fasteners in it are holes rather than parts. What it does carry is
+drawn to the clearances, not to a fit — bores are nominal, the servo pockets follow the datasheet
+outline rather than a measured part, and the springs are specified by rate and not by article
+number (PLAN.md §7.4 says where to buy them and why neither is a stock size you can guess).
+Print the fit gauge first, and check the pen force with a scale before believing the 2,05 N.

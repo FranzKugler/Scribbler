@@ -509,3 +509,362 @@ without credentials, and the first-flash page needs Pages); OLED is part of the 
 3. **Motor voltage** — 15 V or 20 V from PD (20 V: more torque at speed; 15 V: works with more
    chargers). Decides the CH224K resistor and the capacitor voltage ratings (≥ 35 V either way).
 4. **Setup portal** — own portal (house default) assumed. **UI languages** — de + en assumed.
+
+---
+
+## 7. Pen changer (phase 8)
+
+Four pens on a rotating magazine instead of Mural's single fixed holder, so a job can draw in
+colour. Pens are 9,5–10 mm shafts, 90 or 130 mm long; the long ones stand out of the back of the
+bot, which is allowed and is what makes the whole layout hard. Both steppers stay exactly where
+Mural has them.
+
+The geometry is held in [hardware/scad](hardware/scad) as a collision model that prints a pass /
+fail report for every clearance that matters; see its README. Nothing below is a drawing — the
+numbers are the ones that model is built from and checks.
+
+### 7.1 Why the pen has to drop below the pulley axes
+
+Mural's pen sits exactly at the midpoint of the two pulley axes, and `Kinematics` is written that
+way. The working station of a magazine has to come back to that same point every time, and that
+point lies in the middle of the 47 mm gap between the two motor bodies. Any circle through it
+either stays inside the gap — which caps the pitch radius at about 17 mm, too small to leave a
+core for the index drive — or drives the other three pens straight through a motor on the way
+round. The collision model reports −10,9 mm of interference for a 35 mm pitch radius on the axis
+line.
+
+Dropping the pen 40 mm puts the whole magazine below the motors, with 18,2 mm to spare. In the
+firmware that is `Kinematics::Geometry::penBelowAxes`, which enters the model in one place:
+
+```cpp
+_dp = q + geometry.penBelowAxes;   // pen up to the belt tangent line
+```
+
+`_dm` runs from the tangent line down to the centre of mass and `torque()` balances about that
+same line, so neither knows where the pen is. The default stays 0, which is what
+`scripts/kinematics_reference.py` generates and what `test_pen_drop_default_is_identical` pins
+bit for bit. Two further host tests cover the dropped case against properties that hold without
+a reference: level on the centre line, mirror pairs mirrored, tilt keeping its sign and never
+growing, both belts shortening by between 0 and 1,25 × the drop (measured worst case 1,07 ×).
+
+**Open:** `penBelowAxes` is not a setting yet. It becomes one with the changer, alongside the
+pen count and the station offsets, and `Plotter::geometry()` then fills it from `Settings`.
+
+### 7.2 The magazine
+
+One printed part: two end discs joined by the pen sleeves, a central hub and four webs, printed
+standing on its axis. Grown from features rather than cut from a solid disc — a full disc would
+be 45 g each, and this part hangs 76,5 mm below the pulley axes.
+
+| | |
+|---|---|
+| Pitch radius / stations | 36,5 mm, 4 at 90° |
+| Outer radius | 44,2 mm (pitch + sleeve/2), inside the ±44,75 belt corridor |
+| Discs | 6 mm, at depth 4…10 and 42,5…48,5 |
+| Guide bore | 10,4 mm nominal; print the fit gauge in `magazine.scad` first |
+| Rear disc | closed rim, 6 mm wide, as the track for three 623ZZ rollers |
+| Hub | ⌀12 between the discs, stepped to ⌀7 behind them for the Geneva wheel |
+| Magnets | 5 × 3 at radius 22 in the rear disc, one per station, one reversed |
+
+Station 0 is the working station at the top of the pitch circle. **Station 2, at the bottom, is
+the change station** — nothing stands behind it, so a pen comes straight out backwards with its
+clamped collar. `POST /pen/eject {slot}` turns the wanted slot down there.
+
+The collar sits behind the rear disc, clamped on the pen with a grub screw, and is what sets the
+tip's protrusion — that is how 90 and 130 mm pens end up level. It is ⌀24, and that is set by the
+return spring, not chosen: the spring has to clear the pen, and the only way to get a soft one
+that does is to run it round the **sleeve boss** rather than round the pen (§7.4). The seat for
+it is an annulus of ⌀20,4 in the collar's front face, so the face has to reach r 12.
+
+Each rear sleeve therefore carries on 6 mm behind the disc as a ⌀15,4 spigot, with the disc's
+boss grown to ⌀22 at its root to make the seat. The spring lives captive over that spigot, so
+pulling a pen out backwards leaves it behind and changing a pen re-sets nothing. The spigot is
+also 6 mm more of rear guide for the pen, which costs nothing: that depth is already paid for.
+
+### 7.3 The index drive, in the core
+
+The pen shafts sweep the ring r = 31…42 round the magazine axis at every angle and over their
+whole length. Nothing fixed may live there. That leaves two places for a drive: outside the ring,
+or inside the core it encloses — and the core costs no depth, because the pens have already paid
+for it.
+
+4-slot Geneva on the magazine's hub stub, crank beside it on the servo:
+
+| | |
+|---|---|
+| Slots / step | 4, one crank turn per station |
+| Wheel radius R | 11,0 mm (where the pin enters) |
+| Centre distance a | 15,56 mm (R·√2) |
+| Crank radius | 11,0 mm, pin ⌀3 steel |
+| Locking disc | 6,5 mm, relief cut by the wheel's own swept path, not to a formula |
+| Largest crank radius | 27,0 mm, against 31 mm of free core |
+| Crank speed | 30–40 min⁻¹ — the wheel's peak acceleration goes with ω² |
+| One change | ≈ 2 s |
+
+The driver has two levels and that is not decoration: the arm carrying the pin is far wider than
+a slot, so it lies in its own plane behind the wheel and only the pin stands up into the wheel's
+plane; the locking boss is the part that shares the plane.
+
+Behind it, all inside ⌀62: the crank on an FS90R's horn, the servo on a bracket clamped to the
+rear end of the mast, and a finger on that bracket holding the hall sensor 1,5 mm in front of the
+magnets.
+
+**The mast carries nothing.** A ⌀5 × 1 steel tube cantilevered 86 mm from the front shell deflects
+over a millimetre under the crank's reaction at 100 min⁻¹ and the wheel jumps out of mesh. Three
+623ZZ rollers on the rear disc's rim take that load — radius 49,2, outside the pen ring, behind
+the belt plane where width is free. The mast locates and nothing more; the servo lead runs inside
+it to the front.
+
+### 7.4 The plunger
+
+What presses the working pen on the wall. It moves along y and nothing else, and that is the
+whole reason it works where a lever did not.
+
+**The constraint.** The ring the pen shafts sweep, r = 31…42 about the magazine axis, is
+forbidden to anything fixed at every angle *and* every depth, because a 130 mm tail is in it all
+the way back. A lever reaching in to the pen must therefore swing out of that ring before the
+magazine may index, which forces its axis along z — and an MG90S standing on a z axis is 31 mm
+tall, so it goes either into the right motor or into the core, where the index servo already is.
+
+An axial plunger never enters the ring. The collar is ⌀24 on a ⌀10 pen, so its rear face reaches
+out to r 48,5, and the band **r 43…48,5 is collar that is not shaft at any depth**. A pad there
+pushes the pen forward and gets out of the way by pulling straight back behind the collars. No
+part of it ever crosses the ring.
+
+**Force comes from springs, never from the servo.**
+
+| state | what holds what |
+|---|---|
+| *zeichnen* | two tension springs pull the carrier forward; the pen stops on the wall; the servo's crank pin idles in 3 mm of lost motion in the carrier's slot |
+| *frei* | the servo pulls the carrier 10 mm back, past the retracted collars; the return springs take the pens back; the magazine may index |
+
+So the pen force does not depend on the standoff, the servo holds nothing for the length of a
+job, and **with the carrier back nothing fixed touches any collar at all** — the index drive sees
+no friction from the pen lift whatsoever.
+
+#### Why not the cam ring
+
+The obvious alternative was a stationary ring behind the rear disc with an axial cam profile: the
+pens' own springs push them *forward*, the ring holds three of them back, a recess at station 0
+lets the working one out, and the servo turns the ring a few degrees to lift it. It needs no
+clearance inside the shaft ring, because it *is* at the collars' radius. It was the preferred
+design until it was costed, and three numbers killed it.
+
+**Friction at the index.** During an index all four collars bear on the ring's land with their
+spring force, at radius ≈ 44, and the magazine turns under them. That torque arrives at the crank
+multiplied by the Geneva's peak ratio, 1/(√2−1) = 2,414, against the FS90R's 147 N·mm stall:
+
+| pairing | μ | per pen | wheel | crank | |
+|---|---|---|---|---|---|
+| printed ABS on ABS | 0,45 | 1,5 N | 119 | 287 N·mm | **195 % — no** |
+| the same, run in | 0,35 | 1,5 N | 92 | 223 N·mm | **152 % — no** |
+| POM or PTFE washer | 0,20 | 1,5 N | 53 | 127 N·mm | 87 %, nothing in hand |
+| rolling follower | 0,04 | 3,0 N | 21 | 51 N·mm | fine |
+
+Printed ABS sliding on printed ABS is 0,35…0,45 dry — that is the answer to "how much friction
+between ramp and sprung collar". It is also the worst kind of friction for this: layer lines make
+it directional, it stick-slips, and it polishes and sheds debris into the one place in the bot
+where debris ends up on paper. **The ring only works with four rolling followers**, which means
+four bearings, four pins and a boss on every collar.
+
+**The ramp has no room.** With a flat collar face the recess plus its two ramps have to fit
+between two stations: 90° less the collar's own ±14,3° on each side leaves 16,5° per ramp, so a
+10 mm deep recess climbs at 38,4° and lifting costs 194 N·mm — 110 % of an MG90S. A rolling
+follower relaxes it to 23,7° and 40 N·mm, but that is the same four bearings again.
+
+**It makes changing a pen worse.** A ring needs the pen's spring to push *forward*, which means
+the spring's far end must sit on something behind the collar that turns with the magazine. That
+is a rear spring plate the collar cannot pass, so a pen can no longer simply be pulled out
+backwards. Easy pen changes are the point of the whole mechanism.
+
+The plunger has none of this: zero index friction, no ramp, no bearings, and the pen change
+stays what it was.
+
+#### As drawn
+
+| | |
+|---|---|
+| Rail | printed, bolted to two bosses on the chassis at r 54, straight above the magazine axis; carries the rod, both spring anchors and the servo |
+| Guide | ⌀6 steel rod; the carrier's only sliding pair, and steel because printed-on-printed here is 0,4 |
+| Carrier | 32 mm long, fills the channel so the walls stop it turning on the rod |
+| Pad | a flat plate the carrier's own width, hanging from r 50 down to r 43; only r 43…48,5 of it ever touches |
+| Stroke | 10 mm, from pad face y 67 to 77; crank 6,5 gives 13, the extra 3 is the lost motion |
+| Servo | MG90S on the rail's side at y 97, output axis along x, body out past the motors |
+| Spring | 1 × tension **above the rod**, L0 41, 0,37 N/mm, anchored at y 16, 10 mm extension drawing and 20 free |
+
+**The force chain**, which `scribbler_geometry.scad` prints on every run:
+
+```
+Zugfeder 4,20 N zeichnend / 7,90 N frei, Servo 51,4 N*mm (29 % MG90S)
+Pad 4,09 N, Rueckholfeder 1,57 N, auf dem Papier 2,05 N
+```
+
+Both losses come from one place. The pad can only reach the collar outside r 43, so it pushes
+9,25 mm off the pen's own axis and 8,25 mm off the carrier's rod; each offset is a couple, the
+couple is side load, the side load is friction.
+
+**The carrier's couple is cancelled, and that is what the single spring is for.** Running it on
+the centre plane *above* the rod by exactly the amount the pad hangs below it makes the spring's
+pull and the pad's push a balanced pair about the rod, and the guide carries almost nothing.
+`zug_z()` is defined as `PLU_R - pad_centroid_r()` rather than written out, so the two cannot
+drift apart. What is left is only how far the real lines of action sit from the drawn ones —
+`PLU_ALIGN_ERR`, 1,5 mm, a guess, and the honest reason the carrier's loss is 3 % and not zero.
+
+Two springs either side of the rod would have cancelled it too, but they would have had to live
+outside the rail's side walls, and those walls are what stop the carrier turning. One spring
+above the rod keeps the channel clear for the carrier to fill.
+
+The pen's own couple does not cancel — nothing is available on the other side of the pen to
+cancel it with — and costs 11 % in its two guides. **μ = 0,30 is an estimate** (ABS on ground
+steel, middle of the published range), so check the pen force with a scale before believing the
+2,05.
+
+The guide sits at r 54 because that is as close in as it goes: the rail's inner face then clears
+the collars' swept ring by 1,5 mm with 1 mm of wall left under the rod.
+
+#### Springs
+
+Neither spring is exotic, but one of them moved the design, so both are specified by what they
+have to do rather than by a part number:
+
+| | return spring, 4 off | plunger spring, 1 off |
+|---|---|---|
+| type | compression, round the sleeve spigot | tension, along the rail above the rod |
+| De / Di | 20,4 / 17,6 | ⌀6 |
+| L0 | 21 mm | 41 mm |
+| rate | 0,165 N/mm | 0,370 N/mm |
+| works between | 11,5 mm (drawing) and 18,5 mm | 10 and 20 mm of extension |
+| force | 1,57 N / 0,41 N | 4,20 N / 7,90 N |
+| block / max | block 9 mm, 2,5 mm in hand | 49 % of L0 extended |
+
+**Why the return spring is not round the pen.** A spring whose bore clears a 10 mm shaft needs
+De ≥ 12 with Di ≥ 10,8, so wire ≤ 0,6 mm — and no stock range carries that combination.
+Sodemann's De 12,19 family starts at d = 1,70, which gives Di 8,79 (it would not pass over the
+pen at all) and rates of 8,5…31,6 N/mm where 0,17 is wanted: two orders of magnitude out. Round
+the sleeve boss instead, De 20,4 with d 1,0 and 9 coils gives 0,165 N/mm from an ordinary size,
+and it is still concentric with the pen, so it adds no couple of its own.
+
+**Where to buy.** [Sodemann Federn](https://www.sodemann-federn.de/produkte/druckfedern/serie-a-b-pianodraht)
+(Pianodraht EN 10270-1, or the Edelstahl 1.4310 range) publishes d, De, Di, L0, block length, max
+travel and rate for every item and sells single pieces. Their article numbers encode the size in
+**thousandths of an inch**: `C` + De + d + L0 + `M` for Pianodraht or `S` for stainless — so
+`C04800811500S` is De 0,480″ = 12,19, d 0,081″ = 2,06, L0 1,500″ = 38,10 mm. That makes the
+catalogue searchable by hand once the size is known; their on-site filter is a JavaScript
+postback and cannot be driven from a URL. Pick the item whose published rate is nearest, then
+re-run the force chain above — ZUG_RATE is the one number that moves, and the pen force follows.
+Gutekunst's federnshop.com has the better catalogue but states it does not sell to private
+individuals.
+
+None of the sizes above has been ordered or measured. Treat the rates as the specification and
+the part numbers as something to look up at order time.
+
+### 7.5 Electronics
+
+Nothing to add. The board already carries a PCA9685 (U8) with four servo headers J4–J7 on LED0–3
+and twelve channels spare, and J8 as an analogue index input on GPIO10 = ADC1_CH9, filtered by
+R24/C32 with R25 pulling up. The changer uses SERVO1 for the indexer, SERVO2 for the plunger and
+J8 for the hall. The analogue input earns its keep: field strength says how centred a station is,
+and the reversed magnet makes station 0 absolute.
+
+`src/Board.h` is behind the schematic and still claims GPIO10 is the pen servo — see §7.8.
+
+One thing the plunger does ask of the firmware, and it is free: the servo is unloaded in both
+end positions, so it can be **de-energised** once it has arrived rather than held. Only the
+10 mm of travel needs current, which also keeps an MG90S from cooking through a long job.
+
+### 7.6 The chassis
+
+There is no clamshell. Everything hangs off **one plate in the x/z plane at the very front**,
+y = 2…5, and that is a consequence of the belts rather than a style: the band y = 0…6 is the only
+depth free across the whole width — the belts near the bot are at y > 35, the pulleys start at 27,
+the motors at 50 — so a plate there may be as wide as Mural's shell and never meet one. Anything
+further back has to stay inside x = ±44,75 above the pulley axes, which cannot reach the motors.
+
+The depth budget at the front is the tightest part of the bot: 0…2 the three wall pads, 2…5 the
+plate, 5…6 clearance, 6… the magazine's front disc. That is what pushed `PEN_LIFT` from 5 to 7 —
+a retracted tip has to clear the back of the plate, and only the working pen ever comes in front
+of it.
+
+The plate's lower lobe is a spider — hub, four arms, rim — like the magazine's discs, and for the
+same reason. The arm that points at station 0 carries the working pen's hole, so the one opening
+that has to line up with the magazine sits on solid material. The rim at r = 50 carries the three
+roller posts. Above the lobe a spine runs up to the motor wings (x = ±66, enough for the NEMA 17's
+mounting holes) and on to the board bay.
+
+Solid it would be 61 g; as drawn, 27,5 g at 35 % infill. It prints face down with no support.
+
+Not drawn yet: cut-outs for USB, the card and the display, because where those sit on the board
+has not been looked at; and no lid.
+
+### 7.7 Mass and what it does to the model
+
+Computed from the printed volumes as drawn, not estimated: ABS at 35 % infill, which comes to an
+effective 0,47 g/cm³ once walls and solid layers are counted. z = 0 is the line of the pulley
+axes. Re-run `scripts/` → the budget in `hardware/scad/README.md` whenever a part changes.
+
+| | g | z |
+|---|---|---|
+| 2 × NEMA 17 17HS08 | 280 | 0 |
+| 4 pens | 60 | −76,5 |
+| board + OLED | 38 | +55 |
+| 2 × GT2 pulley | 30 | 0 |
+| screws, wiring | 25 | −20 |
+| magazine | 23,2 | −76,5 |
+| chassis | 22,0 | −17,4 |
+| plunger: rail, carrier, rod, spring, MG90S | 44,0 | −14…−23 |
+| 4 return springs | 13,5 | −76,5 |
+| 3 rollers 623ZZ + brackets | 12,7 | −76,5 |
+| core: mast, bracket, wheel, crank, FS90R | 19,8 | −76…−92 |
+| 4 collars | 4,6 | −76,5 |
+| **total** | **574** | **−17,6** |
+
+| | Mural | with the changer |
+|---|---|---|
+| `massKg` | 0,55 | **0,574** |
+| `axesToCenterOfMass` | 10 mm | **17,6 mm** |
+| `penBelowAxes` | 0 | 40 mm |
+| `midPulleyToWall` | 41 | 41, unchanged |
+| `pulleyAxisDistance` | 89,50 | 89,50, unchanged |
+| Height | 146 mm | ≈ 217 mm, all of it downwards |
+| Width / depth | 170 / 79 mm | 132 / 118 mm |
+
+The bot comes out **4 % heavier than Mural's** and hangs more stably, which was not the
+expectation. Mural's two-shell enclosure is heavier than this chassis by about as much as the
+magazine, its pens and the plunger weigh together. Printed parts are 68 g of the 574.
+
+Depth is the one figure that got worse: 118 mm against Mural's 79, and the plunger's rail is what
+sets it. It is a 20 × 14 mm rail at x ≈ 0, so it adds nothing to the silhouette the belts see,
+and the pens' own 130 mm tails are still the deepest thing on the bot. But it is 40 mm more
+structure than Mural has, and it is the price of keeping the lift off the servo.
+
+**The centre of mass depends on how many pens are loaded.** Empty, the bot is 0,514 kg with the
+centre of mass 10,7 mm down — within a millimetre of Mural's figure. Full, it is 0,574 kg and
+17,6 mm. That is a 6,9 mm swing in a quantity the tilt model uses, so either the magazine always
+runs full (blanks in the unused slots, which is the cheap answer) or `axesToCenterOfMass` has to
+follow the loadout. Decide before calibrating, because calibrating with three pens and plotting
+with four puts the error straight into γ.
+
+The pulley in `hardware/stl` is not Mural's — ⌀20 hub, 22 mm long against Mural's ⌀13 and 14 mm.
+Same pitch circle, so `pulleyDiameter` is untouched, but the motor's mounting face moves from 51
+to 50 mm so the part clears it. Its hub then grips only 3,6 mm of a 19,6 mm shaft; one grub screw
+reaches the shaft, the other does not.
+
+### 7.8 Left to build
+
+- **Hardware:** the motor carrier for the taller pulley, the board's cut-outs once its connector
+  positions are known, and a lid over the board bay. Drawn and exporting, eleven parts: chassis,
+  magazine and its fit gauge, Geneva wheel and crank, core bracket and core wheel, collar, roller
+  bracket, plunger rail and carrier. Nothing in the clearance report is marked OFFEN any more.
+- **Order and measure the springs** (§7.4). Both are specified by rate rather than by part
+  number, and the pen force of 2,05 N is a calculation with an assumed μ in it. A kitchen scale
+  against the pen settles it; `ZUG_RATE` is the number that then moves.
+- **Which board:** both KiCad projects exist. The chassis is drawn for the **85 × 60** (M2 holes,
+  78 × 53 pitch), because it fits above the motors inside the belt corridor and keeps the bot
+  20 mm shorter than the 80 × 80 would. `BOARD` in `scribbler_config.scad` switches it.
+- **Board.h:** four PCA9685 channels instead of `SERVO_PWM`, `PEN_INDEX` on GPIO10 as an ADC input,
+  and `Pen.cpp` off LEDC onto the PCA9685. Today the firmware would drive PWM into C32 and
+  trample the hall input.
+- **Firmware:** `penBelowAxes`, the pen count and the station offsets as settings; a `Changer`
+  module owning the index state machine and the hall; `/pen/select`, `/pen/eject`, `/pen/forget`;
+  the job format needs a pen-select line (a new line type, so older parsers skip it — §"Job
+  format" in CLAUDE.md); the Jobs tab needs to emit it per colour.

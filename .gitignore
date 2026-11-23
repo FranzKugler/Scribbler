@@ -16,3 +16,6 @@ datasheets/
 
 # Python bytecode from the scripts
 __pycache__/
+
+# Mural's own CAD, kept locally for reference only (CC BY-NC 4.0, not ours to redistribute)
+hardware/mural/

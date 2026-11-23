@@ -1,0 +1,604 @@
+/**
+ * scribbler_config
+ * Every number the pen changer is built from, in one place, with the source of
+ * each one beside it. Nothing here produces geometry.
+ *
+ * Frame: origin is the midpoint of the two pulley axes, projected onto the wall.
+ *   +x  to the right, along the line between the pulley axes
+ *   +y  away from the wall, into the room (the wall is the plane y = 0)
+ *   +z  up
+ * The pulley axes are therefore at (+-AXIS_DX/2, BELT_Y, 0) and the working pen
+ * at (0, *, -PEN_DROP). With PEN_DROP = 0 the pen is the origin, which is the
+ * one case Kinematics describes today.
+ *
+ * Sources
+ *   [K]  src/Kinematics.h, struct Geometry - the firmware's own numbers
+ *   [S]  hardware/mural/Mural v2.step, measured 22.11.2026
+ *   [D]  design choice of this project, with the reason given
+ *
+ * What it is not: a parts library. Shapes live in vitamins.scad, geneva.scad
+ * and scribbler_geometry.scad.
+ *
+ * @author   Franz Kugler / franz _AT_ franz _MINUS_ kugler _DOT_ de
+ * @version  1.0
+ * @created  22.11.2026
+ * @updated  22.11.2026
+ */
+
+// ---------------------------------------------------------------- the bot ---
+
+AXIS_DX        = 89.50;   // [K] pulleyAxisDistance, centre to centre
+BELT_Y         = 41.00;   // [K] midPulleyToWall: belt plane to the wall
+PULLEY_D       = 10.14926;// [K] pulleyDiameter, effective, belt included
+MASS_BASE      = 0.55;    // [K] massKg, Mural's bot as it stands
+COM_BELOW_AXES = 10.0;    // [K] axesToCenterOfMass
+
+// 17HS08-1004S, bought. Mural fits a 17HS4023, 0,85 mm longer; nothing in the
+// layout depends on that, because the body hangs outside the shell. What does
+// matter is MOTOR_FACE_Y below: the front face caps where the rear plate and
+// the index drive may sit, and there the margin is 1,5 mm.
+MOTOR_BODY     = 42.29;   // [S] square across the flats, both motors
+MOTOR_LEN      = 22.15;   // [S] 17HS08-1004S, measured from its STEP
+MOTOR_SHAFT_D  = 5.0;     // [S]
+MOTOR_SHAFT_L  = 19.6;    // [S] out of the mounting face
+
+// The pulley, measured from hardware/stl/gt2_pulley_16t_b5.stl: hub and lower
+// flange in one piece at 20,0, teeth 9,68 over 12,0, upper flange 13,7, 22,0
+// over all. Mural's is a different part - 13,0 over the flanges and 14,0 long
+// - so the carrier cannot simply be copied. The pitch circle is the same,
+// which is all Kinematics::Geometry::pulleyDiameter cares about.
+PULLEY_HUB_D    = 20.0;
+PULLEY_TOOTH_D  =  9.68;
+PULLEY_TOOTH_W  = 12.0;
+PULLEY_HUB_L    =  7.0;   // from the hub end to where the teeth begin
+PULLEY_BACK     =  8.0;   // belt plane to the upper flange's end
+PULLEY_FRONT    = 14.0;   // belt plane to the hub's end
+PULLEY_SEAT_GAP =  1.0;   // between that flange and the motor's face
+
+// [D] The motor follows the pulley, not the other way round: the belt plane is
+// a calibrated firmware constant, the carrier is a part still to be printed.
+// Mural has the face at 51,0 because its pulley is 8 mm shorter behind the
+// belt. Seating this one gives 50,0.
+MOTOR_FACE_Y   = BELT_Y + PULLEY_BACK + PULLEY_SEAT_GAP;
+SHAFT_TIP_Y    = MOTOR_FACE_Y - MOTOR_SHAFT_L;
+
+SHELL_W        = 170.0;   // [S] overall width at the motor band
+SHELL_TOP_Z    =  116.5;  // [S] top edge of Mural's shell
+SHELL_BOT_Z    = -29.2;   // [S] bottom edge of Mural's shell
+
+// The belts leave the pulleys upwards and outwards, in the plane y = BELT_Y.
+// Above the pulley axes nothing may stick out past them, or the belt rubs.
+CORRIDOR_X     = AXIS_DX / 2;             // [S] 44.75
+
+// ------------------------------------------------------------- the stifts ---
+
+PEN_D          = 10.0;    // [D] 9,5 - 10 mm shafts; the bore takes the larger
+PEN_FIT        = 10.4;    // [D] sliding fit in the guides
+PEN_LEN_SHORT  = 90.0;    // [D] the short pens
+PEN_LEN_LONG   = 130.0;   // [D] the long ones; the tail may stand out behind
+// [D] 7, not 5: a retracted tip has to clear the back of the chassis plate,
+// which sits at y = 5. Only the working pen ever comes in front of it.
+PEN_LIFT       = 7.0;
+PEN_CL         = 0.5;     // [D] clearance added to the shaft for every check
+
+// ---------------------------------------------------- the pen's own height ---
+//
+// [D] PEN_DROP is how far the working pen sits below the line of the pulley
+// axes. Mural has 0: the pen is exactly the midpoint, and that is the one
+// assumption the whole kinematic model rests on.
+//
+// It cannot stay 0 for a magazine. The working pen must return to (0, *, 0),
+// which lies in the middle of the 47 mm gap between the two motor bodies, and
+// any circle through that point either stays inside the gap - which caps the
+// pitch radius at about 17 mm - or drives the other pens straight through a
+// motor on the way round. See the report that scribbler_geometry.scad prints.
+//
+// In the firmware this is one line. Kinematics measures _dp from the pen up to
+// the belt tangent line and _dm from that tangent line down to the centre of
+// mass, and torque() balances about the tangent line's midpoint - so only _dp
+// knows where the pen is:
+//     _dp = q + geometry.penBelowAxes;
+// _dm, _dt and the whole torque balance stay as they are, and the reference
+// table keeps covering the firmware at penBelowAxes = 0.
+PEN_DROP       = 40.0;
+
+// ---------------------------------------------------------- the magazine ----
+
+PEN_COUNT      = 4;       // [D] four colours
+SLEEVE_OD      = 15.4;    // [D] PEN_FIT + 2,5 mm wall
+// [D] CAR_R is squeezed from both ends: the index drive needs CAR_R - PEN_OR of
+// free core (see GEN_R below), and PLATE_R = CAR_R + SLEEVE_OD/2 may not leave
+// the belt corridor. 36,5 is the only millimetre that satisfies both.
+CAR_R          = 36.5;    // [D] pitch radius of the magazine
+PLATE_R        = CAR_R + SLEEVE_OD / 2;
+PLATE_T        =  6.0;    // [D]
+PLATE_FRONT_Y  =  6.0;    // [D] front guide, 1 mm behind the chassis plate
+// [D] The rear guide lives in the 9 mm between the belt plane and the motors.
+PLATE_REAR_Y   = 42.5;
+
+// The magazine hangs below its working station, so the added mass lowers the
+// centre of mass instead of raising it - see the artifact, Befund 2.
+CAR_Z          = -PEN_DROP - CAR_R;   // axis height
+CAR_AXIS       = [0, CAR_Z];          // (x, z)
+
+// Station 0 is the working station, at the top of the pitch circle.
+function station_angle(i) = i * 360 / PEN_COUNT;
+function station_xz(i, rot = 0) =
+    let(a = station_angle(i) + rot)
+    [CAR_R * sin(a), CAR_Z + CAR_R * cos(a)];
+
+// ------------------------------------------------------- the index drive ----
+//
+// [D] Four slots, one step per station. The whole crank assembly has to stay
+// inside the ring the pen shafts leave free, which is what sizes it:
+//     GEN_A + GEN_CRANK + GEN_PIN_D/2 + GEN_RIM  <=  CAR_R - PEN_D/2 - PEN_CL
+GEN_N          = 4;
+GEN_R          = 11.0;                 // wheel radius = where the pin enters
+GEN_A          = GEN_R * sqrt(2);      // centre distance, 14.142 for n = 4
+GEN_CRANK      = GEN_R;                // crank radius, equal to R for n = 4
+GEN_PIN_D      = 3.0;                  // steel pin
+GEN_LOCK_R     = 6.5;                  // locking disc on the crank
+GEN_RIM        = 1.5;                  // material around the pin
+GEN_W          = 6.0;                  // face width
+GEN_CL         = 0.25;                 // running clearance
+GEN_GAP        = 0.5;                  // between the crank's two levels
+// The wheel's plane. The crank's arm lies GEN_W + GEN_GAP behind it, so the
+// drive as a whole needs from GEN_Y - GEN_W - GEN_GAP back.
+GEN_Y          = PLATE_REAR_Y + PLATE_T + GEN_W + 2;
+
+// Crank sits straight below the magazine axis: the motors are up and out from
+// there, and the bottom of the bot is empty.
+GEN_DIR        = 180;                  // degrees from +z, measured like a station
+function crank_xz() = [GEN_A * sin(GEN_DIR), CAR_Z + GEN_A * cos(GEN_DIR)];
+
+// ------------------------------------------------------------- the mast -----
+
+// ------------------------------------------------- the printed magazine ----
+//
+// [D] The magazine is one printed part, not an assembly: two end discs joined
+// by the pen sleeves themselves, a central hub and four webs. Printed standing
+// on its axis, every bore comes out round and nothing needs support.
+//
+// The discs are built up from features rather than cut out of a solid one. A
+// full disc of PLATE_R would be 37 cm3 each and the bot would carry 90 g of
+// nothing - the magazine hangs 76 mm below the pulley axes, where mass is
+// expensive.
+HUB_OD         = 12.0;    // between the discs, where there is room
+// Behind the rear disc the hub has to pass through the Geneva wheel, whose
+// slots bottom out at GEN_A - GEN_R = 4,56 from the axis. Hence the step.
+HUB_STUB_OD    =  7.0;
+HUB_BORE       =  5.4;    // MAST_OD + 0,4 running clearance
+RIM_W          =  6.0;    // radial width of the rear disc's roller track
+ARM_W          =  9.0;    // hub to sleeve, in each disc; also carries a magnet
+WEB_T          =  2.0;    // the four webs that stiffen the cage
+CHAMFER        =  0.6;
+
+// ------------------------------------------------- the return spring ------
+//
+// [D] One per pen, between the rear disc and the collar: it is what pulls a
+// pen back when the plunger lets go, and it is the only thing holding the
+// three idle pens off the wall.
+//
+// It sits round the SLEEVE BOSS, not round the pen, and that is not a detail.
+// A spring whose bore clears a 10 mm shaft needs De >= 12 with Di >= 10,8,
+// so d <= 0,6 - and no stock range carries that. Sodemann's De 12,19 family
+// starts at d = 1,70 (Di 8,79) and runs 8,5 to 31,6 N/mm where 0,17 is
+// wanted: two orders of magnitude out, and it would not even pass over the
+// pen. Round the boss, De 20 with d 1,0 gives 0,165 N/mm from an ordinary
+// catalogue size, concentric with the pen and guided by the boss itself.
+// Working lengths: 11,5 mm drawing, 18,5 mm retracted - see PLAN.md 7.4.
+RET_DE         = 20.4;    // [S] catalogue De 20,32 (0,800") plus tolerance
+RET_DI         = 17.6;
+RET_L0         = 21.0;
+RET_RATE       =  0.165;  // N/mm; 1,57 N drawing, 0,41 N retracted
+RET_SOLID      =  9.0;    // n * d, 9 coils of 1,0 mm
+RET_SEAT_D     = 22.0;    // flange on the rear sleeve boss, the spring's seat
+RET_SEAT_T     =  2.0;
+RET_LIP        =  1.0;    // depth of the seat turned into the collar's face
+// [D] The sleeve boss carries on behind the rear disc as a spigot this long,
+// so the spring is guided over its whole travel and cannot buckle off the
+// seat. It lengthens the pen's rear guide at the same time, for nothing.
+RET_GUIDE      =  6.0;
+
+// [D] One magnet per station in the rear disc's back face, one of them turned
+// over so the firmware can tell station 0 from the rest. At radius 25 the
+// pocket would leave 0,8 mm to the sleeve boss; 22 keeps it on the arm with
+// 2 mm of wall on either side.
+MAGNET_D       =  5.0;
+MAGNET_H       =  3.0;
+MAGNET_R       = 22.0;
+
+MAST_OD        = 5.0;     // [D] steel tube, servo lead runs inside
+MAST_ID        = 3.0;
+MAST_Y0        = 0.0;     // rooted in the front shell
+MAST_Y1        = 86.5;    // through the bracket's clamp, which sits behind it
+
+// [D] Depths behind the magazine, in order: the Geneva wheel shares its plane
+// with the crank's locking boss, the crank's arm plate lies behind both, and
+// the servo is screwed to a plate behind that with its horn on the arm.
+CRANK_ARM_Y    = GEN_Y + GEN_W + GEN_GAP;      // 63,0
+SERVO_PLATE_Y  = CRANK_ARM_Y + GEN_W;          // 69,0
+SERVO_PLATE_T  =  3.5;
+HALL_Y         = 50.0;    // 1,5 mm in front of the magnets' faces
+HALL_ANGLE     = 90.0;    // clear of the crank, which hangs straight below
+HUB_WALL       = 1.0;     // [D] printed bore straight on the tube
+
+// [D] The rollers run on the rim of the rear plate, not on its face: a roller
+// lying on the face would reach inwards over the pen shafts. On the rim they
+// are outside PLATE_R by their own radius, which the shell has room for -
+// the rear plate is already behind the belts, where width is free.
+ROLLER_N       = 3;       // 623ZZ
+ROLLER_R       = 5.0;     // flange radius
+ROLLER_AT      = PLATE_R + ROLLER_R;   // axis distance from the magazine axis
+ROLLER_ANGLES  = [45, 165, 285];       // clear of the stations
+
+// [D] The bracket mounts in FRONT of the rim, not behind it. Behind it is
+// where the collars travel - r 23,5 to 48,5 at y 60 to 74 - and a bracket
+// reaching back to 53,5 put its post 0,8 mm inside that sweep. Pulled to the
+// front the bracket ends at the rim's back face and the whole depth behind
+// the magazine belongs to the collars and the plunger.
+ROLLER_Y0      = 37.5;    // the foot plane the shell has to provide
+ROLLER_Y1      = PLATE_REAR_Y + PLATE_T + 0.5;   // rearmost of the bracket
+
+// --------------------------------------------------------- the chassis -----
+//
+// [D] There is no clamshell. Everything hangs off one plate in the x/z plane
+// right at the front, and that works because the depth band y = 0 to 6 is the
+// only one that is free across the whole width: the belts near the bot are at
+// y > 35, the pulleys start at 27, the motors at 50. So the chassis may be as
+// wide as Mural's shell without ever meeting a belt, which no plate further
+// back could be.
+//
+// Depth budget at the front, and it is the tightest part of the whole bot:
+//     0 .. 2   the three pads that slide on the wall
+//     2 .. 5   the chassis plate
+//     5 .. 6   clearance
+//     6 ..     the magazine's front disc
+PAD_H          =  2.0;
+CHASSIS_Y      =  2.0;    // front face of the plate
+CHASSIS_T      =  3.0;
+CHASSIS_R_LOW  = 50.0;    // the lobe round the magazine; carries the roller posts
+CHASSIS_X_MID  = 48.0;    // the body between magazine and motors
+CHASSIS_X_WING = 66.0;    // out to the motors' mounting holes
+CHASSIS_TOP    = 88.0;
+CHASSIS_SPOKE  = 10.0;    // width of the four arms in the lobe
+CHASSIS_RIM    =  7.0;    // radial width of the lobe's rim
+PEN_HOLE_D     = 13.0;    // the working pen, with room for the station's play
+
+// [D] Wall pads: three of them, so the bot cannot rock. Two low and wide
+// apart, one at the top, all clear of the pen and of the belts.
+PAD_AT = [[-38, -118], [38, -118], [0, 80]];
+PAD_D  = 10.0;
+
+// --------------------------------------------------------- the board -------
+//
+// [D] Both KiCad projects exist; the 85 x 60 is the default here because it
+// fits above the motors inside the belt corridor and keeps the bot 20 mm
+// shorter than the 80 x 80 would. Hole positions read from the boards.
+BOARD_85  = [85.0, 60.0,  3.5, 2.2];   // w, h, inset of the holes, hole dia
+BOARD_80  = [80.0, 80.0,  5.0, 3.2];
+BOARD     = BOARD_85;
+BOARD_Z0  = 25.0;         // bottom edge, just above the motors
+BOARD_STANDOFF = 6.0;     // chassis back face to the board
+
+function board_w()    = BOARD[0];
+function board_h()    = BOARD[1];
+function board_inset()= BOARD[2];
+function board_hole() = BOARD[3];
+function board_y()    = CHASSIS_Y + CHASSIS_T + BOARD_STANDOFF;
+function board_holes() = [for (sx = [-1, 1], sz = [0, 1])
+    [sx * (board_w() / 2 - board_inset()),
+     BOARD_Z0 + (sz ? board_h() - board_inset() : board_inset())]];
+
+// --------------------------------------------------------------- servos -----
+
+// ---------------------------------------------------------- the collar -----
+//
+// [D] One per pen, clamped on it with a grub screw, living behind the rear
+// disc for good. It sets how far the tip stands out, which is how a 90 and a
+// 130 mm pen end up level, it carries the return spring's seat, and it is
+// what the plunger pushes. A pen is changed by pulling it out backwards with
+// its collar on it; nothing is loosened and no length is re-set.
+//
+// 24, not 18: the return spring's seat is an annulus of De 20,4 round the pen,
+// so the face has to reach r 12 to carry it with a lip. The sweep that costs
+// is r 48,5, which the motors clear by 11,7 mm and the plunger rail by 2.
+COLLAR_OD      = 24.0;
+COLLAR_ID      = 10.0;    // clamps the pen; split, with an M3 grub screw
+COLLAR_W       =  7.0;
+// [D] 60, not 50,5: the return spring needs 11,5 mm of gap at the drawing
+// position to stay off its own block length, and the collar has to clear the
+// roller brackets, which now mount in front of the rim.
+COLLAR_Y       = 60.0;
+
+// --------------------------------------------------------- the plunger -----
+//
+// [D] What presses the working pen on the wall. It moves along y and nothing
+// else, and that is the whole reason it works where a lever did not.
+//
+// The ring the pen shafts sweep, r = 31 to 42, is forbidden to anything fixed
+// at every angle AND every depth, because a 130 mm tail is in it all the way
+// back. A lever reaching in to the pen must therefore swing out of that ring
+// before the magazine may index, which is what made it swing about z and put
+// its servo either into the right motor or into the core. An axial plunger
+// never enters the ring at all: it touches the collar's rear face in the band
+// r 43 to 47,5, which is outside the shafts and still on the collar, and it
+// gets out of the way by pulling straight back behind the collars.
+//
+// Force comes from a spring, not from the servo (PLAN.md 7.4):
+//   zeichnen  - the spring pulls the carrier forward, the pen stops on the
+//               wall, the servo pin idles in the slot's lost motion. The pen
+//               force is the spring's, so it does not depend on the standoff
+//               and the servo holds nothing for the whole job.
+//   frei      - the servo pulls the carrier back past the retracted collars,
+//               and the magazine may index. Peak servo load is the spring at
+//               full stretch, 6,6 N on a 6,5 mm crank = 43 N*mm, a quarter of
+//               an MG90S.
+// Index friction is zero: when the carrier is back, nothing fixed touches any
+// collar. That is the number that killed the cam ring - four collars sliding
+// on a fixed land cost 223 to 574 N*mm at the crank against the FS90R's 147.
+PLU_ANGLE      =  0.0;    // station 0's angle, straight up from the magazine
+
+// [D] The guide radius is set by a moment, not by packaging. The pad can only
+// touch the collar between r 43 and 47,5, so its resultant is 8,75 mm off the
+// pen's axis and the same distance off the carrier's own guide. Every mm of
+// that offset turns into side load on the guide and into friction that comes
+// straight off the pen force, which is the one force that has to be known.
+// At PLU_R 56 the offset was 10,75 mm and the guide ate 15 % of the spring;
+// pulled in to 54 it eats 11 %, and 54 is as close as it goes: the rail's
+// inner face then clears the collars' swept ring by 1,5 mm, with 1 mm of
+// wall left under the rod. 53 would give 0,5 mm of clearance, which is not a
+// clearance for two printed parts that pass each other four times a turn.
+// The carrier is 32 mm long for the same reason: the shorter it is, the
+// harder that moment presses on the rod.
+PLU_R          = 54.0;    // the guide rod's axis, radius from magazine axis
+PLU_RINNER     = 50.0;    // the rail's innermost face; collar sweep is 48,5
+// 20, not 16: the spring runs above the rod at zug_z() = 8,25 and is De 6,
+// so the outer web's underside has to stand clear of r 65,25.
+PLU_RAIL_H     = 20.0;    // radial, r 50 to 70
+PLU_RAIL_W     = 24.0;    // tangential; the channel inside it is 18 wide
+PLU_ROD_D      =  6.0;    // steel rod, the carrier's only sliding pair
+PLU_WALL       =  3.0;    // the rail's walls and web
+PLU_FOOT_T     =  4.0;    // the foot's thickness, along the rail
+PLU_CARRIER_L  = 32.0;
+// [D] The rail's foot stands on two bosses rather than flat on the plate: a
+// 3 mm plate is too thin to take an M3 heat-set insert, and a bolt head on
+// the front face would rub on the wall the bot slides along.
+PLU_FOOT_LIFT  =  4.0;
+PLU_FOOT_PITCH = 16.0;
+PLU_RAIL_Y0    = CHASSIS_Y + CHASSIS_T + PLU_FOOT_LIFT;
+PLU_RAIL_Y1    = 118.0;
+// The pad is a flat plate hanging from the carrier through the channel's open
+// inner side, so it is as wide as the carrier and no wider - an annular
+// sector of the same radial span would be 24,8 mm across at its outer edge
+// and could not pass between the rail's walls. Only the part inside
+// collar_sweep() ever touches anything.
+PLU_PAD_R0     = 43.0;
+PLU_PAD_R1     = PLU_RINNER;
+PLU_PAD_T      =  3.0;
+PLU_CAR_HALF   =  8.6;    // the carrier fills the channel: that is what
+                          //   stops it turning on its rod
+PLU_FLOAT      =  2.0;    // [D] how far forward of nominal the pad may travel
+PLU_CLEAR      =  3.0;    // [D] gap behind a retracted collar when pulled back
+PLU_CRANK      =  6.5;    // servo crank; stroke is twice this
+PLU_SLOT_LOST  =  3.0;    // lost motion in the slot, so the spring sets force
+// [D] 97, not 92: the MG90S hangs off the rail's side with its body reaching
+// 21,25 mm forward of its own axis, and at 92 that corner stood 1,4 mm inside
+// the right motor's rear face at y = 72,15. 97 clears it by 3,6.
+PLU_SERVO_Y    = 97.0;    // MG90S on the rail's side, output axis along x
+PLU_PIN_D      =  3.0;    // the crank pin that runs in the carrier's slot
+
+// The pad's two end positions, and the stroke that follows from them.
+function plu_y_draw()  = COLLAR_Y + COLLAR_W;              // 67,0
+function plu_y_free()  = COLLAR_Y + PEN_LIFT + COLLAR_W + PLU_CLEAR;  // 77,0
+function plu_stroke()  = plu_y_free() - plu_y_draw();      // 10,0
+// Where the carrier's body and its spring lug sit, in either state.
+function plu_car_y(free = false) = plu_y_draw() + (free ? plu_stroke() : 0);
+function plu_lug_y(free = false) = plu_car_y(free);
+// Where the slot sits in the carrier. Its REAR wall is what the pin pushes
+// against when retracting, so it is placed from the free state; drawing, the
+// pin then stands PLU_SLOT_LOST clear of that wall and the springs, not the
+// servo, decide where the carrier comes to rest.
+function plu_slot_x0() =
+    PLU_SERVO_Y + PLU_CRANK - plu_y_free() - PLU_SLOT_LOST - PLU_PIN_D;
+
+// [D] Tension, not compression, and hooked forward along the rail instead of
+// standing behind the carrier. A compression spring soft enough to hold 4,9 N
+// with only 2,5 N of rise over the stroke needs ~48 mm of free length BEHIND
+// the carrier's rearmost position, which would put structure at y = 160.
+// Hooked forward it lies in the span the carrier travels through and costs no
+// depth at all. Extension is 17,5 mm drawing and 27,5 free, 55 % of L0.
+// [D] One tension spring, pulling FORWARD along the rail, ABOVE the rod.
+// Three things fall out of that:
+//   - A spring soft enough to hold 4,7 N with only 4,2 N of rise over the
+//     stroke needs 4,7/R = 22 mm of deflection whatever its form. Standing
+//     behind the carrier that is 22 mm of depth plus its block length, which
+//     would put structure at y = 150 - the number this bot exists to avoid.
+//     Lying along the rail it costs nothing: the carrier travels that span.
+//   - Above the rod by exactly the amount the pad hangs below it, so the two
+//     couples cancel. That is the whole reason it is ONE spring on the centre
+//     plane and not two beside it: beside the rod they would have to live
+//     outside the side walls, and the walls are what stop the carrier
+//     turning. Above it, the guide carries almost no side load at all.
+//   - Tension, so no hook has to clear the rod.
+ZUG_DE         =  6.0;
+ZUG_L0         = 41.0;
+ZUG_RATE       =  0.370;  // N/mm; set so the pen lands on 2 N
+ZUG_F0         =  0.50;   // initial tension
+// [D] The anchor sits as far forward as the foot allows and the carrier's
+// hook at its FRONT face, so the spring never passes through the carrier and
+// the span is as long as it can be. A long span is what lets the rate be
+// low, and a low rate is what keeps the pen force from moving when the bot
+// stands a millimetre further off the wall.
+ZUG_ANCHOR_Y   = 16.0;
+// [D] The radial offset that cancels the pad's. Set equal to it below, so
+// changing one moves the other and the cancellation cannot rot.
+function zug_z() = PLU_R - pad_centroid_r();
+function zug_ext(free = false) = plu_lug_y(free) - ZUG_ANCHOR_Y - ZUG_L0;
+function zug_force(free = false) = ZUG_F0 + ZUG_RATE * zug_ext(free);
+
+// ---------------------------------------------------- the force chain -----
+//
+// What the springs give and what is left on the paper. Friction is the whole
+// difference, and both lots of it come from the same thing: the pad can only
+// reach the collar outside r 43, so it pushes 8,17 mm off the carrier's rod
+// and 9,33 mm off the pen's own axis. Each offset turns into a couple, the
+// couple into side load, the side load into friction.
+//
+// MU is printed ABS on a ground steel rod and on a pen's barrel. 0,30 is the
+// middle of what the literature gives for ABS on steel (0,25 to 0,35); on
+// ABS it would be 0,35 to 0,45, which is why the rod is steel and not a
+// printed way. Treat the result as an estimate to be checked with a scale,
+// not as a specification.
+MU             = 0.30;
+function pad_centroid_r() = (PLU_PAD_R0 + min(PLU_PAD_R1, collar_sweep())) / 2;
+// Carrier on its rod. The spring's pull and the pad's push are meant to
+// cancel about the rod, so what is left is however far the two lines of
+// action really are from where they are drawn. PLU_ALIGN_ERR is that: a
+// guess, and the honest reason this number is not zero.
+PLU_ALIGN_ERR  =  1.5;
+function carrier_loss() = 2 * MU * PLU_ALIGN_ERR / PLU_CARRIER_L;
+// the pen in its two guides, front disc's face to the rear spigot's end
+function pen_span()     = (PLATE_REAR_Y + PLATE_T + RET_GUIDE) - PLATE_FRONT_Y;
+function pen_loss()     = 2 * MU * (pad_centroid_r() - CAR_R) / pen_span();
+function ret_force()    = RET_RATE * (RET_L0 - ret_gap_draw());
+function pad_force()    = zug_force(false) / (1 + carrier_loss());
+function pen_force()    = pad_force() * (1 - pen_loss()) - ret_force();
+
+// [D] The target. pen_force() above is what the drawing actually gives; the
+// two are compared in the report, and if they drift apart it is ZUG_RATE
+// that moves, not this.
+PEN_FORCE      =  2.0;    // [D] target on the paper: spring minus return spring
+
+FS90R          = [23.2, 12.5, 29.0];  // L x W x H, output axis along H
+FS90R_SHAFT_X  = 5.7;                 // from the body's centre to the output axis
+FS90R_TABS     = 32.25;               // [S] over the mounting tabs
+MG90S          = [22.8, 12.2, 28.5];
+MG90S_SHAFT_X  = 5.5;
+MG90S_TABS     = 32.50;               // [S]; the tabs are what a check must use
+
+CRANK_RPM      = 35;      // [D] the wheel's peak acceleration goes with omega^2
+
+// --------------------------------------------------------------- checks -----
+
+STRICT         = true;    // assert instead of only reporting
+CHECK_STEP     = 2;       // degrees between samples of the magazine's rotation
+MARGIN         = 1.0;     // [D] every clearance below is wanted on top of this
+
+// Signed distance from a point to an axis-aligned box in the x/z plane:
+// negative inside, positive outside.
+function box_sd(p, c, h) =
+    let(dx = abs(p[0] - c[0]) - h[0], dz = abs(p[1] - c[1]) - h[1])
+    (dx > 0 || dz > 0) ? norm([max(dx, 0), max(dz, 0)]) : max(dx, dz);
+
+MOTOR_C = [[-AXIS_DX / 2, 0], [AXIS_DX / 2, 0]];
+MOTOR_H = [MOTOR_BODY / 2, MOTOR_BODY / 2];
+PEN_OR  = PEN_D / 2 + PEN_CL;         // outer radius of a pen shaft with slack
+
+// The pens pass through the motors' depth, so the whole swept circle counts,
+// not just the four stations.
+function sweep_vs_motors(radius = PEN_OR) =
+    min([for (a = [0 : CHECK_STEP : 360 - CHECK_STEP])
+            let(p = [CAR_R * sin(a), CAR_Z + CAR_R * cos(a)])
+            min(box_sd(p, MOTOR_C[0], MOTOR_H), box_sd(p, MOTOR_C[1], MOTOR_H))
+        ]) - radius;
+
+function crank_reach()  = GEN_A + GEN_CRANK + GEN_PIN_D / 2 + GEN_RIM;
+// The servo lies along +x with its output on the crank, so its far bottom
+// corner is the point of the whole core group that reaches out furthest.
+function servo_reach()  = norm([FS90R_SHAFT_X + FS90R[0] / 2,
+                                GEN_A + FS90R[1] / 2]);
+// How much room the core has before the pen shafts start.
+function core_free()    = CAR_R - PEN_OR;
+function collar_sweep() = CAR_R + COLLAR_OD / 2;
+// The return spring's working lengths, from the rear disc to the collar.
+function ret_gap_draw() = COLLAR_Y - (PLATE_REAR_Y + PLATE_T);
+function ret_gap_free() = ret_gap_draw() + PEN_LIFT;
+function slot_bottom()  = GEN_A - GEN_R;
+function hub_outer()    = MAST_OD / 2 + HUB_WALL;
+
+CHECKS = [
+    ["Stiftkreis frei an den Motoren vorbei", sweep_vs_motors(),              MARGIN],
+    ["Kurbel bleibt im Kern",                 core_free() - crank_reach(),    MARGIN],
+    ["Servo bleibt im Kern",                  core_free() - servo_reach(),    MARGIN],
+    ["Magnet bleibt auf dem Arm",             (ARM_W - MAGNET_D) / 2,         1.5],
+    ["Magnet frei von der Huelse",            (CAR_R - RET_SEAT_D / 2) - (MAGNET_R + MAGNET_D / 2), MARGIN],
+    ["Schlitzgrund frei von der Nabe",        slot_bottom() - hub_outer(),    0.5],
+    ["Teller im Gurtkorridor",                CORRIDOR_X - PLATE_R,           0.5],
+    ["Rueckteller vor den Motoren",           MOTOR_FACE_Y - (PLATE_REAR_Y + PLATE_T), MARGIN],
+    ["Tellerrand ausserhalb der Schaefte",    PLATE_R - (CAR_R + PEN_OR),     MARGIN],
+    ["Laufrollen hinter der Riemenebene",     PLATE_REAR_Y - BELT_Y,          MARGIN],
+    ["Laufrollen im Gehaeuse",                SHELL_W / 2 - (ROLLER_AT + ROLLER_R), MARGIN],
+    ["Indexantrieb hinter dem Rueckteller",   (GEN_Y - GEN_W - GEN_GAP) - (PLATE_REAR_Y + PLATE_T), MARGIN],
+    ["Buende frei an den Motoren vorbei",     sweep_vs_motors(COLLAR_OD / 2), MARGIN],
+    ["Buende frei voneinander",               CAR_R * sqrt(2) - COLLAR_OD,    MARGIN],
+    ["Buende hinter den Laufrollenboecken",   COLLAR_Y - ROLLER_Y1,           MARGIN],
+    // the plunger: the whole mechanism in five clearances
+    ["Stoesselpad ausserhalb der Schaftbahn", PLU_PAD_R0 - (CAR_R + PEN_OR),  MARGIN],
+    ["Stoesselpad trifft den Bund",           min(PLU_PAD_R1, collar_sweep()) - PLU_PAD_R0, 3],
+    ["Stoesselschiene ausserhalb der Bundbahn", PLU_RINNER - collar_sweep(),  1.5],
+    ["Stoesselstange ausserhalb der Bundbahn", (PLU_R - PLU_ROD_D / 2) - collar_sweep(), 1.5],
+    ["Stoesselschiene frei an den Motoren vorbei",
+                                              (AXIS_DX / 2 - MOTOR_BODY / 2) - PLU_RAIL_W / 2, MARGIN],
+    ["Servohub deckt den Stoesselweg",        2 * PLU_CRANK - plu_stroke(),   0.5],
+    ["Schlitz liegt im Schlitten",            PLU_CARRIER_L - (plu_slot_x0() + PLU_SLOT_LOST + PLU_PIN_D), 3],
+    // The tabs, not the body: they stand 4,85 mm proud of it at each end, and
+    // it is a tab corner that comes closest to the motor.
+    ["Stoesselservo frei vom rechten Motor",
+        PLU_SERVO_Y - (MG90S_TABS / 2 + MG90S_SHAFT_X) - (MOTOR_FACE_Y + MOTOR_LEN), MARGIN],
+    ["Schiene reicht hinter den Schlitten",   PLU_RAIL_Y1 - (plu_car_y(true) + PLU_CARRIER_L), 2],
+    ["Zugfeder bleibt unter 60 % Dehnung",    0.6 * ZUG_L0 - zug_ext(true),   0],
+    ["Zugfeder noch gespannt beim Zeichnen",  zug_ext(false),                 5],
+    // The spring runs above the rod, under the web, in front of the carrier.
+    // Both of these were found by rendering, not by reading the drawing.
+    ["Zugfeder frei unter dem Steg",
+        (PLU_RINNER - PLU_R + PLU_RAIL_H - PLU_WALL) - (zug_z() + ZUG_DE / 2), 0.75],
+    ["Zugfederanker hinter dem Fuss",
+        ZUG_ANCHOR_Y - (PLU_RAIL_Y0 + PLU_FOOT_T),                             0.5],
+    // the return spring, which only works if it fits its own gap
+    ["Rueckholfeder frei von der Blocklaenge", ret_gap_draw() - RET_SOLID,    1.0],
+    ["Rueckholfeder bleibt vorgespannt",      RET_L0 - ret_gap_free(),        1.0],
+    ["Federsitz auf dem Bund",                COLLAR_OD / 2 - RET_DE / 2,     1.0],
+    ["Federsitz frei von der Stiftbohrung",   RET_DI / 2 - PEN_FIT / 2,       1.0],
+    ["Pulleynabe greift auf die Welle",       (BELT_Y - PULLEY_FRONT + PULLEY_HUB_L) - SHAFT_TIP_Y, 3],
+    // the pulley and the plates share a depth, so this one is radial
+    ["Pulley frei vom Teller",                norm([AXIS_DX / 2, -CAR_Z]) - PLATE_R - PULLEY_HUB_D / 2, MARGIN],
+    ["Stift laenger als die Fuehrung",        PEN_LEN_SHORT - (PLATE_REAR_Y + PLATE_T), 10],
+    // the chassis, in the 6 mm it has to live in
+    ["Chassis vor dem Fronttteller",          PLATE_FRONT_Y - (CHASSIS_Y + CHASSIS_T), 0.5],
+    ["Chassis hinter der Wandebene",          CHASSIS_Y - PAD_H,                       0],
+    ["Zurueckgezogene Spitze frei vom Chassis", PEN_LIFT - (CHASSIS_Y + CHASSIS_T),    1.5],
+    ["Chassislobe umschliesst die Rollen",    CHASSIS_R_LOW - ROLLER_AT,               0.5],
+    ["Platine im Gurtkorridor",               CORRIDOR_X - board_w() / 2,              1],
+    ["Platine ueber den Motoren",             BOARD_Z0 - MOTOR_BODY / 2,               2],
+];
+
+// A row is [name, actual, required, open?]. `open` marks a clearance whose
+// part has not been designed yet: it is reported and never asserted, so an
+// unfinished corner of the model cannot quietly pass as solved, and cannot
+// stop the rest of it rendering either.
+function r2(x) = round(x * 100) / 100;
+
+module report() {
+    echo(str("--- Scribbler Stiftwechsler, PEN_DROP = ", PEN_DROP,
+             " mm, CAR_R = ", CAR_R, " mm ---"));
+    echo(str("  Kraefte: Zugfedern ", r2(zug_force(false)), " N zeichnend / ",
+             r2(zug_force(true)), " N frei, Servo ",
+             r2(zug_force(true) * PLU_CRANK), " N*mm (",
+             round(100 * zug_force(true) * PLU_CRANK / (1.8 * 98.0665)),
+             " % MG90S)"));
+    echo(str("  Kraefte: Pad ", r2(pad_force()), " N, Rueckholfeder ",
+             r2(ret_force()), " N, auf dem Papier ", r2(pen_force()),
+             " N (Ziel ", PEN_FORCE, ")"));
+    for (c = CHECKS)
+        echo(str(c[1] >= c[2] ? "  OK    " : (c[3] ? "  OFFEN " : "  FAIL  "),
+                 c[0], ": ", round(c[1] * 100) / 100, " mm (gefordert ", c[2], ")"));
+    if (STRICT)
+        for (c = CHECKS)
+            assert(c[3] || c[1] >= c[2],
+                   str(c[0], ": nur ", round(c[1] * 100) / 100,
+                       " mm, gefordert ", c[2], " mm"));
+}
+
+function failed() = [for (c = CHECKS) if (!c[3] && c[1] < c[2]) c[0]];
+function open_points() = [for (c = CHECKS) if (c[3] && c[1] < c[2]) c[0]];

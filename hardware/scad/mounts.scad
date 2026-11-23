@@ -1,0 +1,121 @@
+/**
+ * mounts
+ * The small printed parts that are not part of the magazine, the core or the
+ * plunger: the collar that clamps to each pen, and the bracket that holds one
+ * of the three rollers against the rear disc's rim.
+ *
+ * What it is not: the shell. The roller bracket's foot is drawn as a flat with
+ * two M3 holes on a stated plane, which is the interface the shell has to
+ * provide; it is not a guess at what the shell looks like.
+ *
+ * @author   Franz Kugler / franz _AT_ franz _MINUS_ kugler _DOT_ de
+ * @version  1.1
+ * @created  22.11.2026
+ * @updated  22.11.2026
+ */
+
+include <scribbler_config.scad>
+
+$fa = 2; $fs = 0.4;
+
+M3      = 3.2;
+GRUB    = 3.0;          // tapped in plastic, so nominal
+
+// ------------------------------------------------------------- collar -----
+//
+// Clamped on the pen with a grub screw, behind the rear disc. It sets how far
+// the tip stands out, which is how a 90 and a 130 mm pen end up level; it
+// carries the return spring's seat; it is what the plunger pushes; and it
+// stays on the pen when the pen is pulled out backwards, so changing a pen
+// re-sets nothing.
+//
+// Local frame, which is also the print orientation: bore on +z, z = 0 the
+// FRONT face (the spring's side). +x is radially outward in the bot, +y is
+// tangential - and the grub screw's boss points along +y for a reason. A boss
+// pointing outwards or inwards would put the collar's swept ring at r 52 or
+// reach into the core where the Geneva is; tangential, its far corners stay
+// at r 44,3, inside the collar's own sweep.
+
+module pen_collar_part(od = COLLAR_OD, id = COLLAR_ID, w = COLLAR_W) {
+    difference() {
+        union() {
+            cylinder(d = od, h = w);
+            // the boss the grub screw is tapped into
+            translate([-5, 0, 0]) cube([10, od / 2 + 3.5, w]);
+        }
+        translate([0, 0, -1]) cylinder(d = id, h = w + 2);
+        // the slit, from the bore out through the boss
+        translate([-0.7, 0, -1]) cube([1.4, od, w + 2]);
+        // the screw, across the slit
+        translate([-10, od / 2 + 1.5, w / 2]) rotate([0, 90, 0])
+            cylinder(d = GRUB, h = 20);
+        // the return spring's seat: a counterbore that keeps the spring from
+        // walking off the face. Wall left outside it is 1,4 mm.
+        translate([0, 0, -0.01]) cylinder(d = RET_DE + 0.8, h = RET_LIP);
+    }
+}
+
+/** The band of the collar's REAR face the plunger may touch: outside the pen
+ *  shafts' swept ring, inside the collar. Radii are from the magazine axis. */
+function collar_pad_band() = [PLU_PAD_R0, min(PLU_PAD_R1, collar_sweep())];
+
+// ------------------------------------------------------------ roller ------
+//
+// One of three. The bearing runs on the rim of the rear disc at ROLLER_AT,
+// taking the Geneva's reaction so the mast only has to locate the magazine.
+//
+// The foot is IN FRONT of the rim, at ROLLER_Y0, and the post reaches
+// backwards to the bearing. Mounted the other way round - foot behind, which
+// is how this part started - the post sat at y 49,5 to 53,5 and radius 44,7,
+// which is 0,8 mm inside the band the collars sweep through at y 60 to 74.
+// Pulled to the front, the bracket ends at the rim's back face and the whole
+// depth behind the magazine belongs to the collars and the plunger.
+//
+// Local frame: foot in the x/y plane at z = 0, post along +z, which maps onto
+// the bot's +y. The two M3 holes lie on a line tangential to the track.
+
+FOOT_T   = 4.0;
+FOOT_W   = 26.0;
+FOOT_L   = 14.0;
+FOOT_PITCH = 18.0;      // between the two M3 holes
+PIN_D    = 3.0;         // the 623ZZ runs on a 3 mm shaft
+BOSS_D   = 9.0;
+STANDOFF = 6.0;         // foot plane to the bearing's near face
+
+function roller_pin_z() = PLATE_REAR_Y + PLATE_T + 0.5 - ROLLER_Y0;   // 11,0
+
+module roller_bracket() {
+    difference() {
+        union() {
+            translate([-FOOT_W / 2, -FOOT_L / 2, 0]) cube([FOOT_W, FOOT_L, FOOT_T]);
+            // the post that carries the pin, braced back to the foot. It ends
+            // where the bearing begins, so the bearing lands on the rim.
+            cylinder(d = BOSS_D, h = STANDOFF);
+            hull() {
+                translate([-BOSS_D / 2, -FOOT_L / 2, 0]) cube([BOSS_D, 2, FOOT_T + 1]);
+                cylinder(d = BOSS_D, h = STANDOFF - 1);
+            }
+        }
+        translate([0, 0, FOOT_T]) cylinder(d = PIN_D + 0.1, h = roller_pin_z());
+        // Through-holes only. A captive nut here would sit in a trap open at
+        // the top and fall out during assembly; the shell takes heat-set M3
+        // inserts instead, which it needs anyway.
+        for (sx = [-1, 1])
+            translate([sx * FOOT_PITCH / 2, 0, -1]) cylinder(d = M3, h = FOOT_T + 2);
+    }
+}
+
+/** Where each bracket's foot plane sits, for the shell to pick up. */
+function roller_foot_xz(i) =
+    let(a = ROLLER_ANGLES[i])
+    [ROLLER_AT * sin(a), CAR_Z + ROLLER_AT * cos(a)];
+function roller_foot_y() = ROLLER_Y0;
+
+// openscad -o collar.stl --export-format binstl -D PART=\"collar\" mounts.scad
+PART = "collar";
+if (PART == "collar") pen_collar_part();
+else if (PART == "roller") roller_bracket();
+else if (PART == "both") {
+    pen_collar_part();
+    translate([40, 0, 0]) roller_bracket();
+}
