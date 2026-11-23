@@ -588,9 +588,11 @@ function pad_to_post() =
 //
 // What this supersedes: the two rectangular KiCad projects, 85 x 60 and
 // 80 x 80. Neither is ordered. Re-laying the board out is PLAN 7.8.
-BOARD_W        = 120.0;   // [D] overall width. The chassis is 132 wide, so
-                          //   the board never sets the bot's silhouette; it
-                          //   could grow to 132 for free if copper runs short.
+BOARD_W        = 132.0;   // [D] out to the chassis's own width, which is
+                          //   where CHASSIS_X_WING already is - so the board
+                          //   still does not set the bot's silhouette, and
+                          //   the last 12 mm of it are free in every sense
+                          //   except the 1 296 mm2 of order area they cost.
 BOARD_UP       =  44.0;   // [D] top edge above the magazine axis. Under the
                           //   motors (z -21) and under the plunger rail
                           //   (r 50), so the edge needs no notch for either.
@@ -905,6 +907,10 @@ function collar_sweep() = CAR_R + COLLAR_OD / 2;
 // The return spring's working lengths, from the rear disc to the collar.
 function ret_gap_draw() = COLLAR_Y - (PLATE_REAR_Y + PLATE_T);
 function ret_gap_free() = ret_gap_draw() + PEN_LIFT;
+// How far back the return spring actually pushes a pen if nothing stops it:
+// it runs out of push at its own free length, not at PEN_LIFT. Today those
+// are 9,5 and 7,0 mm, and the 2,5 between them is an undesigned part.
+function ret_free_lift() = RET_L0 - ret_gap_draw();
 // How close to the wheel's axis the pin gets: it is nearest on the line of
 // centres, so a - r. a - R is the same number only at n = 4 (the third hidden
 // four), and it was the one row that failed when PEN_COUNT was turned up.
@@ -973,6 +979,14 @@ CHECKS = [
     // the return spring, which only works if it fits its own gap
     ["Rueckholfeder frei von der Blocklaenge", ret_gap_draw() - RET_SOLID,    1.0],
     ["Rueckholfeder bleibt vorgespannt",      RET_L0 - ret_gap_free(),        1.0],
+    // OFFEN. The row above says the spring still has 0,41 N at PEN_LIFT, and
+    // that is only true if something holds the pen there. Nothing does: the
+    // spring pushes a pen backwards and stops pushing at its own free length,
+    // 2,5 mm further back, where the rear guide ring has left its spigot and
+    // the plunger's standoff is 0,5 mm instead of 3. The part that closes it
+    // is a back stop for the collars - PLAN.md 7.11 has the three ways and
+    // what each costs the index drive. Until one is drawn this is open.
+    ["Stifte hinten angeschlagen",            PEN_LIFT - ret_free_lift(),     0, true],
     ["Federsitz auf dem Bund",                COLLAR_OD / 2 - RET_DE / 2,     1.0],
     ["Federsitz frei von der Stiftbohrung",   RET_DI / 2 - SLEEVE_BORE / 2,       1.0],
     ["Pulleynabe greift auf die Welle",       (BELT_Y - PULLEY_FRONT + PULLEY_HUB_L) - SHAFT_TIP_Y, 3],
@@ -1068,9 +1082,9 @@ module report() {
              round(belt_wrap(BELT_ALPHA_MAX)), " Grad, also ",
              r2(belt_wrap(BELT_ALPHA_MIN) / 360 * PULLEY_TEETH), " bis ",
              r2(belt_wrap(BELT_ALPHA_MAX) / 360 * PULLEY_TEETH),
-             " von 16 Zaehnen (ohne Lager ",
-             r2(belt_wrap_bare(BELT_ALPHA_MAX) / 360 * 16), " bis ",
-             r2(belt_wrap_bare(BELT_ALPHA_MIN) / 360 * 16), ")"));
+             " von ", PULLEY_TEETH, " Zaehnen (ohne Lager ",
+             r2(belt_wrap_bare(BELT_ALPHA_MAX) / 360 * PULLEY_TEETH), " bis ",
+             r2(belt_wrap_bare(BELT_ALPHA_MIN) / 360 * PULLEY_TEETH), ")"));
     echo(str("  Platine: ", r2(BOARD_W), " x ", r2(board_h()), " mm Rechteck, Loch ",
              r2(2 * BOARD_HOLE_R), ", Band unten ", r2(board_band()), " mm; Kupfer ",
              round(board_area()), " mm2 (gebraucht ~4750), Bestellflaeche ",

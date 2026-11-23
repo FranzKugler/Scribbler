@@ -138,11 +138,12 @@ front of it the limit does not apply, which is what lets the roller brackets sit
 and what lets the chassis be 132 mm wide at y = 2…5, where no belt ever is.
 
 **And the board hangs below all of it, 28 mm in front of the belts.** That clearance in y is what
-frees its outline in x and z: it is a 120 × 108 plate with a ⌀93 hole for the carousel, and its
+frees its outline in x and z: it is a 132 × 108 plate with a ⌀93 hole for the carousel, and its
 straight top edge at z = −32,5 passes under both the motor bodies (z −21) and the plunger rail
-(r 50), so it needs no notch for either and may run straight out to x = ±60. Its USB-C socket is
+(r 50), so it needs no notch for either and may run straight out to x = ±66. Its USB-C socket is
 at the bottom on x = 0, facing down — that is not styling, it is what keeps the power cable off
-the carousel, and PLAN.md §7.9 is the whole argument.
+the carousel, and PLAN.md §7.9 is the whole argument. 132 is the chassis's own width, so the
+board is flush with the plate and sets nothing.
 
 **And the 47 mm between the motor bodies.** Anything at |x| < 23,6 may pass through the motors'
 depth, y 50…72. The plunger's rail lives there, and so does its servo — just behind the motors,
@@ -218,10 +219,13 @@ of only reading about it.
 `OFFEN` is a clearance whose part has not been designed yet. It is reported and never asserted,
 so an unfinished corner cannot quietly pass as solved and cannot stop the rest rendering either.
 Mark one by adding `true` as the fourth field of its row in `CHECKS`, and say in the comment what
-is undecided. **There are none today** — all 80 rows are real. Two were open and both closed on
+is undecided. **One of the 81 rows is open today**, `Stifte hinten angeschlagen`: the return
+spring pushes a pen backwards and nothing stops it, so the retracted position the rest of the
+model assumes is 2,5 mm short of where a pen would actually end up — PLAN.md §7.11 has the three
+ways to close it and what each costs the index drive. Two others were open and both closed on
 2026-11-23: the power cable, by moving the board down around the carousel with its socket at the
-bottom on x = 0 (PLAN.md §7.9), and the belt's slack run, by leading it outboard on a chute
-instead of letting it fall where it leaves the pulley (§7.10).
+bottom on x = 0 (§7.9), and the belt's slack run, by leading it outboard on a chute instead of
+letting it fall where it leaves the pulley (§7.10).
 
 Two worth knowing, because they are the ones that fail first:
 

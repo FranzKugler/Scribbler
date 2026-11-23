@@ -744,6 +744,9 @@ part of it ever crosses the ring.
 | *zeichnen* | two tension springs pull the carrier forward; the pen stops on the wall; the servo's crank pin idles in 3 mm of lost motion in the carrier's slot |
 | *frei* | the servo pulls the carrier 10 mm back, past the retracted collars; the return springs take the pens back; the magazine may index |
 
+How far back the return springs take them, and what stops them there, is §7.11 — and it is the
+one thing in this chain that has no part yet.
+
 So the pen force does not depend on the standoff, the servo holds nothing for the length of a
 job, and **with the carrier back nothing fixed touches any collar at all** — the index drive sees
 no friction from the pen lift whatsoever.
@@ -979,10 +982,13 @@ reaches the shaft, the other does not.
   connector positions are known. Drawn and exporting, eleven parts: chassis, magazine and its
   fit gauge, Geneva wheel and crank (the test pair; the working wheel is part of the drum),
   core bracket, collar, roller bracket, plunger rail and carrier, and the POM guide ring.
+- **A back stop for the pens** — §7.11, and the one row the clearance report marks OFFEN.
+  Nothing holds a pen against its own return spring today; the recommendation is a retaining
+  plate that turns with the drum, with a bayonet per station.
 - **Order and measure the springs** (§7.4). Both are specified by rate rather than by part
   number, and the pen force of 2,05 N is a calculation with an assumed μ in it. A kitchen scale
   against the pen settles it; `ZUG_RATE` is the number that then moves.
-- **Lay the board out** (§7.9): 120 × 108 with a ⌀93 hole, the USB-C socket at the bottom on
+- **Lay the board out** (§7.9): 132 × 108 with a ⌀93 hole, the USB-C socket at the bottom on
   x = 0 and the XIAO in a bottom corner. Both rectangular KiCad projects, 85 × 60 and 80 × 80,
   are superseded by it and neither is ordered. The geometry model has the outline, the five M2,5
   mounting points on r 48 and the three holes the roller posts come through; the layout itself is
@@ -1039,40 +1045,45 @@ carousel is round and so is the lobe it bolts to. That was the wrong instinct, f
 and the first is the one that decides it:
 
 * **JLC bills the bounding box, not the copper.** The C was ⌀ 144 and 125,7 tall: 18 100 mm² of
-  order area carrying 7 373 mm² of board. The rectangle is 120 × 108 = 12 960 carrying 5 878.
-  Same parts, **28 % less billed area**. The board was never the cheap part of this bot — that
-  is the components and the assembly — so outline is the one lever on it that costs nothing.
+  order area carrying 7 373 mm² of board. The rectangle is 132 × 108 = 14 256 carrying 7 174 —
+  **21 % less billed area for the same copper**. The board was never the cheap part of this bot
+  — that is the components and the assembly — so outline is the one lever on it that is free.
 * **The corners are where a rectangle has material and a ring has none.** The XIAO is
   21,1 × 17,8 and it is the biggest single footprint on the board. On the ring it fitted only at
   the bottom on x = 0, which is exactly where the USB socket has to be, and it was what forced
-  the ring to 25,5 mm wide down there. In a corner it sits with 8,3 mm to the hole, and the
+  the ring to 25,5 mm wide down there. In a corner it sits with 12,3 mm to the hole, and the
   bottom band then only has to carry the socket: 17,5 mm instead of 25,5.
 * **A C routes badly.** Every net that has to cross from one side to the other goes the long way
   round, and the two ends of the C carry nothing.
 
 | | ring (C) | rectangle |
 |---|---|---|
-| outline | ⌀ 144, open ±30° at the top | 120 × 108, R5 corners |
-| order area | 18 100 mm² | **12 960 mm²** |
-| copper | 7 373 mm² | 5 878 mm² (needed ≈ 4 750) |
+| outline | ⌀ 144, open ±30° at the top | 132 × 108, R5 corners |
+| order area | 18 100 mm² | **14 256 mm²** |
+| copper | 7 373 mm² | 7 174 mm² (needed ≈ 4 750) |
 | bottom band on x = 0 | 25,5 mm | 17,5 mm |
-| bot’s width | 144 mm — the board stuck out past the plate | 132 mm — the chassis sets it again |
+| bot’s width | 144 mm — the board stuck out past the plate | 132 mm — flush with the plate |
 | bot’s lower edge | z −148,5 | z −140,5 |
+
+132 and not 120: that is exactly `CHASSIS_X_WING`, where the chassis already reaches, so the last
+12 mm of width cost nothing in silhouette and 1 296 mm² in order area. They buy 1 300 mm² of
+copper and, more to the point, they buy it **in the corners**, which is where a routing problem
+is solved.
 
 The ears the C had at the top went with it, and they cost nothing, because what the opening
 between them was avoiding is not above them: **the plunger rail starts at r 50 and the motor
 bodies stop at z −21**, so a straight top edge at z = CAR_Z + 44 passes under both, with 6 and
 11,4 mm to spare. It needs no notch for either, which is what lets the top edge run straight out
-to x = ±60. Three new rows say so, and a fourth says why the outline is free in x/z at all:
+to x = ±66. Three new rows say so, and a fourth says why the outline is free in x/z at all:
 **the board’s plane is 28 mm in front of the belt plane.** That is the real reason this plate may
-be 120 mm wide at a height where the slack belt is falling past at x = ±60.
+be 132 mm wide at a height where the slack belt is falling past at x = ±60.
 
 The hole reaches 2,5 mm past the top edge, so the board is a U rather than a closed annulus.
 That costs nothing: nothing needs the material above the carousel, and the two arms of the U
 meet round the bottom, where every part is.
 
-It could still grow to 132 mm wide for free — that is where the chassis already is — if the
-layout runs out of copper. Worth knowing before routing starts, not before.
+What it may not do is grow past 132: beyond `CHASSIS_X_WING` the board would start setting the
+bot’s width again, which is what the C did wrong.
 
 The three ways out that were on the table before, kept because the reasoning is what chose the
 ring:
@@ -1149,3 +1160,86 @@ Mural never met this, because Mural has no magazine under its pulleys. The lever
 None of those was needed in the end: the belt is slack, so it does not have to fall where it
 leaves. `Gurtfall frei vom Bundkreis`, `Gurtfall frei von den Rollenboecken` and `Gurtrutsche
 steil genug` hold the chute's path. The chute itself is drawn with the motor carrier (§7.8).
+
+### 7.11 What holds a pen back, and what a pen change then is
+
+Found on 2026-11-23 by being asked the question: **nothing does.** The return spring pushes a pen
+backwards, its reaction is on the rear disc, and the only thing that would stop the pen is a face
+behind the collar. There is none. The spring simply runs out of push at its own free length,
+2,5 mm further back than the model assumes:
+
+| | |
+|---|---|
+| designed retraction `PEN_LIFT` | 7,0 mm — spring at 18,5, still 0,41 N |
+| where the spring actually stops | 9,5 mm — spring at `RET_L0` = 21, **0 N** |
+
+Two things follow and both are real. The **rear guide ring leaves its spigot** (it has 1,5 mm of
+engagement at 7 mm of lift and −1,0 at 9,5), so an idle pen is guided by one ring and can cock.
+And the **plunger's standoff collapses**: the pad waits at y 77 for a collar whose rear face is
+meant to be at 74, and at 9,5 mm of lift it is at 76,5 — 0,5 mm instead of the 3 that keep the
+pad off the collars while the magazine indexes. `Stifte hinten angeschlagen` is that row, and it
+is open.
+
+It is also not true, as drawn, that the return spring is "the only thing holding the three idle
+pens off the wall": at its own free length it holds nothing. What holds an idle pen off the wall
+*forward* is fine — any forward drift compresses the spring and is pushed back. It is backwards
+that is unbounded.
+
+#### The three ways to close it
+
+**(a) Let the spring be its own stop.** `RET_L0` 21 → 18,5, so free length *is* the retracted
+gap. No new part, nothing moves, pen changes unchanged. The drawing force falls from 1,57 to
+1,16 N, which puts 2,57 N on the paper against a target of 2 — so `ZUG_RATE` comes down, which
+§7.4 already says is the number that moves. What it does not fix: an idle pen then sits at zero
+force and is held only by the friction of two POM rings in a 12,1 bore. Over a long job of
+indexing it can walk backwards, and nothing says it may not keep going.
+
+**(b) A fixed ring behind the collars, open at station 0 for the plunger.** The obvious answer,
+and it is not the cam ring of §7.4: that one carried the full pen force of four pens and cost
+223…287 N·mm at the crank. A pure back stop carries only the preload we choose it to, and the
+preload is a free variable:
+
+| preload | μ 0,45 | μ 0,35 | μ 0,20 (POM face) |
+|---|---|---|---|
+| 0,41 N (as drawn) | 61 N·mm — 42 % | 48 — 32 % | 27 — 18 % |
+| 0,165 N (1 mm) | 25 — 17 % | 19 — 13 % | 11 — 7 % |
+| 0,083 N (0,5 mm) | 12 — **8 %** | 10 — 7 % | 6 — 4 % |
+
+against the FS90R's 147 N·mm, three idle pens, friction radius 45,75, through the Geneva's peak
+ratio of 2,414. At half a millimetre of preload the drag is 8 % of the index servo, which is
+affordable — the cam ring died at 195 %, not at 8.
+
+**What kills it is not friction, it is support.** A fixed ring at the collars' radius cannot be
+held from the inside: the pens' own tails sweep r 31…42 at that depth, and nothing fixed may
+cross that ring at any depth. So it has to be carried from outside, by three posts cantilevered
+~69 mm back from the chassis through the 1,5 mm between the collar sweep at r 48,5 and the
+plunger rail's inner face at r 50. That is a long thin printed cantilever in the narrowest gap
+on the bot, and it has to be interrupted at station 0 anyway — where the pen then has no stop at
+all, and drifts back onto the waiting pad.
+
+**(c) A retaining plate that turns with the drum.** A third disc behind the collars, part of the
+magazine, so there is **no relative sliding at all and the index drive sees nothing**. Support is
+free — the sleeves already carry two discs, this is a third. Mass is about 5 g at z −76,5, which
+helps rather than hurts. The band it may use is r 29…42,5: outside the index servo, which reaches
+r 27,8, and inside the plunger's pad, which works r 43…48,5 — so the pad still reaches its collar
+at station 0 without ever meeting the plate.
+
+The price is that the collar can no longer simply be pulled out backwards through it, which is
+the objection §7.4 raised against the cam ring. A **bayonet** answers it: two flats on the ⌀24
+collar, a matching slot per station in the plate, push the cartridge in and twist 90°. It stays a
+hand operation, at any station, with no power and no tool — which is what "easy pen changes are
+the point" has to mean. It needs a detent, because 0,08 N of preload will not hold a bayonet
+closed on its own.
+
+#### Recommendation
+
+**(c), with (a) as the fallback if the bayonet turns out fiddly to print.** (b) is the one that
+looks obvious and is worst: it puts a long cantilever in the tightest gap on the bot, it has to
+be open exactly where a pen still needs holding, and it buys nothing (c) does not.
+
+Either way the preload at the stop should be small — a millimetre of spring, not four. The stop
+is what defines the retracted position; the spring only has to keep the pen seated against it.
+
+Open until it is drawn: the plate's thickness and its clearance to the FS90R (1,2 mm as the servo
+stands today), the flats' width against what is left of the collar's grub screw, and the detent.
+
