@@ -611,11 +611,28 @@ now two, because they were never the same sliding pair.
 **The mast carries two bushings.** It was a printed ⌀5,4 bore running straight on the ⌀5 tube —
 0,4 mm of play over 44 mm. Friction was never the issue (0,9 N·mm at the wheel, 2,1 at the crank
 against 147); the play was, and because the rear of the drum is held tightly by the three rollers
-all of it came out at the **front** disc, which is the one guiding the working pen's tip. Two
-sintered bronze 5 × 8 × 8 bushings, one pressed into each end of the hub, take it to about
-0,03 mm. Ball bearings buy nothing here: MR105 is ⌀10 outside and would force `HUB_OD` to 14, for
-a load of 1 N and four turns per pen change. The price is that the mast is now a size and not
-just a tube — see §7.8.
+all of it came out at the **front** disc, which is the one guiding the working pen's tip.
+
+The mast is a **⌀6 / ⌀3 stainless tube** and the bearings are **flanged plain bushings, 6 × 10,
+collar ⌀16 × 2**. A tube, so the index servo's lead still runs inside it; stainless, so the
+journal is the bought part's finish rather than a print. Play goes to about 0,03 mm, and the
+tube is 2,2 × stiffer in bending than the ⌀5 it replaces.
+
+Two consequences, both in the model:
+
+- **`HUB_OD` goes from 12 to 20.** A ⌀10 seat in a ⌀12 hub leaves 1 mm of wall, and the ⌀16
+  collar needs more face than that anyway. 20 gives 5 mm of wall round the seat and 1,7 mm round
+  the collar's counterbore. Nothing objects — the pens are at r 31, and the cone up to the
+  Geneva wheel gets shallower rather than steeper.
+- **Both collars sit recessed**, facing each other, each on its own ⌀16,6 × 2 counterbore. Proud
+  at the front they would be at y 4…6, which is inside the chassis plate; proud at the back
+  there is no face at all to bear on, because the hub does not end there — it runs straight on
+  into the support cone and the wheel. The chassis's mast root shrinks to a token 0,5 mm of boss
+  on its 3 mm of plate, which is enough: the mast is held again by the core bracket's clamp, so
+  it is a beam on two supports and not a cantilever.
+
+One thing to check when it is wired: a ⌀3 bore takes three 28 AWG cores (about 2 mm of bundle)
+but not a moulded servo lead, which is roughly 3,5 × 1,5 flat.
 
 **That ⌀22 seat is a flange on the rear face, 1,5 mm of the disc's 6 and no more.** The rear
 disc's rim is the rollers' track, and the track is what fixes `PLATE_R` = `CAR_R + SLEEVE_OD/2`:
@@ -912,9 +929,6 @@ reaches the shaft, the other does not.
   magazine and its fit gauge, Geneva wheel and crank, core bracket and core wheel, collar, roller
   bracket, plunger rail and carrier.
 - **Where the cable goes out** — §7.9, and the one row the clearance report still marks OFFEN.
-- **The mast's tolerance.** With bushings it has to be a size: a drawn ⌀5/⌀3 tube does not hold
-  h8. Either a precision tube — and the index servo's lead keeps running inside it, which is the
-  reason the mast is a tube at all — or ⌀5 ground rod with the lead outside it. Not decided.
 - **Order and measure the springs** (§7.4). Both are specified by rate rather than by part
   number, and the pen force of 2,05 N is a calculation with an assumed μ in it. A kitchen scale
   against the pen settles it; `ZUG_RATE` is the number that then moves.

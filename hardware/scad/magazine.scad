@@ -161,8 +161,13 @@ function magnet_to_sleeve() = (CAR_R - SLEEVE_OD / 2) - (MAGNET_R + MAGNET_D / 2
 // reamer's job.
 module mast_bore() {
     translate([0, 0, -1]) cylinder(d = MAST_FREE, h = local_z(STUB_Y1) + 2);
-    for (z = [-0.01, CAGE_H - MAST_BUSH_L])
-        translate([0, 0, z]) cylinder(d = MAST_BUSH_OD, h = MAST_BUSH_L + 0.01);
+    for (z = [-0.01, CAGE_H - MAST_BUSH_L - MAST_BUSH_FL_T])
+        translate([0, 0, z])
+            cylinder(d = MAST_BUSH_OD, h = MAST_BUSH_L + MAST_BUSH_FL_T + 0.01);
+    // and the counterbore each collar seats in, flush with the hub's face
+    for (z = [-0.01, CAGE_H - MAST_BUSH_FL_T])
+        translate([0, 0, z])
+            cylinder(d = MAST_BUSH_SEAT, h = MAST_BUSH_FL_T + 0.01);
 }
 
 // ------------------------------------------------------------- the part ----

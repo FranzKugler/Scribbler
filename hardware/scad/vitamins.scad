@@ -152,13 +152,26 @@ module pen_at(i, rot = 0, length = PEN_LEN_SHORT, d = PEN_D) {
     translate([p[0], i == 0 ? 0 : PEN_LIFT, p[1]]) pen(length, d);
 }
 
-// A sintered bronze bushing for the mast, 5 x 8. Datum: bore on +y, origin at
-// the end nearer the wall.
+// A plain bearing for the mast, 6 x 10 x 8. Datum: bore on +y, origin at the
+// end nearer the wall; `flange` adds the collar in FRONT of that, which is
+// how the front one is fitted.
 module mast_bushing(len = MAST_BUSH_L) {
     rotate([-90, 0, 0]) difference() {
-        cylinder(d = MAST_BUSH_OD, h = len, $fn = 40);
-        translate([0, 0, -1]) cylinder(d = MAST_OD, h = len + 2, $fn = 32);
+        union() {
+            cylinder(d = MAST_BUSH_FL_D, h = MAST_BUSH_FL_T, $fn = 48);
+            cylinder(d = MAST_BUSH_OD, h = MAST_BUSH_FL_T + len, $fn = 40);
+        }
+        translate([0, 0, -1])
+            cylinder(d = MAST_OD, h = len + MAST_BUSH_FL_T + 2, $fn = 32);
     }
+}
+
+/** Both of them in the bot's frame: in from each end of the hub, collars
+ *  facing each other on their own counterbores. */
+module mast_bushings() {
+    translate([0, PLATE_FRONT_Y, CAR_Z]) mast_bushing();
+    translate([0, PLATE_FRONT_Y + cage_len(), CAR_Z]) rotate([180, 0, 0])
+        mast_bushing();
 }
 
 // The mast: a steel tube rooted in the chassis, carrying the magazine's hub

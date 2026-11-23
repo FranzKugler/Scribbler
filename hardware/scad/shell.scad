@@ -70,7 +70,7 @@ module outline_2d() {
 // pulley axes.
 module lobe_keep_2d() {
     translate([0, CAR_Z]) {
-        circle(d = HUB_OD + 12);
+        circle(d = 24);
         difference() {
             circle(r = CHASSIS_R_LOW);
             circle(r = CHASSIS_R_LOW - CHASSIS_RIM);
@@ -106,7 +106,7 @@ module chassis_part() {
         union() {
             linear_extrude(height = CHASSIS_T) plate_2d();
             // the mast's root, standing off the back face
-            translate([0, CAR_Z, 0]) cylinder(d = HUB_OD, h = CHASSIS_T + 1.5);
+            translate([0, CAR_Z, 0]) cylinder(d = 12, h = CHASSIS_T + MAST_ROOT_H);
             // the three pads that slide on the wall
             for (p = PAD_AT) translate([p[0], p[1], -PAD_H])
                 cylinder(d1 = PAD_D, d2 = PAD_D + 2, h = PAD_H + 0.01);

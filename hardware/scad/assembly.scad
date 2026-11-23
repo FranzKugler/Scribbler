@@ -135,9 +135,8 @@ module printed_magazine() {
             // the two guide rings: what actually slides in the sleeve
             for (k = [0, 1]) color(C_RING) pen_guide_ring_at(i, k, car_rot);
         }
-        // the two bushings the hub turns on
-        for (y = [PLATE_FRONT_Y, PLATE_FRONT_Y + cage_len() - MAST_BUSH_L])
-            color(C_BOUGHT) translate([0, y, CAR_Z]) mast_bushing();
+        // the two bushings the hub turns on, collars recessed in each end
+        color(C_BOUGHT) mast_bushings();
     }
 }
 

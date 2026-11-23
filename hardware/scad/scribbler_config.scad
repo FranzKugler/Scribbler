@@ -334,11 +334,15 @@ function crank_xz() = [GEN_A * sin(GEN_DIR), CAR_Z + GEN_A * cos(GEN_DIR)];
 // full disc of PLATE_R would be 37 cm3 each and the bot would carry 90 g of
 // nothing - the magazine hangs 76 mm below the pulley axes, where mass is
 // expensive.
-HUB_OD         = 12.0;    // between the discs, where there is room
+// [D] 20, not 12. The flanged bushing's collar is ⌀16, so the hub's end
+// face has to be at least that - 20 leaves 2 mm of face outside the flange
+// to bear on, and 5 mm of wall round the ⌀10 seat. Nothing objects: the pens
+// are at r 31, the arms start here, and the cone to the Geneva wheel gets
+// shallower rather than steeper.
+HUB_OD         = 20.0;    // between the discs, where there is room
 // Behind the rear disc the hub has to pass through the Geneva wheel, whose
 // slots bottom out at GEN_A - GEN_R = 4,56 from the axis. Hence the step.
 // HUB_STUB_OD is gone with the stub: the Geneva wheel is part of the drum.
-HUB_BORE       =  5.4;    // only the fit gauge still uses this
 RIM_W          =  6.0;    // radial width of the rear disc's roller track
 ARM_W          =  9.0;    // hub to sleeve, in each disc; also carries a magnet
 WEB_T          =  2.0;    // the four webs that stiffen the cage
@@ -401,10 +405,28 @@ MAGNET_R       = 22.0;
 // ⌀5/⌀3 tube does not hold h8. Either a precision tube - and the index
 // servo's lead keeps running inside it - or ⌀5 ground rod with the lead
 // outside. Open, PLAN.md 7.8.
-MAST_OD        = 5.0;     // [D] steel, h8 or better; see above
-MAST_BUSH_OD   = 8.0;     // [S] sintered bronze 5 x 8 x 8, a stock size
-MAST_BUSH_L    = 8.0;
-MAST_FREE      = 6.0;     // the bore between the bushings, touching nothing
+MAST_OD        = 6.0;     // [S] stainless tube 6 / 3, so the lead stays inside
+MAST_BUSH_OD   = 10.0;    // [S] flanged plain bearing 6 x 10 x 8
+MAST_BUSH_L    =  8.0;
+MAST_BUSH_FL_D = 16.0;    // [S] its collar
+MAST_BUSH_FL_T =  2.0;
+MAST_FREE      =  7.0;    // the bore between the bushings, touching nothing
+
+// [D] Both collars sit RECESSED in the hub, facing each other, bearing on a
+// shoulder rather than standing proud on the hub's end faces. Proud at the
+// front they would be at y 4 to 6, which is inside the chassis plate; proud
+// at the back there is no face to bear on at all, because the hub does not
+// end there - it runs straight on into the support cone and the Geneva
+// wheel. A ⌀16,6 counterbore leaves 1,7 mm of wall in a ⌀20 hub, so the
+// bearings go in from each end and seat on their own shoulders.
+MAST_BUSH_SEAT = MAST_BUSH_FL_D + 0.6;
+
+// [D] The chassis's mast root is only a token now - the plate's own 3 mm
+// plus half a millimetre of boss. It does not need more: the mast is held
+// again at its far end by the core bracket's clamp, so it is a beam on two
+// supports and not a cantilever, and more boss would run into the front
+// disc, whose hub is now ⌀20 and starts at y = 6.
+MAST_ROOT_H    =  0.5;    // boss standing off the chassis's back face
 MAST_ID        = 3.0;
 MAST_Y0        = 0.0;     // rooted in the front shell
 MAST_Y1        = 86.5;    // through the bracket's clamp, which sits behind it
@@ -896,6 +918,11 @@ CHECKS = [
     ["Rollenbockfuss frei von den Ringen",    roller_foot_inner() - ring_sweep(), 0.5],
     // the mast's two bushings
     ["Buchsensitz laesst Nabenwand stehen",   (HUB_OD - MAST_BUSH_OD) / 2,    1.5],
+    ["Nabenwand um den Bundsitz",             (HUB_OD - MAST_BUSH_SEAT) / 2,  1.0],
+    ["Mastwurzel vor dem Frontteller",
+        PLATE_FRONT_Y - (CHASSIS_Y + CHASSIS_T + MAST_ROOT_H),                  0.4],
+    ["Buchsen stuetzen weit auseinander",
+        cage_len() - 2 * (MAST_BUSH_L + MAST_BUSH_FL_T),                        20],
     ["Nabe beruehrt den Mast nicht",          (MAST_FREE - MAST_OD) / 2,      0.4],
     // the integral Geneva wheel and what holds it up
     ["Stuetzkonus druckbar",                  45 - cone_angle(),              5],

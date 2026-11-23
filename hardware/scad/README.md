@@ -189,7 +189,7 @@ of only reading about it.
 `OFFEN` is a clearance whose part has not been designed yet. It is reported and never asserted,
 so an unfinished corner cannot quietly pass as solved and cannot stop the rest rendering either.
 Mark one by adding `true` as the fourth field of its row in `CHECKS`, and say in the comment what
-is undecided. **There are none today** — all 71 rows are real. Two were open and both closed on
+is undecided. **There are none today** — all 74 rows are real. Two were open and both closed on
 2026-11-23: the power cable, by making the board a ring round the carousel with its socket at the
 bottom on x = 0 (PLAN.md §7.9), and the belt's slack run, by leading it outboard on a chute
 instead of letting it fall where it leaves the pulley (§7.10).

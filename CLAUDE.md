@@ -15,7 +15,7 @@ converter in the Jobs tab that writes those jobs. None of it has run on hardware
 **Phase 8, the four-pen changer, is drawn** (PLAN.md section 7). What exists of it: the collision
 model in [hardware/scad](hardware/scad) with eleven printable parts — chassis, magazine, Geneva
 wheel and crank, core bracket, collar, roller bracket, plunger rail and carrier — all exporting,
-and an assembly view of the same parts in colour (`assembly.scad`); 71 clearance checks, all
+and an assembly view of the same parts in colour (`assembly.scad`); 74 clearance checks, all
 passing and none marked open — how the power cable leaves the bot, PLAN.md §7.9; and
 `Kinematics::Geometry::penBelowAxes`, which the changer needs and which nothing sets yet.
 **Nothing has been printed or built**, no spring has been ordered, and no firmware knows about
