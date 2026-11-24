@@ -158,7 +158,11 @@ function belt_pinch_x() = AXIS_DX / 2 - PULLEY_D / 2;
 // [D] 68, not 60. The shell's rear section stands at +-61 and the slack run
 // has to fall OUTSIDE it: 60 would have put the belt inside the enclosure for
 // 110 mm. The chute gets flatter for it, 54 deg to 45, and 27 is the limit.
-BELT_DROP_X    = 68.0;    // where the free fall ends up
+// 72 and not 68: at 68 the chute crossed the shell's top-outboard corner
+// 1,2 mm INSIDE the wall. The chute is the thing that sets this number, not
+// the belt - the belt only needs to clear the wall, the chute has to carry
+// it past the corner with its own 2,5 mm of material. 42,9 deg, against 35.
+BELT_DROP_X    = 72.0;    // where the free fall ends up
 BELT_CHUTE_Z   = -30.0;   // and where it leaves the chute
 // Steep enough that a limp belt slides: ABS on rubber wants more than about
 // 27 degrees from the horizontal, and this is measured the same way.
@@ -505,10 +509,8 @@ MAST_BUSH_SEAT = MAST_BUSH_FL_D + 0.6;
 // disc, whose hub is now ⌀20 and starts at y = 6.
 MAST_ROOT_H    =  0.5;    // boss standing off the chassis's back face
 MAST_ID        = 3.0;
-// [D] 3, not 0. The mast used to run to the wall plane through an open hole
-// in the plate; its seat is blind now, so it starts MAST_SEAT_WALL behind
-// the plate's front face and the front of the bot has one opening, the pen's.
-MAST_Y0        = CHASSIS_Y + MAST_SEAT_WALL;
+// MAST_Y0 lives with the chassis, below: it needs CHASSIS_Y, and OpenSCAD
+// reads top-level assignments in order.
 MAST_Y1        = 86.5;    // through the bracket's clamp, which sits behind it
 
 // [D] Depths behind the magazine, in order: the Geneva wheel shares its plane
@@ -574,6 +576,15 @@ ROLLER_Y1      = PLATE_REAR_Y + PLATE_T + 0.5;   // rearmost of the bracket
 PAD_H          =  2.0;
 CHASSIS_Y      =  2.0;    // front face of the plate
 CHASSIS_T      =  3.0;
+MAST_SEAT_WALL =  1.0;    // [D] plate left in FRONT of the mast's blind seat,
+                          //   so the one opening in the front face is the
+                          //   pen's. Defined here because MAST_Y0 needs it
+                          //   and OpenSCAD reads top-level assignments in
+                          //   order: forward references are silently undef.
+// [D] 3, not 0. The mast used to run to the wall plane through an open hole
+// in the plate; its seat is blind now, so it starts MAST_SEAT_WALL behind
+// the plate's front face and the front of the bot has one opening, the pen's.
+MAST_Y0        = CHASSIS_Y + MAST_SEAT_WALL;
 CHASSIS_R_LOW  = 50.0;    // the lobe round the magazine; carries the roller posts
 CHASSIS_X_MID  = 48.0;    // the body between magazine and motors
 CHASSIS_X_WING = 66.0;    // out to the motors' mounting holes
@@ -653,6 +664,49 @@ LID_HOLE_D     = 100.0;   // [D] not for the pens' tails, which need 90 - for
                           //   LOADING: a collar sweeps r 48,5 and the bayonet
                           //   is fed from behind. Long pens then stand 14 mm
                           //   out of it, which is how one sees what is loaded.
+// -------------------------------------------------- the belt bracket -----
+//
+// [D] One per side, and a part of its own rather than a feature of the shell.
+// The chute is a thin slab lying in the belt plane at y 38..45 and nothing
+// is under it: in the shell, printed front face down, it would be an 18 mm
+// bridge out over the pulley, and the gusset that would fix that lands in
+// the pulley's hub. As its own part it prints lying on the ramp, where every
+// surface supports itself.
+//
+// It carries the two things PLAN.md 7.10 asks for: the idler that holds the
+// belt in mesh on the slack side, and the chute that leads the slack run out
+// past the magazine to BELT_DROP_X. The motor itself is NOT on it - that is
+// the shell's six posts - so this part takes no motor load at all, only the
+// idler's 0,11 mm of preload and the weight of a hanging belt.
+//
+// Why the pin is a cantilever: the idler sits at x 33,9 and the pulley's hub
+// is x 34,75..54,75 over y 27..49, so nothing may reach the pin's station
+// from outboard at the belt plane. The boss therefore stands in FRONT of the
+// pulley, which starts at y 27, and the pin reaches back from there.
+BBR_T          =  3.0;    // webs and legs
+BBR_CH_W       = BELT_W + 1.4;   // the chute's channel, belt is 6
+BBR_CH_WALL    =  1.6;    // its two flanges
+BBR_CH_T       =  2.5;    // material under the running surface
+BBR_PIN_L      = 18.0;    // the idler pin's cantilever, from its boss
+BBR_BOSS_H     =  7.0;    // plate bosses, so a 5 mm insert fits in 3 mm plate
+BBR_BOSS_D     =  8.0;
+// [D] Both feet ABOVE z = -24, which is where the shell's box begins: a leg
+// at z -26 stood inside the wall. And both on x 48, clear of the inner motor
+// post at 24,75..33,75 and the outer at 55,75..64,75, with the upper one at
+// z +16 so it misses the pulley's ⌀20 hub by 2.
+BBR_BOLTS      = [[48, -16], [48, 16]];    // per side, on the plate, + x
+BBR_CH_IN      =  2.0;    // how far out the chute starts from the pinch, so
+                          //   its lip does not touch the idler's bearing
+BBR_Y1         = 45.0;    // the chute's back face; the pulley ends at 49
+
+function bbr_y0()      = CHASSIS_Y + BBR_BOSS_H;          // 9, the legs' feet
+function bbr_pin_y0()  = BELT_Y + IDLER_W / 2 - BBR_PIN_L;  // the boss's face
+/** The chute's line in x/z, from where the belt leaves to where it falls. */
+function bbr_chute() =
+    let (a = [belt_pinch_x(), 0], b = [BELT_DROP_X, BELT_CHUTE_Z],
+         u = (b - a) / norm(b - a))
+    [a + u * BBR_CH_IN, b];
+
 LID_BOLTS      = [[-55, -142], [55, -142], [-55, -86], [55, -86],
                   [-55, -30], [55, -30], [-16, -8], [16, -8]];
 // [D] A lip on the lid, not a flat joint. Eight M3 round a 122 x 147 plate
@@ -700,8 +754,6 @@ INSERT_D       =  4.0;
 INSERT_L       =  5.0;
 INSERT_BOSS_D  =  8.0;    // 2 mm of wall round an insert
 MOTOR_POST_D   =  9.0;    // [D] the six standoffs, plate y 5 to motor face 50
-MAST_SEAT_WALL =  1.0;    // [D] plate left in FRONT of the mast's blind seat,
-                          //   so the one opening in the front face is the pen's
 MECH_X         = 56.7;    // [S] the mechanism's own half width, measured
 
 /** The shell's outer outline at a given half width, in the bot's x/z. */
@@ -1302,6 +1354,37 @@ CHECKS = [
         (LID_Y - LID_LIP) - servo_win_y()[1],                                  2.0],
     ["Bajonettnase unter der Schuhdicke", BAY_SHOE_T - BAY_NIB_H,              2.0],
     ["Motorsaeulen im Korridor",       motor_bolt_corridor(),                  1.0],
+    ["Lagerbock vor dem Pulley",       (BELT_Y - PULLEY_FRONT) - bbr_pin_y0(),  1.0],
+    ["Lagerpin reicht ans Lager",      BBR_PIN_L - (IDLER_W + 2),               4.0],
+    ["Rutsche frei von der Schalenwand",
+        belt_path_x(SHELL_TOP_OUT) - SHELL_X - BBR_CH_T,                        0.5],
+    ["Rutschenbolzen frei von den Motorsaeulen",
+        min([for (b = BBR_BOLTS, m = motor_bolts()) if (m[0] > 0)
+                norm([b[0] - m[0], b[1] - m[1]])]) - (BBR_BOSS_D + MOTOR_POST_D) / 2, 1.0],
+    ["Rutschenbolzen auf dem Fluegel",
+        min([for (b = BBR_BOLTS) min(CHASSIS_X_WING - b[0],
+                                     MOTOR_BODY / 2 + 2 - abs(b[1]))]) - BBR_BOSS_D / 2, 1.0],
+    ["Rutschenbolzen ausserhalb des Kastens",
+        min([for (b = BBR_BOLTS) b[1]]) - BBR_BOSS_D / 2 - SHELL_TOP_OUT,      1.0],
+    ["Rutschenbolzen frei vom Pulley",
+        min([for (b = BBR_BOLTS) abs(b[1])]) - BBR_BOSS_D / 2 - PULLEY_HUB_D / 2, 1.0],
+    // OFFEN. The chute's line passes 2,6 mm from the outer motor bolt's post
+    // at (60,25 / -15,5), and it needs 7,2. The window it has to get through
+    // is between that post's bottom at z -20 and the shell's top-outboard
+    // edge at -24: four millimetres for five and a half. Steepening the
+    // chute to duck under the post pushes it into the wall; flattening it
+    // pushes it into the post. The way out is to drop SHELL_TOP_OUT from -24
+    // to about -30 - the drum's own top is at -32,3, so the box still covers
+    // everything - and then re-cut the chute at roughly 50 deg. Three
+    // constants, and they move the enclosure's shoulder, so they are not a
+    // change to make in passing. PLAN.md 7.15.
+    ["Rutsche frei von der Motorsaeule",
+        let (a = bbr_chute()[0], u = (bbr_chute()[1] - a) / norm(bbr_chute()[1] - a),
+             v = [AXIS_DX / 2 + MOTOR_BOLT_PITCH / 2, -MOTOR_BOLT_PITCH / 2] - a)
+        abs(v[0] * u[1] - v[1] * u[0])
+        - MOTOR_POST_D / 2 - (BBR_CH_T + BELT_T + 1.5) / 2,              1.0, true],
+    ["Rutsche frei vom Andrucklager",
+        norm(bbr_chute()[0] - idler_xz(1)) - IDLER_D / 2 - BBR_CH_WALL,        0.5],
     ["Chassis vor dem Fronttteller",          PLATE_FRONT_Y - (CHASSIS_Y + CHASSIS_T), 0.5],
     ["Chassis hinter der Wandebene",          CHASSIS_Y - PAD_H,                       0],
     ["Zurueckgezogene Spitze frei vom Chassis", PEN_LIFT - (CHASSIS_Y + CHASSIS_T),    1.5],

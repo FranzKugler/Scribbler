@@ -1556,3 +1556,46 @@ That is weak, and the number is a calculation, not a measurement: the honest pla
 is a printed collar and a printed drum, which §7.8 already asks for as a pair.
 
 Left: cut-outs for the card slot and the display once the board is laid out.
+
+### 7.15 The belt bracket, and the window that is four millimetres wide
+
+The last mechanical part: one per side, carrying the idler of §7.10 and the chute that leads the
+slack run out past the magazine. `belt.scad`, `PART="bracket"`, 7,4 cm³, **3,5 g**.
+
+**It is its own part and not a feature of the shell**, because the chute is a thin slab lying in
+the belt plane at y 38…45 with nothing under it: in the shell, printed front face down, it would
+be an 18 mm bridge out over the pulley, and the gusset that would fix that lands in the pulley's
+hub. Lying on its own ramp, every surface supports itself.
+
+**It takes no motor load.** The motor stands on the shell's six posts; this sees the idler's
+0,11 mm of preload and the weight of a hanging belt.
+
+Three things shaped it, all found by intersecting solids:
+
+* **The idler's pin is a cantilever.** The idler sits at x 33,9 and the pulley's hub is
+  x 34,75…54,75 over y 27…49, so nothing may reach the pin's station from outboard at the belt
+  plane. The boss stands in front of the pulley, which starts at y 27, and a ⌀3 pin reaches back.
+* **Everything outboard runs in the band y 35…45**, the only depth where the pulley is just its
+  ⌀9,68 of teeth. In front of it and behind it the ⌀20 hub and its flange block the corridor,
+  and a web from the upper foot straight to the chute's outer end cuts through the hub at x 52.
+* **The pulley's envelope is subtracted from the part.** The chute's line is tangent to the teeth
+  at the pulley's bottom — that is where the belt leaves — so the channel's inboard lip would sit
+  inside them. The cut is not a repair, it is what shapes the chute's mouth.
+
+**And one conflict is open.** The chute's line passes **2,6 mm** from the outer motor bolt's post
+at (60,25 / −15,5) and needs 7,2. The window it has to get through is between that post's bottom
+at z −20 and the shell's top-outboard edge at −24: **four millimetres for five and a half**.
+Steepening the chute to duck under the post pushes it into the wall; flattening it pushes it
+into the post.
+
+The way out is to drop `SHELL_TOP_OUT` from −24 to about −30 — the drum's own top is at −32,3, so
+the box still covers everything that matters — and re-cut the chute at roughly 50°, which puts
+`BELT_CHUTE_Z` near −38 and `BELT_DROP_X` near 71. Three constants, and they move the
+enclosure's shoulder down by six millimetres, so it is not a change to make in passing.
+`Rutsche frei von der Motorsaeule` holds the number at −4,55 until it is made.
+
+**It also found a bug in the shell.** The 45° step from the front bay to the rear section was a
+`hull()` between the two outlines — and `hull()` convexifies, so the castle's notch was filled
+in across the whole step. 560 mm³ of wall exactly where this bracket's webs run, and no clearance
+row could have seen it. It is a stack of 0,4 mm slices now, which is what a slicer would have
+made of a 45° face anyway.

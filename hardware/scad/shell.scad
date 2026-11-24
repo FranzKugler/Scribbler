@@ -91,12 +91,19 @@ module shell_wall() {
     // the bay, round the board
     translate([0, 0, lz(shell_y0())])
         linear_extrude(height = yb - shell_y0()) shell_ring(SHELL_BAY_X);
-    // the step, at 45 deg so its outward-facing side prints unsupported
-    difference() {
-        hull() { shell_wafer(SHELL_BAY_X, yb); shell_wafer(SHELL_X, SHELL_BAY_Y); }
-        hull() { shell_wafer(SHELL_BAY_X, yb - 0.5, 0.01, true);
-                 shell_wafer(SHELL_X, SHELL_BAY_Y + 0.5, 0.01, true); }
-    }
+    // The step, at 45 deg so its outward-facing side prints unsupported.
+    // NOT a hull between the two outlines: hull() convexifies, and this
+    // outline is not convex - the castle's notch got filled in across the
+    // whole step, which put 560 mm3 of wall exactly where the belt bracket's
+    // webs run. Found 2026-11-24 by intersecting the two solids. A stack of
+    // slices keeps the notch; the steps are 0,4 mm, which is what a slicer
+    // would have made of a 45 deg face anyway.
+    let (n = ceil(SHELL_BAY_RAMP / 0.4))
+        for (i = [0 : n - 1])
+            translate([0, 0, lz(yb + i * SHELL_BAY_RAMP / n)])
+                linear_extrude(height = SHELL_BAY_RAMP / n + 0.01)
+                    shell_ring(SHELL_BAY_X
+                               - (SHELL_BAY_X - SHELL_X) * (i + 0.5) / n);
     // and back to the lid
     translate([0, 0, lz(SHELL_BAY_Y)])
         linear_extrude(height = LID_Y - SHELL_BAY_Y) shell_ring(SHELL_X);

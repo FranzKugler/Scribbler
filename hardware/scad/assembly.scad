@@ -41,6 +41,7 @@ use <core.scad>
 use <shell.scad>
 use <mounts.scad>
 use <plunger.scad>
+use <belt.scad>
 
 // --------------------------------------------------------------- knobs -----
 
@@ -82,6 +83,7 @@ C_MAGAZINE = [0.93, 0.62, 0.16];        // the drum, one printed part
 C_BRACKET  = [0.25, 0.62, 0.35];        // core bracket on the mast
 C_RING     = [0.95, 0.85, 0.30];        // the two guide rings per pen
 C_IDLER    = [0.90, 0.55, 0.10];        // the belt idler, one per pulley
+C_BELTBR   = [0.55, 0.30, 0.12];        // the bracket that carries it
 C_CRANK    = [0.56, 0.35, 0.70];        // Geneva crank on the servo
 C_COLLAR   = [0.80, 0.25, 0.25];        // one per pen, clamped
 C_ROLLER   = [0.58, 0.53, 0.18];        // roller brackets, three of them
@@ -187,6 +189,8 @@ module bought_drive() {
         translate([sx * AXIS_DX / 2, BELT_Y, 0]) color(C_BOUGHT) gt2_pulley_16t();
         color(C_IDLER) belt_idler(sx);
     }
+    // the bracket that holds the idler in and leads the slack run out
+    color(C_BELTBR) belt_brackets();
 }
 
 // ------------------------------------------------------- what is around ----

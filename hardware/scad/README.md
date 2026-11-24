@@ -227,7 +227,7 @@ of only reading about it.
 `OFFEN` is a clearance whose part has not been designed yet. It is reported and never asserted,
 so an unfinished corner cannot quietly pass as solved and cannot stop the rest rendering either.
 Mark one by adding `true` as the fourth field of its row in `CHECKS`, and say in the comment what
-is undecided. **One of the 112 rows is open today**, `Stiftkraft unter der Wandanpressung`: the
+is undecided. **Two of the 121 rows are open today**, `Stiftkraft unter der Wandanpressung`: the
 plunger is drawn pressing the pen on the paper with 2,21 N, and the belts hold the whole bot
 against the wall with between 0,15 and 0,77 N depending on how far it hangs. Three pads and the
 pen share that one force, so the pen cannot have more than it — PLAN.md §7.12. Three others were
