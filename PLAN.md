@@ -1015,8 +1015,6 @@ reaches the shaft, the other does not.
   The pen is drawn pressing with 2,21 N where the belts hold the whole bot on the wall with
   0,15…0,77 N. Both springs come down by about an order of magnitude and the plunger's rate with
   them; measure a real pen on a scale first.
-- **Reserve the force sensor on the board** (§7.13): a 4-pin I2C stub and a footprint, decided
-  while the board is being laid out rather than after it is ordered. Not populated.
 - **A detent for the bayonet** (§7.11). The lugs and the notches are drawn and exporting; what
   keeps the collar from turning back out of them is not.
 - **Order and measure the springs** (§7.4). Both are specified by rate rather than by part
@@ -1417,10 +1415,22 @@ between it and the paper sits the pen's own guide friction — 7,6 %, hysteretic
 largest unknown in the chain. The only place that sees the tip force is the three wall pads,
 where `F_pen = F_wand − ΣN`, and that is three cells and a belt-tension model to get one number.
 
-**Verdict: reserve it, do not build it.** Put a 4-pin I2C stub and a footprint on the board while
-it is being laid out, and carry on with the spring. Then measure a real pen on real paper with a
-kitchen scale, because if a fineliner turns out to be happy anywhere between 0,1 and 0,4 N, a
-fixed spring at 0,1 covers every anchor distance up to 2 m and the whole question is moot. If it
-turns out a pen needs 0,3 N to lay ink reliably, the answer is not a control loop either — it is
-**more mass**, because `F_wand` is proportional to it, and that is a 200 g weight on the chassis,
-not a sensor.
+**And "just put a footprint on it" was too glib** — raised on 2026-11-24, and it is right. The IC
+is not the part: it is two supply rails to decouple, a reference, an analogue ground that wants
+to be quiet, and a 24-bit sigma-delta sitting next to **two TMC2240s switching amps into motor
+coils**. Either it gets its own island and its own routing discipline, which costs plane area and
+layout time on a board that has not been laid out once yet, or it gets placed carelessly and is
+useless on the day it is populated. An unpopulated analogue front end is not free, it is a
+constraint with no payoff.
+
+**Verdict: nothing goes on the board.** It does not need to. The SSD1306 is a plug-in module, so
+its connector is already a four-wire I2C header with 3V3 and GND on it — and that is the
+expansion point. Any sensor that is ever wanted is a €3 breakout on two more wires, carrying its
+own decoupling, **away from the drivers**, which is where a 24-bit converter belongs anyway. That
+is a better topology than the integrated one, not a compromise.
+
+Then measure a real pen on real paper with a kitchen scale, because if a fineliner turns out to
+be happy anywhere between 0,1 and 0,4 N, a fixed spring at 0,1 covers every anchor distance up to
+2 m and the whole question is moot. And if a pen needs 0,3 N to lay ink reliably, the answer is
+not a control loop either — it is **more mass**, because `F_wand` is proportional to it, and that
+is a 200 g weight bolted to the chassis, not a sensor.
