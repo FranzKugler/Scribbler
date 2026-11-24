@@ -505,7 +505,10 @@ MAST_BUSH_SEAT = MAST_BUSH_FL_D + 0.6;
 // disc, whose hub is now ⌀20 and starts at y = 6.
 MAST_ROOT_H    =  0.5;    // boss standing off the chassis's back face
 MAST_ID        = 3.0;
-MAST_Y0        = 0.0;     // rooted in the front shell
+// [D] 3, not 0. The mast used to run to the wall plane through an open hole
+// in the plate; its seat is blind now, so it starts MAST_SEAT_WALL behind
+// the plate's front face and the front of the bot has one opening, the pen's.
+MAST_Y0        = CHASSIS_Y + MAST_SEAT_WALL;
 MAST_Y1        = 86.5;    // through the bracket's clamp, which sits behind it
 
 // [D] Depths behind the magazine, in order: the Geneva wheel shares its plane
@@ -644,7 +647,7 @@ SHELL_BOT      = -148.0;  // the board's USB socket hangs to -144,5
 SHELL_R        =  4.0;    // corner radius of the outline
 SHELL_CABLE_D  =  8.0;    // the USB cable's way out, at x = 0
 
-LID_Y          = 123.0;   // [D] the lid's inner face; the rail ends at 118
+LID_Y          = 117.0;   // [D] the lid's inner face; the rail ends at 114
 LID_T          =  2.5;
 LID_HOLE_D     = 100.0;   // [D] not for the pens' tails, which need 90 - for
                           //   LOADING: a collar sweeps r 48,5 and the bayonet
@@ -679,6 +682,8 @@ INSERT_D       =  4.0;
 INSERT_L       =  5.0;
 INSERT_BOSS_D  =  8.0;    // 2 mm of wall round an insert
 MOTOR_POST_D   =  9.0;    // [D] the six standoffs, plate y 5 to motor face 50
+MAST_SEAT_WALL =  1.0;    // [D] plate left in FRONT of the mast's blind seat,
+                          //   so the one opening in the front face is the pen's
 MECH_X         = 56.7;    // [S] the mechanism's own half width, measured
 
 /** The shell's outer outline at a given half width, in the bot's x/z. */
@@ -917,7 +922,10 @@ PLU_CARRIER_L  = 34.0;    // [D] 34, not 32: the slot grew with the float and
 PLU_FOOT_LIFT  =  4.0;
 PLU_FOOT_PITCH = 16.0;
 PLU_RAIL_Y0    = CHASSIS_Y + CHASSIS_T + PLU_FOOT_LIFT;
-PLU_RAIL_Y1    = 118.0;
+// [D] 114, not 118. The rail only has to reach past the carrier's rearmost
+// position, and it had 7 mm of margin where 2 is asked for. Four millimetres
+// of the bot's depth for nothing - PLAN.md 7.14 has where the rest of it is.
+PLU_RAIL_Y1    = 114.0;
 // The pad is a flat plate hanging from the carrier through the channel's open
 // inner side, so it is as wide as the carrier and no wider - an annular
 // sector of the same radial span would be 24,8 mm across at its outer edge
@@ -1258,6 +1266,8 @@ CHECKS = [
         (AXIS_DX / 2 - MOTOR_BODY / 2) - SHELL_TOP_X,                          2.0],
     ["Kastenwand frei von der Schiene",
         (SHELL_TOP_X - SHELL_T) - PLU_RAIL_W / 2,                              2.0],
+    ["Pulley hinter der Frontplatte",
+        min(SHAFT_TIP_Y, BELT_Y - PULLEY_FRONT) - (CHASSIS_Y + CHASSIS_T),     5.0],
     ["Platinenbosse frei vom Frontteller",
         (BOARD_BOLT_R - BOARD_BOSS_D / 2) - PLATE_R,                           0.5],
     ["Servofenster umfasst den Servo",

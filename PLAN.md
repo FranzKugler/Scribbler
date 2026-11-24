@@ -1491,6 +1491,57 @@ Four rows now say so, and the solid intersection is part of the drill from here:
 catches transforms, `CHECKS` catches dimensions, and neither catches a new body overlapping an
 old one.
 
-Left: cut-outs for the card slot and the display once the board is laid out; a lip or gasket on
-the lid; and the depth, which is 123 and which the user is right to call thick — it is set by
-`plu_y_free() + PLU_CARRIER_L`, so it comes down when the springs do (§7.12) and not before.
+**The front plate is solid.** It used to be a spider in its lower lobe with a window in the
+spine, because a bare plate pays for every gram — but it is the front face of a closed box now,
+and a face with holes in it is not one. Three openings went:
+
+* the lobe's spider and the spine window, +7,5 g and worth it, because the mass sits 17 mm below
+  the axes and buys pen force (§7.12);
+* **two ⌀24 clearance holes at the motor axes that nothing had ever come through** — the shaft
+  tip is at y 30,4 and the pulley's hub ends at 27, against a plate whose back face is at 5.
+  They were left from a layout where the pulley sat further forward. `Pulley hinter der
+  Frontplatte` keeps that true, at 22 mm;
+* the **mast's hole is blind now**, cut from the back and leaving 1 mm of plate. The mast is
+  clamped at its rear end by the core bracket and only located here, so `MAST_Y0` goes from 0 to
+  3 and stops being "rooted in the front shell".
+
+The only opening left in the face that slides on the wall is the working pen's.
+
+**Depth: 123 → 117, and here is where the rest of it is.**
+
+| | | |
+|---|---|---|
+| rear disc's back face | 48,5 | |
+| + return spring's working length | 60,0 | `COLLAR_Y` |
+| + lift 7 + collar 7 + clearance 3 | 77,0 | `plu_y_free()` |
+| + carrier 34 | 111,0 | |
+| + margin | 114,0 | `PLU_RAIL_Y1` |
+| + margin | 117,0 | `LID_Y` |
+
+Six millimetres were simply slack: the rail had 7 mm of margin behind the carrier where 2 is
+asked, and the lid 5. Taken.
+
+What is left is not slack:
+
+* **−6 mm** by moving the rear guide ring from pen-local 40 to 34, which takes the pen's guide
+  base from 26 mm to the 20 that `Ringe weit genug auseinander` calls the minimum and the
+  friction loss from 7,6 % to 8,7 %. Available, but it is paid for in the quantity §7.12 already
+  made scarce.
+* **−2,5 mm** on the spring's working length, once the spring is soft: it has to be block plus
+  float plus a millimetre, which at a 3 mm block is 9 and not 11,5.
+* **−12 mm** on the carrier, which is 34 because of the couple the pad puts on its rod — and
+  that couple falls by ten when the pad force does. It cannot be taken on its own, because the
+  slot for the servo's crank pin needs 29,5 mm of the carrier's length and the servo cannot move
+  forward past the right motor's rear face. Taking it means moving the plunger servo **down**,
+  out of the motors' 10 mm of overlap in z, and then forward.
+
+So the honest figure is **117 now and about 97 after the springs**, and the order matters: a pen
+on a scale, then the springs, then the plunger's layout, then the depth.
+
+**And ending the box at the rear disc would not help.** Stopping the wall just behind the
+rollers, at y ≈ 52, makes the *box* 50 mm deep and leaves the collars, the bayonet, the index
+drive and the whole plunger in the open. The bot would still be 117 deep, because its depth is
+the plunger's, not the enclosure's.
+
+Left: cut-outs for the card slot and the display once the board is laid out, and a lip or gasket
+on the lid.

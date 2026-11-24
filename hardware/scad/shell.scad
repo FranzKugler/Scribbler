@@ -129,38 +129,15 @@ module outline_2d() {
     shell_outline(SHELL_BAY_X);
 }
 
-// The lobe is mostly air: hub, four arms, rim. Everything else of the circle
-// comes out, which is 40 g of plate that would otherwise hang 76 mm below the
-// pulley axes.
-module lobe_keep_2d() {
-    translate([0, CAR_Z]) {
-        circle(d = 24);
-        difference() {
-            circle(r = CHASSIS_R_LOW);
-            circle(r = CHASSIS_R_LOW - CHASSIS_RIM);
-        }
-        for (i = [0 : PEN_COUNT - 1]) rotate(-station_angle(i))
-            translate([-CHASSIS_SPOKE / 2, 0]) square([CHASSIS_SPOKE, CHASSIS_R_LOW]);
-    }
-}
-
+// [D] The plate is SOLID now. It used to be a spider in its lower lobe with
+// a window in the spine, because a bare plate pays for every gram it does
+// not need - but it is the front face of a closed box now, and a face with
+// holes in it is not one. The only opening left is the working pen's.
+//
+// It costs mass and the mass is welcome: it sits 17 mm below the pulley
+// axes and buys pen force, which is the quantity PLAN.md 7.12 made scarce.
 module plate_2d() {
-    difference() {
-        outline_2d();
-        // Open out the lobe, below where the body's spine joins it.
-        intersection() {
-            difference() {
-                translate([0, CAR_Z]) circle(r = CHASSIS_R_LOW + 1);
-                lobe_keep_2d();
-            }
-            translate([-CHASSIS_R_LOW - 1, CAR_Z - CHASSIS_R_LOW - 1])
-                square([2 * CHASSIS_R_LOW + 2, CHASSIS_R_LOW + 1 + SPINE_Z0]);
-        }
-        // one window, in the spine between the lobe and the motors. The
-        // board's own bay is gone with the rectangular board.
-        offset(r = WINDOW_R) offset(delta = -WINDOW_R)
-            translate([-28, CAR_Z + SPINE_Z0 + 4]) square([56, 26]);
-    }
+    outline_2d();
 }
 
 // ------------------------------------------------------------- the part ---
@@ -194,12 +171,16 @@ module chassis_part() {
                 translate([sx * PLU_FOOT_PITCH / 2, CAR_Z + PLU_R, 0])
                     cylinder(d = BOSS_D, h = CHASSIS_T + PLU_FOOT_LIFT);
         }
-        // the working pen passes through the arm that points at station 0
+        // the working pen passes through the plate - and it is the ONLY thing
+        // that does. Everything else in this block is a bolt or a blind seat.
         translate([0, -PEN_DROP, -PAD_H - 1])
             cylinder(d = PEN_HOLE_D, h = CHASSIS_T + PAD_H + 2);
-        // the mast itself
-        translate([0, CAR_Z, -PAD_H - 1])
-            cylinder(d = MAST_OD + 0.1, h = CHASSIS_T + PAD_H + 6);
+        // the mast's front seat, BLIND from the back face: the mast is
+        // clamped at its rear end by the core bracket and only located here,
+        // so there is no reason to open the wall side of the plate for it
+        translate([0, CAR_Z, MAST_SEAT_WALL])
+            cylinder(d = MAST_OD + 0.1,
+                     h = CHASSIS_T + MAST_ROOT_H - MAST_SEAT_WALL + 0.01);
         // every bolt through the plate
         for (h = board_bolts()) translate([h[0], h[1], -1])
             cylinder(d = BOARD_BOLT_D, h = CHASSIS_T + BOARD_STANDOFF + 2);
@@ -228,9 +209,11 @@ module chassis_part() {
             translate([sx * PLU_FOOT_PITCH / 2, CAR_Z + PLU_R,
                        CHASSIS_T + PLU_FOOT_LIFT - INSERT_L])
                 cylinder(d = INSERT_D, h = INSERT_L + 0.01);
-        // the motor shafts and pulleys come through
-        for (sx = [-1, 1]) translate([sx * AXIS_DX / 2, 0, -1])
-            cylinder(d = PULLEY_HUB_D + 4, h = CHASSIS_T + 2);
+        // There used to be a ⌀24 clearance hole at each motor axis here. The
+        // shaft tip is at y 30,4 and the pulley's hub ends at 27; the plate's
+        // back face is at 5. Nothing has ever come through - the holes were
+        // left from a layout where the pulley sat further forward.
+        // `Pulley hinter der Frontplatte` keeps that true.
     }
 }
 
