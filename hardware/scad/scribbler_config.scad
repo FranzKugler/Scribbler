@@ -155,7 +155,10 @@ function belt_pinch_x() = AXIS_DX / 2 - PULLEY_D / 2;
 // best. The chute is part of the motor carrier (PLAN 7.8); what lives here
 // is the path it has to deliver, because that is what the checks are
 // written against.
-BELT_DROP_X    = 60.0;    // where the free fall ends up
+// [D] 68, not 60. The shell's rear section stands at +-61 and the slack run
+// has to fall OUTSIDE it: 60 would have put the belt inside the enclosure for
+// 110 mm. The chute gets flatter for it, 54 deg to 45, and 27 is the limit.
+BELT_DROP_X    = 68.0;    // where the free fall ends up
 BELT_CHUTE_Z   = -30.0;   // and where it leaves the chute
 // Steep enough that a limp belt slides: ABS on rubber wants more than about
 // 27 degrees from the horizontal, and this is measured the same way.
@@ -601,6 +604,97 @@ function pad_to_post() =
     min([for (a = PAD_ANGLES, b = ROLLER_ANGLES)
             2 * PAD_R * abs(sin((a - b) / 2))]);
 
+// ---------------------------------------------------------- the shell ------
+//
+// [D] The plate grows a wall and a lid, and the motors stay outside it. Three
+// reasons for that last part, in order: the belt corridor (above the pulley
+// axes nothing may cross x = +-44,75 near the belt plane, so a wall that
+// reached the motors would have to pinch to 89,5 mm wide and open out again
+// behind them - a waist, and an overhang however it is printed); heat, since
+// a NEMA 17 packed in ABS has nowhere to put it; and that every machine of
+// this kind leaves them out. What the shell covers is the MECHANISM: the
+// carousel, the collars, the index drive, the plunger and the board.
+//
+// Measured on 2026-11-24, which is what the numbers below come from:
+//     mechanism   x -56,7 .. +48,2   y   0..137   z -133,2 ..   -6,5
+//     board       x -66,0 .. +66,0   y  11.. 17   z -144,5 ..  -32,5
+//     motors      x -65,9 .. +65,9   y  27.. 72   z  -21,1 ..  +21,1
+// The mechanism is far narrower than the bot: width and the bottom edge come
+// from the BOARD, the top from the MOTORS. So the shell is wide only where
+// the board is - a bay at the front, y 5..28 - and narrow behind it, which is
+// what lets the slack belt fall outside it at the belt plane.
+SHELL_T        =  2.5;    // [D] wall; 300x300 enclosed and ABS, so one piece
+SHELL_BAY_X    = 69.5;    // half width of the front bay: board 66 + 1 + wall
+SHELL_BAY_Y    = 28.0;    // how far back the bay reaches; the belt plane is 38
+SHELL_BAY_RAMP =  8.5;    // 45 deg from the bay to the rear section, so the
+                          //   outward-facing step prints without support
+SHELL_X        = 61.0;    // [D] behind it: mechanism 56,7 + 1,8 + wall
+// The top edge is a step, and it costs nothing because it is only the
+// outline: printed front face down, this IS the first layer. In the middle
+// the wall reaches over the plunger's rail; outboard it stops under the
+// motors and their six posts stand outside the box altogether.
+SHELL_TOP_MID  =  -1.0;   // top edge for |x| <= SHELL_TOP_X; rail ends at -6,5
+// [D] 21, not 24. The motor bodies' inner faces are at x = +-23,605 and the
+// wall would have stood 0,4 mm inside them - found by intersecting the two
+// solids, not by any clearance, because no row knew the wall existed yet.
+// 21 clears the motors by 2,6 and the plunger rail, which is 24 wide, by 6,5.
+SHELL_TOP_X    = 21.0;    // outer face of the castle's two side walls
+SHELL_TOP_OUT  = -24.0;   // outboard: under the motors, which reach -21,1
+SHELL_BOT      = -148.0;  // the board's USB socket hangs to -144,5
+SHELL_R        =  4.0;    // corner radius of the outline
+SHELL_CABLE_D  =  8.0;    // the USB cable's way out, at x = 0
+
+LID_Y          = 123.0;   // [D] the lid's inner face; the rail ends at 118
+LID_T          =  2.5;
+LID_HOLE_D     = 100.0;   // [D] not for the pens' tails, which need 90 - for
+                          //   LOADING: a collar sweeps r 48,5 and the bayonet
+                          //   is fed from behind. Long pens then stand 14 mm
+                          //   out of it, which is how one sees what is loaded.
+LID_BOLTS      = [[-55, -142], [55, -142], [-55, -86], [55, -86],
+                  [-55, -30], [55, -30], [-16, -8], [16, -8]];
+
+// [D] The plunger's servo hangs off the rail's +x side and has to cross the
+// castle's wall - it cannot not: the castle is only as wide as the rail plus
+// its walls, and the servo is 28 mm of body beyond that. So it goes THROUGH,
+// like the motor posts do, and the opening is written from the servo's own
+// numbers so it cannot drift. Behind the motors there would have been room
+// to widen the box instead, but the step would have had to rise 10 mm in the
+// 8 mm of depth between the motors' rear face and the servo - an overhang
+// steeper than 45 deg, which is the one thing this part must not have.
+SERVO_WIN_CL   =  1.5;
+function servo_win_y() = [PLU_SERVO_Y - MG90S[0] / 2 - MG90S_SHAFT_X - SERVO_WIN_CL,
+                          PLU_SERVO_Y + MG90S[0] / 2 - MG90S_SHAFT_X + SERVO_WIN_CL];
+function servo_win_z() = [CAR_Z + PLU_R - MG90S[2] / 2 - SERVO_WIN_CL,
+                          CAR_Z + PLU_R + MG90S[2] / 2 + SERVO_WIN_CL];
+// It crosses TWO walls, not one: the castle's side at x = 21 and the
+// outboard top at z = -24, because the servo's body straddles both. The
+// window therefore runs out to the servo's own far face.
+function servo_win_x() = [SHELL_TOP_X - SHELL_T - 1,
+                          PLU_RAIL_W / 2 + MG90S[2] + SERVO_WIN_CL];
+
+// [S] M3 heat-set inserts: 4,0 mm bore, 5 mm deep, and they have earned it.
+// Everything that used to carry its own number - the plunger rail's two
+// blind holes were 4,2 - is on these two now.
+INSERT_D       =  4.0;
+INSERT_L       =  5.0;
+INSERT_BOSS_D  =  8.0;    // 2 mm of wall round an insert
+MOTOR_POST_D   =  9.0;    // [D] the six standoffs, plate y 5 to motor face 50
+MECH_X         = 56.7;    // [S] the mechanism's own half width, measured
+
+/** The shell's outer outline at a given half width, in the bot's x/z. */
+function shell_profile(hx) = [
+    [-hx, SHELL_BOT], [hx, SHELL_BOT], [hx, SHELL_TOP_OUT],
+    [ SHELL_TOP_X, SHELL_TOP_OUT], [ SHELL_TOP_X, SHELL_TOP_MID],
+    [-SHELL_TOP_X, SHELL_TOP_MID], [-SHELL_TOP_X, SHELL_TOP_OUT],
+    [-hx, SHELL_TOP_OUT]];
+
+function shell_y0()     = CHASSIS_Y + CHASSIS_T;        // the wall's root, 5
+function motor_post_h() = MOTOR_FACE_Y - shell_y0();    // 45
+/** Top of the plunger rail and bottom of the board, the two things the
+ *  shell's top and bottom edges are set by. */
+function plu_top_z()    = CAR_Z + PLU_RINNER + PLU_RAIL_H;
+function board_low_z()  = CAR_Z - BOARD_DOWN - 4.0;     // the USB socket
+
 // --------------------------------------------------------- the board -------
 //
 // [D] Round the carousel, not above the motors. Three reasons, in order of
@@ -657,10 +751,14 @@ BOARD_FILLET   =   5.0;   // the four corners; the lower two are the lowest,
 BOARD_HOLE_R   =  46.5;   // the carousel's hole, ⌀93; the front disc is
                           //   r 44,2 at this depth
 BOARD_BOLT_A   = [60, 120, 180, 240, 300];   // clear of pads and roller posts
-BOARD_BOLT_R   =  48.0;   // on the chassis lobe's rim
+// [D] 49 and a ⌀8 boss, not 48 and ⌀9. At 48 the boss reached in to r 43,5
+// and the magazine's front disc is r 44,2 at the same depth - they overlapped
+// by 0,7 mm, which had been there since the standoffs were drawn and which
+// only the solid intersection found. 49 with ⌀8 leaves 0,8.
+BOARD_BOLT_R   =  49.0;   // on the chassis lobe's rim
 BOARD_BOLT_D   =   2.6;   // M2.5
 POST_CLEAR     =  12.0;   // the hole the chassis's roller posts come through
-BOARD_BOSS_D   =   9.0;   // the standoffs the board sits on
+BOARD_BOSS_D   =   8.0;   // the standoffs the board sits on
 BOARD_T        =   1.6;   // [S] JLC04161H-7628, four layers
 BOARD_STANDOFF =   6.0;   // chassis back face to the board
 
@@ -1062,7 +1160,7 @@ CHECKS = [
     ["Laufbahn frei von den Huelsenbunden",   PLATE_R - (CAR_R + SLEEVE_OD / 2), 0],
     ["Laufbahn frei vom Federsitz",
         (PLATE_REAR_Y + PLATE_T - RET_SEAT_T) - (roller_bearing_y() + ROLLER_W), 0.25],
-    ["Laufrollen im Gehaeuse",                SHELL_W / 2 - (ROLLER_AT + ROLLER_R), MARGIN],
+    ["Laufrollen im Gehaeuse",   (SHELL_X - SHELL_T) - (ROLLER_AT + ROLLER_R), MARGIN],
     ["Indexantrieb hinter dem Rueckteller",   (GEN_Y - GEN_W - GEN_GAP) - (PLATE_REAR_Y + PLATE_T), MARGIN],
     ["Buende frei an den Motoren vorbei",     sweep_vs_motors(COLLAR_OD / 2), MARGIN],
     ["Buende frei voneinander",      station_chord(CAR_R) - COLLAR_OD,        MARGIN],
@@ -1150,6 +1248,28 @@ CHECKS = [
     ["Stuetzkonus druckbar",                  45 - cone_angle(),              5],
     ["Stuetzkonus frei von den Federn",       (CAR_R - RET_DE / 2) - GEN_R,   2],
     // the chassis, in the 6 mm it has to live in
+    ["Schale frei von der Platine",    SHELL_BAY_X - SHELL_T - BOARD_W / 2,    1.0],
+    ["Schale frei von der Mechanik",   SHELL_X - SHELL_T - MECH_X,             1.0],
+    ["Gurtfall frei von der Schale",   BELT_DROP_X - BELT_T / 2 - SHELL_X,     5.0],
+    ["Schalendach ueber der Schiene",
+        (SHELL_TOP_MID - SHELL_T) - plu_top_z(),                               2.0],
+    ["Schalendach unter den Motoren",  -SHELL_TOP_OUT - MOTOR_BODY / 2,        2.0],
+    ["Kastenwand frei von den Motoren",
+        (AXIS_DX / 2 - MOTOR_BODY / 2) - SHELL_TOP_X,                          2.0],
+    ["Kastenwand frei von der Schiene",
+        (SHELL_TOP_X - SHELL_T) - PLU_RAIL_W / 2,                              2.0],
+    ["Platinenbosse frei vom Frontteller",
+        (BOARD_BOLT_R - BOARD_BOSS_D / 2) - PLATE_R,                           0.5],
+    ["Servofenster umfasst den Servo",
+        (servo_win_z()[1] - servo_win_z()[0]) - MG90S[2],                      2.0],
+    ["Schalenboden unter der Platine", board_low_z() - (SHELL_BOT + SHELL_T),  1.0],
+    ["Bay reicht hinter die Platine",
+        (SHELL_BAY_Y - SHELL_BAY_RAMP) - (board_y() + XIAO[2] + BOARD_T),      2.0],
+    ["Bay endet vor der Gurtebene",    (BELT_Y - BELT_W / 2) - SHELL_BAY_Y,    5.0],
+    ["Deckel hinter dem Stoessel",     LID_Y - PLU_RAIL_Y1,                    2.0],
+    ["Deckelloch laesst den Bund durch", LID_HOLE_D / 2 - collar_sweep(),      1.0],
+    ["Deckelbosse traegt die Mutter",  8.0 - INSERT_L,                         2.0],
+    ["Motorsaeulen im Korridor",       motor_bolt_corridor(),                  1.0],
     ["Chassis vor dem Fronttteller",          PLATE_FRONT_Y - (CHASSIS_Y + CHASSIS_T), 0.5],
     ["Chassis hinter der Wandebene",          CHASSIS_Y - PAD_H,                       0],
     ["Zurueckgezogene Spitze frei vom Chassis", PEN_LIFT - (CHASSIS_Y + CHASSIS_T),    1.5],

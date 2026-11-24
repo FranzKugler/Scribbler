@@ -1015,7 +1015,8 @@ reaches the shaft, the other does not.
   The pen is drawn pressing with 2,21 N where the belts hold the whole bot on the wall with
   0,15…0,77 N. Both springs come down by about an order of magnitude and the plunger's rate with
   them; measure a real pen on a scale first.
-- **A detent for the bayonet** (§7.11). The lugs and the notches are drawn and exporting; what
+- **A detent for the bayonet** (§7.11).
+- **Cut-outs in the shell** for the card slot and the display (§7.14), once the board is laid out. The lugs and the notches are drawn and exporting; what
   keeps the collar from turning back out of them is not.
 - **Order and measure the springs** (§7.4). Both are specified by rate rather than by part
   number, and the pen force of 2,05 N is a calculation with an assumed μ in it. A kitchen scale
@@ -1434,3 +1435,62 @@ be happy anywhere between 0,1 and 0,4 N, a fixed spring at 0,1 covers every anch
 2 m and the whole question is moot. And if a pen needs 0,3 N to lay ink reliably, the answer is
 not a control loop either — it is **more mass**, because `F_wand` is proportional to it, and that
 is a 200 g weight bolted to the chassis, not a sensor.
+
+### 7.14 The enclosure
+
+Asked for on 2026-11-24: a shell with motor standoffs and walls instead of the bare plate, a lid
+with a round hole, M3 heat-set inserts (⌀4,0 × 5). Two printed parts, `PART="chassis"` and
+`PART="lid"` in `shell.scad`.
+
+**It is shaped by one measurement.** The mechanism is far narrower than the bot:
+
+```
+Mechanik   x -56,7 .. +48,2   y   0..137   z -133,2 ..  -6,5
+Platine    x -66,0 .. +66,0   y  11.. 17   z -144,5 .. -32,5
+Motoren    x -65,9 .. +65,9   y  27.. 72   z  -21,1 .. +21,1
+```
+
+Width and the bottom edge come from the **board**, the top from the **motors**. So the wall is
+wide only where the board is — a bay at ±69,5 from y 5 to 19,5, then a 45° step in to ±61 — and
+that is what lets the slack belt fall outside it. `BELT_DROP_X` moved 60 → 68 for the same
+reason; the chute goes from 54° to 45°, against a 35° limit.
+
+**The motors stay outside**, on six posts from the plate to y 50, bolted M3 × 55 from the front
+into their own threads so a post is only ever in compression. Three per motor, and they are
+`motor_bolts()`' own three — the outer upper one was left out of that list long ago precisely
+because this post would cross the belt plane in the belt's quadrant.
+
+**The top edge is a step**, and it costs nothing because printed front-face-down the outline *is*
+the first layer: −1 over the plunger's rail for |x| ≤ 21, −24 outboard under the motors.
+
+| | |
+|---|---|
+| shell | 235 cm³, **111 g**, 139 × 188 × 123 mm |
+| lid | 20 cm³, **10 g**, ⌀100 hole |
+| against | the old bare plate, 20 g |
+
+**And it pays for itself in §7.12's currency.** 673 g instead of 573, centre of mass 32,8 mm
+down instead of 27,7 — so **17 % more pen force everywhere**, which is the one thing that was
+scarce. The 200 g of ballast §7.12 ended with is the enclosure.
+
+**Three collisions, and no clearance row saw any of them**, because a row is a number from
+constants and the wall was new. They came out of intersecting the solids:
+
+* the **castle wall at ±24 stood 0,4 mm inside the motor bodies** (inner faces at ±23,605) → 21;
+* the **board's standoffs reached r 43,5 into the magazine's front disc at r 44,2** — a 0,7 mm
+  overlap that had been there since the standoffs were drawn, nothing to do with the shell →
+  bolt circle 48 → 49, boss ⌀9 → ⌀8;
+* the **plunger's servo crosses two walls**, the castle's side and the outboard top, and cannot
+  not: the castle is only as wide as the rail plus its walls and the servo is 28 mm of body
+  beyond that. Widening the box behind the motors would have needed a 10 mm step in the 8 mm
+  between the motors' rear face and the servo — steeper than 45°, the one thing this part must
+  not have. So it goes **through**, like the posts do, and the window is written from the
+  servo's own dimensions.
+
+Four rows now say so, and the solid intersection is part of the drill from here: `assembly.scad`
+catches transforms, `CHECKS` catches dimensions, and neither catches a new body overlapping an
+old one.
+
+Left: cut-outs for the card slot and the display once the board is laid out; a lip or gasket on
+the lid; and the depth, which is 123 and which the user is right to call thick — it is set by
+`plu_y_free() + PLU_CARRIER_L`, so it comes down when the springs do (§7.12) and not before.

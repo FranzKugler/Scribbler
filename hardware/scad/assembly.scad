@@ -52,6 +52,7 @@ SHOW_BELT   = true;       // where the two belts leave, indicative only
 SHOW_BOARD  = true;
 SHOW_CABLE  = true;       // and the cable the bot is powered through
 SHOW_LONG   = true;       // two of the four pens are the 130 mm ones
+SHOW_LID    = true;       // the shell's rear lid; false to look inside
 REPORT      = true;
 
 $fa = 2; $fs = 0.5;
@@ -75,7 +76,8 @@ function pen_len(i) = (SHOW_LONG && i % 2 == 0) ? PEN_LEN_LONG : PEN_LEN_SHORT;
 // share a grey on purpose: they are not the subject. The four pens get the
 // four colours the whole changer exists for.
 
-C_CHASSIS  = [0.20, 0.42, 0.66];        // the one plate everything hangs off
+C_CHASSIS  = [0.20, 0.42, 0.66];        // the shell: plate, wall and posts
+C_LID      = [0.30, 0.52, 0.74];        // its rear lid, a shade lighter
 C_MAGAZINE = [0.93, 0.62, 0.16];        // the drum, one printed part
 C_BRACKET  = [0.25, 0.62, 0.35];        // core bracket on the mast
 C_RING     = [0.95, 0.85, 0.30];        // the two guide rings per pen
@@ -102,7 +104,7 @@ module legend() {
     echo("  violett    Kurbel           rot      Buende (4)");
     echo("  oliv       Rollenboecke (3) navy     Stoesselschiene");
     echo("  magenta    Stoesselschlitten grau    Kaufteile, Mast, Stange");
-    echo("  orange     Andrucklager (2)");
+    echo("  orange     Andrucklager (2)   hellblau Deckel");
     echo(str("  Stifte in den vier Farben; Zustand: ", STATE,
              ", EXPLODE = ", EXPLODE));
 }
@@ -121,6 +123,11 @@ module out(n)  { translate([0, 0, n * EXPLODE]) children(); }
 
 module printed_chassis() {
     color(C_CHASSIS) chassis();
+}
+
+// Comes off backwards, which is also the only way a pen goes in or out.
+module printed_lid() {
+    back(3) color(C_LID) lid();
 }
 
 // The drum, its four pens, their collars and their return springs: one group,
@@ -227,6 +234,7 @@ module assembly() {
     printed_core();
     printed_rollers();
     printed_plunger();
+    if (SHOW_LID) printed_lid();
     if (SHOW_BOARD) back(1) board();
     if (SHOW_CABLE) back(1) usb_cable();
     // the two points the whole frame is measured from

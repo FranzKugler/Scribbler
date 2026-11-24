@@ -1,7 +1,7 @@
 /**
  * shell
- * The chassis: one plate in the x/z plane at the very front, with everything
- * else hanging off the back of it.
+ * The enclosure: a plate in the x/z plane at the very front, a wall standing
+ * back off its edge, and a lid that closes it. Two printed parts.
  *
  * There is no clamshell, and that is a consequence of the belts rather than a
  * style. The band y = 0 to 6 is the only depth that is free across the whole
@@ -18,9 +18,15 @@
  * Printed face down, 3 mm thick, no support anywhere: every boss stands off
  * the back face and every hole is through.
  *
- * What it is not: finished. It has no cut-outs for USB, the card or the
- * display, because where those sit on the board has not been looked at yet,
- * and no lid. The motor carriers are a separate part and not drawn here.
+ * The MOTORS ARE OUTSIDE IT, on six posts that rise from the plate alongside
+ * the box rather than through it - scribbler_config.scad says why. The wall's
+ * outline is a step: over the plunger's rail in the middle, under the motors
+ * outboard, and that costs nothing because printed front face down the
+ * outline IS the first layer.
+ *
+ * What it is not: finished. It has no cut-outs for the card slot or the
+ * display, because where those sit on the board has not been looked at yet.
+ * The motor carriers - idler and belt chute - are a separate part.
  *
  * Three interfaces it does have to get right, and all three are stated
  * elsewhere so they cannot drift: the three roller brackets' foot plane
@@ -43,6 +49,11 @@ BOSS_D  = 7.5;
 POST_D  = 9.0;
 WINDOW_R = 4.0;         // corner radius of the lightening windows
 SPINE_Z0 = 18.0;        // how far the body reaches down into the lobe
+LID_BOSS_L = 8.0;       // length of a lid boss, so INSERT_L fits with wall
+
+/** Local z of a point at the bot's depth y. The part's own z = 0 is the
+ *  plate's FRONT face, which is the bot's y = CHASSIS_Y. */
+function lz(y) = y - CHASSIS_Y;
 
 // Local frame of the printed part: x and y as in the bot's x and z, z = 0 at
 // the chassis's own front face and +z into the room. That frame is left
@@ -52,6 +63,57 @@ SPINE_Z0 = 18.0;        // how far the body reaches down into the lobe
 // working pen's hole 40 mm above the axes.
 
 // ------------------------------------------------------------- outline ----
+
+/** The shell's outline at a given half width, rounded. */
+module shell_outline(hx) {
+    offset(r = SHELL_R, $fn = 32) offset(delta = -SHELL_R)
+        polygon(shell_profile(hx));
+}
+
+/** The wall's cross-section at a given half width. */
+module shell_ring(hx) {
+    difference() {
+        shell_outline(hx);
+        offset(delta = -SHELL_T) shell_outline(hx);
+    }
+}
+
+// One slice of the outline at a depth, as a wafer - the two hulls below are
+// built from these, which is how the 45 deg step from the bay to the rear
+// section comes out as one surface instead of a stack of rings.
+module shell_wafer(hx, y, h = 0.01, inner = false) {
+    translate([0, 0, lz(y)]) linear_extrude(height = h)
+        if (inner) offset(delta = -SHELL_T) shell_outline(hx);
+        else shell_outline(hx);
+}
+
+module shell_wall() {
+    yb = SHELL_BAY_Y - SHELL_BAY_RAMP;
+    // the bay, round the board
+    translate([0, 0, lz(shell_y0())])
+        linear_extrude(height = yb - shell_y0()) shell_ring(SHELL_BAY_X);
+    // the step, at 45 deg so its outward-facing side prints unsupported
+    difference() {
+        hull() { shell_wafer(SHELL_BAY_X, yb); shell_wafer(SHELL_X, SHELL_BAY_Y); }
+        hull() { shell_wafer(SHELL_BAY_X, yb - 0.5, 0.01, true);
+                 shell_wafer(SHELL_X, SHELL_BAY_Y + 0.5, 0.01, true); }
+    }
+    // and back to the lid
+    translate([0, 0, lz(SHELL_BAY_Y)])
+        linear_extrude(height = LID_Y - SHELL_BAY_Y) shell_ring(SHELL_X);
+    // the bosses the lid's inserts go into, each merged into the wall
+    for (b = LID_BOLTS) translate([b[0], b[1], lz(LID_Y) - LID_BOSS_L])
+        cylinder(d = INSERT_BOSS_D, h = LID_BOSS_L);
+}
+
+/** Six posts from the plate's back face to the motors' mounting face. The
+ *  three per motor are motor_bolts()' own - the outer upper one is left out
+ *  there because this post would cross the belt plane in the belt's own
+ *  quadrant, which is the whole reason that list has three and not four. */
+module motor_posts() {
+    for (b = motor_bolts())
+        translate([b[0], b[1], 0]) cylinder(d = MOTOR_POST_D, h = lz(MOTOR_FACE_Y));
+}
 
 module outline_2d() {
     // the lobe round the magazine
@@ -63,6 +125,8 @@ module outline_2d() {
     // the wings that reach the motors' mounting holes
     translate([-CHASSIS_X_WING, -MOTOR_BODY / 2 - 2])
         square([2 * CHASSIS_X_WING, MOTOR_BODY + 4]);
+    // and the shell's own footprint, because the wall has to stand on plate
+    shell_outline(SHELL_BAY_X);
 }
 
 // The lobe is mostly air: hub, four arms, rim. Everything else of the circle
@@ -105,6 +169,8 @@ module chassis_part() {
     mirror([0, 1, 0]) difference() {
         union() {
             linear_extrude(height = CHASSIS_T) plate_2d();
+            shell_wall();
+            motor_posts();
             // the mast's root, standing off the back face
             translate([0, CAR_Z, 0]) cylinder(d = 12, h = CHASSIS_T + MAST_ROOT_H);
             // the three pads that slide on the wall
@@ -141,12 +207,27 @@ module chassis_part() {
             f = roller_foot_xz(i);
             translate([f[0], f[1], -1]) cylinder(d = M3, h = 60);
         }
+        // the motor bolts run the whole length of their posts: M3 x 55 from
+        // the front, into the motor's own threads, so the post is only ever
+        // in compression and nothing has to be reached from behind
         for (b = motor_bolts())
-            translate([b[0], b[1], -1]) cylinder(d = M3, h = CHASSIS_T + 2);
+            translate([b[0], b[1], -1]) cylinder(d = M3, h = lz(MOTOR_FACE_Y) + 2);
+        // the lid's inserts, from the back
+        for (b = LID_BOLTS)
+            translate([b[0], b[1], lz(LID_Y) - INSERT_L])
+                cylinder(d = INSERT_D, h = INSERT_L + 1);
+        // the plunger servo comes through the castle's +x wall
+        let (wx = servo_win_x(), wy = servo_win_y(), wz = servo_win_z())
+            translate([wx[0], wz[0], lz(wy[0])])
+                cube([wx[1] - wx[0], wz[1] - wz[0], wy[1] - wy[0]]);
+        // the power cable's way out of the bottom wall, on x = 0
+        translate([0, SHELL_BOT + SHELL_T / 2, lz(board_y() + BOARD_T + 2)])
+            rotate([-90, 0, 0]) cylinder(d = SHELL_CABLE_D, h = SHELL_T + 2, center = true);
         // blind holes for the rail's two M3 inserts, from the back face
         for (sx = [-1, 1])
-            translate([sx * PLU_FOOT_PITCH / 2, CAR_Z + PLU_R, CHASSIS_T + PLU_FOOT_LIFT - 4.2])
-                cylinder(d = 4.2, h = 5);
+            translate([sx * PLU_FOOT_PITCH / 2, CAR_Z + PLU_R,
+                       CHASSIS_T + PLU_FOOT_LIFT - INSERT_L])
+                cylinder(d = INSERT_D, h = INSERT_L + 0.01);
         // the motor shafts and pulleys come through
         for (sx = [-1, 1]) translate([sx * AXIS_DX / 2, 0, -1])
             cylinder(d = PULLEY_HUB_D + 4, h = CHASSIS_T + 2);
@@ -158,7 +239,30 @@ module chassis() {
     translate([0, CHASSIS_Y, 0]) rotate([-90, 0, 0]) chassis_part();
 }
 
+// --------------------------------------------------------------- lid -----
+//
+// A flat plate on the shell's rear section with one big round hole in it.
+// The hole is sized for LOADING, not for the pens' tails: a collar sweeps
+// r 48,5 and the bayonet is fed from behind, so 100 is the number. Drawn in
+// the same left-handed x/z frame as the plate, so it carries its own mirror -
+// it is not symmetric in z, the step at the top sees to that.
+
+module lid_part() {
+    mirror([0, 1, 0]) difference() {
+        linear_extrude(height = LID_T) shell_outline(SHELL_X);
+        translate([0, CAR_Z, -1]) cylinder(d = LID_HOLE_D, h = LID_T + 2, $fn = 128);
+        for (b = LID_BOLTS) translate([b[0], b[1], -1])
+            cylinder(d = M3, h = LID_T + 2);
+    }
+}
+
+/** In the bot's frame: the plate's front face at y = CHASSIS_Y. */
+module lid() {
+    translate([0, LID_Y, 0]) rotate([-90, 0, 0]) lid_part();
+}
+
 // openscad -o chassis.stl --export-format binstl -D PART=\"chassis\" shell.scad
 PART = "chassis";
 if (PART == "chassis") chassis_part();
+else if (PART == "lid") lid_part();
 else if (PART == "outline") linear_extrude(height = 1) plate_2d();
