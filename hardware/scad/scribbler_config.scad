@@ -162,8 +162,15 @@ function belt_pinch_x() = AXIS_DX / 2 - PULLEY_D / 2;
 // 1,2 mm INSIDE the wall. The chute is the thing that sets this number, not
 // the belt - the belt only needs to clear the wall, the chute has to carry
 // it past the corner with its own 2,5 mm of material. 42,9 deg, against 35.
-BELT_DROP_X    = 72.0;    // where the free fall ends up
-BELT_CHUTE_Z   = -30.0;   // and where it leaves the chute
+BELT_DROP_X    = 71.0;    // where the free fall ends up
+// [D] -48 and 57 deg, not -30 and 43. The chute has to get past the OUTER
+// motor bolt's post at (60,25 / -15,5), and the only way past it is under:
+// over it would need 21 deg, and 35 is where a belt stops sliding. 57 clears
+// the post by 1,4 mm. It then crosses the shell's wall rather than clearing
+// it - steeper means lower at x 61, and there is no angle that does both -
+// so the wall gets a window, the way it already has one for the plunger's
+// servo and six holes for the motor posts. PLAN.md 7.15.
+BELT_CHUTE_Z   = -48.0;   // and where it leaves the chute
 // Steep enough that a limp belt slides: ABS on rubber wants more than about
 // 27 degrees from the horizontal, and this is measured the same way.
 function chute_angle() = atan(-BELT_CHUTE_Z / (BELT_DROP_X - belt_pinch_x()));
@@ -695,7 +702,7 @@ BBR_BOSS_D     =  8.0;
 // post at 24,75..33,75 and the outer at 55,75..64,75, with the upper one at
 // z +16 so it misses the pulley's ⌀20 hub by 2.
 BBR_BOLTS      = [[48, -16], [48, 16]];    // per side, on the plate, + x
-BBR_CH_IN      =  2.0;    // how far out the chute starts from the pinch, so
+BBR_CH_IN      =  3.0;    // how far out the chute starts from the pinch, so
                           //   its lip does not touch the idler's bearing
 BBR_Y1         = 45.0;    // the chute's back face; the pulley ends at 49
 
@@ -746,6 +753,17 @@ function servo_win_z() = [CAR_Z + PLU_R - MG90S[2] / 2 - SERVO_WIN_CL,
 // window therefore runs out to the servo's own far face.
 function servo_win_x() = [SHELL_TOP_X - SHELL_T - 1,
                           PLU_RAIL_W / 2 + MG90S[2] + SERVO_WIN_CL];
+
+/** Where the chute crosses the shell's side wall, and the window it needs
+ *  there. z is taken at the wall's two faces; the half-height is the
+ *  channel's own, plus clearance for the belt to move in it. */
+BELT_WIN_CL    =  3.0;
+function belt_win_z() =
+    let (t = -BELT_CHUTE_Z / (BELT_DROP_X - belt_pinch_x()))
+    [-(SHELL_X + 1) * t + belt_pinch_x() * t - BELT_WIN_CL - 4,
+     -(SHELL_X - SHELL_T - 1 - belt_pinch_x()) * t + BELT_WIN_CL + 4];
+function belt_win_y() = [BELT_Y - BELT_W / 2 - BBR_CH_WALL - BELT_WIN_CL,
+                         BELT_Y + BELT_W / 2 + BBR_CH_WALL + BELT_WIN_CL];
 
 // [S] M3 heat-set inserts: 4,0 mm bore, 5 mm deep, and they have earned it.
 // Everything that used to carry its own number - the plunger rail's two
@@ -1356,8 +1374,8 @@ CHECKS = [
     ["Motorsaeulen im Korridor",       motor_bolt_corridor(),                  1.0],
     ["Lagerbock vor dem Pulley",       (BELT_Y - PULLEY_FRONT) - bbr_pin_y0(),  1.0],
     ["Lagerpin reicht ans Lager",      BBR_PIN_L - (IDLER_W + 2),               4.0],
-    ["Rutsche frei von der Schalenwand",
-        belt_path_x(SHELL_TOP_OUT) - SHELL_X - BBR_CH_T,                        0.5],
+    // (The chute used to be asked to clear the wall. It crosses it now, on
+    //  purpose and through a window - `Gurtfenster umfasst die Rutsche`.)
     ["Rutschenbolzen frei von den Motorsaeulen",
         min([for (b = BBR_BOLTS, m = motor_bolts()) if (m[0] > 0)
                 norm([b[0] - m[0], b[1] - m[1]])]) - (BBR_BOSS_D + MOTOR_POST_D) / 2, 1.0],
@@ -1378,11 +1396,14 @@ CHECKS = [
     // everything - and then re-cut the chute at roughly 50 deg. Three
     // constants, and they move the enclosure's shoulder, so they are not a
     // change to make in passing. PLAN.md 7.15.
+    ["Gurtfenster umfasst die Rutsche",
+        (belt_win_z()[1] - belt_win_z()[0]) - (BBR_CH_T + BELT_T + 1.5) / sin(chute_angle()),
+                                                                           4.0],
     ["Rutsche frei von der Motorsaeule",
         let (a = bbr_chute()[0], u = (bbr_chute()[1] - a) / norm(bbr_chute()[1] - a),
              v = [AXIS_DX / 2 + MOTOR_BOLT_PITCH / 2, -MOTOR_BOLT_PITCH / 2] - a)
         abs(v[0] * u[1] - v[1] * u[0])
-        - MOTOR_POST_D / 2 - (BBR_CH_T + BELT_T + 1.5) / 2,              1.0, true],
+        - MOTOR_POST_D / 2 - (BBR_CH_T + BELT_T + 1.5) / 2,                    1.0],
     ["Rutsche frei vom Andrucklager",
         norm(bbr_chute()[0] - idler_xz(1)) - IDLER_D / 2 - BBR_CH_WALL,        0.5],
     ["Chassis vor dem Fronttteller",          PLATE_FRONT_Y - (CHASSIS_Y + CHASSIS_T), 0.5],

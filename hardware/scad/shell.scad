@@ -207,6 +207,12 @@ module chassis_part() {
         let (wx = servo_win_x(), wy = servo_win_y(), wz = servo_win_z())
             translate([wx[0], wz[0], lz(wy[0])])
                 cube([wx[1] - wx[0], wz[1] - wz[0], wy[1] - wy[0]]);
+        // the chute and its belt cross the side wall; 7.15 says why no
+        // angle avoids it
+        for (sx = [-1, 1]) let (wz = belt_win_z(), wy = belt_win_y())
+            translate([sx * (SHELL_X - SHELL_T - 8), wz[0], lz(wy[0])])
+                mirror([sx < 0 ? 1 : 0, 0, 0])
+                    cube([SHELL_T + 10, wz[1] - wz[0], wy[1] - wy[0]]);
         // the power cable's way out of the bottom wall, on x = 0
         translate([0, SHELL_BOT + SHELL_T / 2, lz(board_y() + BOARD_T + 2)])
             rotate([-90, 0, 0]) cylinder(d = SHELL_CABLE_D, h = SHELL_T + 2, center = true);

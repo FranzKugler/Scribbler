@@ -1582,17 +1582,22 @@ Three things shaped it, all found by intersecting solids:
   at the pulley's bottom — that is where the belt leaves — so the channel's inboard lip would sit
   inside them. The cut is not a repair, it is what shapes the chute's mouth.
 
-**And one conflict is open.** The chute's line passes **2,6 mm** from the outer motor bolt's post
-at (60,25 / −15,5) and needs 7,2. The window it has to get through is between that post's bottom
-at z −20 and the shell's top-outboard edge at −24: **four millimetres for five and a half**.
-Steepening the chute to duck under the post pushes it into the wall; flattening it pushes it
-into the post.
+**Resolved on 2026-11-24: the chute goes under the post and through the wall.** The window it
+had to thread was four millimetres wide — between the outer motor bolt's post, whose bottom is at
+z −20, and the shell's top-outboard edge at −24 — for five and a half of channel. Over the post
+would have needed 21°, and 35 is where a belt stops sliding, so under was the only side. At 57°
+it clears the post by 1,4 mm.
 
-The way out is to drop `SHELL_TOP_OUT` from −24 to about −30 — the drum's own top is at −32,3, so
-the box still covers everything that matters — and re-cut the chute at roughly 50°, which puts
-`BELT_CHUTE_Z` near −38 and `BELT_DROP_X` near 71. Three constants, and they move the
-enclosure's shoulder down by six millimetres, so it is not a change to make in passing.
-`Rutsche frei von der Motorsaeule` holds the number at −4,55 until it is made.
+What 57° then does is cross the shell's side wall instead of clearing it, and **no angle does
+both**: steeper puts the chute lower at x 61 and deeper into the wall, flatter puts it into the
+post. Lowering the shoulder to clear it was costed and dropped — at −39 it would have let the
+board's top strip out of the box and moved two lid bolts into mid-air, three cascading changes
+for one millimetre of margin.
+
+So the wall gets a window, which is what it already has for the plunger's servo and six holes
+for the motor posts. It is 8 × 21 mm, written from the chute's own line, and the belt moves
+through it — which is what a belt slot in a machine frame is. `BELT_CHUTE_Z` goes −30 → −48 and
+`BELT_DROP_X` 72 → 71 with it.
 
 **It also found a bug in the shell.** The 45° step from the front bay to the rear section was a
 `hull()` between the two outlines — and `hull()` convexifies, so the castle's notch was filled
