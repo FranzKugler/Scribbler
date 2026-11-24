@@ -628,11 +628,17 @@ Two consequences, both in the model:
   at the front they would be at y 4…6, which is inside the chassis plate; proud at the back
   there is no face at all to bear on, because the hub does not end there — it runs straight on
   into the support cone and the wheel. The chassis's mast root shrinks to a token 0,5 mm of boss
-  on its 3 mm of plate, which is enough: the mast is held again by the core bracket's clamp, so
-  it is a beam on two supports and not a cantilever.
+  on its 3 mm of plate.
 
-One thing to check when it is wired: a ⌀3 bore takes three 28 AWG cores (about 2 mm of bundle)
-but not a moulded servo lead, which is roughly 3,5 × 1,5 flat.
+That last sentence used to end *"which is enough: the mast is held again by the core bracket's
+clamp, so it is a beam on two supports and not a cantilever"*, and it was wrong in a way that
+hid two defects for nine days. The bracket's clamp holds the mast **to the bracket** — and the
+bracket is held by nothing else. §7.16 is what came of asking what the foot actually carries.
+
+The bore is ⌀4, not ⌀3: three 28 AWG cores pack into a circumscribed 2,80 mm, which a ⌀3 bore
+cleared by 0,199 mm. True as a drawing and useless as a job, because they have to be pulled
+83 mm through it. No connector passes either bore, so the lead is threaded bare and crimped
+afterwards.
 
 **That ⌀22 seat is a flange on the rear face, 1,5 mm of the disc's 6 and no more.** The rear
 disc's rim is the rollers' track, and the track is what fixes `PLATE_R` = `CAR_R + SLEEVE_OD/2`:
@@ -1008,7 +1014,8 @@ reaches the shaft, the other does not.
 ### 7.8 Left to build
 
 - **Hardware:** the motor carrier for the taller pulley, and the board's cut-outs once its
-  connector positions are known. Drawn and exporting, eleven parts: chassis, magazine and its
+  connector positions are known. The index servo's lead now has a route and the board's
+  connector has to come to the end of it — r 45,2 at the magazine's own height, +x side (§7.16). Drawn and exporting, eleven parts: chassis, magazine and its
   fit gauge, Geneva wheel and crank (the test pair; the working wheel is part of the drum),
   core bracket, collar, roller bracket, plunger rail and carrier, and the POM guide ring.
 - **Re-do the plunger's force chain** — §7.12, and the one row the clearance report marks OFFEN.
@@ -1604,3 +1611,90 @@ through it — which is what a belt slot in a machine frame is. `BELT_CHUTE_Z` g
 in across the whole step. 560 mm³ of wall exactly where this bracket's webs run, and no clearance
 row could have seen it. It is a stack of 0,4 mm slices now, which is what a slicer would have
 made of a 45° face anyway.
+
+### 7.16 What holds the mast, and how the index servo's lead gets out
+
+Two questions from the assembly view on 2026-11-24, both right, and a third behind them.
+
+**The socket is 2,5 mm deep.** `MAST_SEAT_WALL` 1 mm of plate, then y 3,0…5,5 of ⌀6,1 bore on a
+⌀6 tube. That is not an oversight: it is the entire depth budget. The drum's front disc starts at
+y 6 and its hub is ⌀20, so **inside r 44 the plate's back face has 0,5 mm of headroom** and
+nothing may stand off it. Everything the foot does has to happen inside the plate's own 3 mm.
+
+Which is why the obvious answer does not fit. A radial grub screw wants ⌀3 plus wall in a plate
+that is 3 thick; and even if it fitted, the key would have to reach it along 40 mm of hole to the
+plate's outer edge, because there is no access anywhere inside r 44 — the drum covers all of it.
+A bayonet wants 2,2 mm for the pin's axial leg before any travel. A circlip wants the 0,5 mm of
+headroom that is not there.
+
+**The third problem is the one that sizes the fix: a round shaft in a round bore transmits no
+torque.** The core bracket carries the index servo and is held by the mast *alone*. Nothing else
+reaches it — the pen shafts sweep r 31…42 at every angle over their whole length (to y 137 with
+the long pens), and the drum's discs are hub-plus-arms, so no fixed part can come forward through
+them either. §7.4's own conclusion, "the index drive lives inside the core the ring encloses", is
+also a statement that the core has exactly one connection to ground.
+
+So the servo's reaction is a free couple about the mast axis with only friction under it:
+
+| | |
+|---|---|
+| hanging on the socket | bracket 0,9 g + crank 0,8 g + FS90R 9 g + a gram of pins = **11,7 g** |
+| its bending moment at the foot | 0,115 N × 66 mm = 7,6 N·mm |
+| pressed into a 2,5 mm socket wall | 3,0 N |
+| friction torque, µ 0,40, r 3 | **3,64 N·mm** |
+| needed to index (§7.4) | 2,1 N·mm |
+| at the servo's stall | 147 N·mm |
+
+A factor of 1,7 in normal operation and nothing at all if a pen ever catches: the core would
+swing round the mast until the lead stopped it.
+
+**The notch.** The lead channel crosses the socket as a slot `MAST_LEAD_W` = 4,2 wide, and
+**only on the side the lead leaves on** — 273° of bore is left, and a C of more than 180° holds a
+cylinder. The tube's end is sawn open on that side, two cuts `MAST_NOTCH_W` = 4,0 apart and as
+deep as the seat, down to the axis. The lead turns out of the bore through the opening; the two
+horns that are left bear on the channel's walls. One feature, three jobs:
+
+| | |
+|---|---|
+| torque at stall | 35 N per horn on 5,6 mm², **6,3 MPa** — ABS takes it |
+| torque while indexing | 0,09 MPa |
+| backlash from 0,2 mm of fit | 2,56°, which is 0,70 mm at the crank against ½ `GEN_PIN_D` |
+| axial | nothing — see below |
+
+**Axial is a separate job and the plate cannot do it either.** The mast is bonded in with
+retaining compound: 47 mm² of ⌀6 × 2,5 joint, 1,1 kN at 25 MPa. That is honest rather than lazy
+— nothing ever services this part. The drum slides off over it, the bracket unclamps, and the
+lead pulls out through the bore. Nothing in operation pulls on it anyway; what the bonding is
+for is assembly and handling, which is exactly where a 12 g group on a 2,5 mm spigot walks out.
+
+**And it settles the open question in §7.8: the mast must be hollow.** The lead has no other way
+out of the core — the annulus is swept for the pens' whole length and the discs are arms — so it
+is a ⌀6 × 1 precision tube, not ground rod with the lead outside. ⌀6 × 1 is as much a stock size
+as 6 × 1,5 and costs 14 % of the bending stiffness on a beam that carries 12 g.
+
+**The channel runs at 90°**, straight out to the +x side at the magazine's own height, 4,2 × 2,0
+in the plate's back face, from the axis to r 45,2 — past the drum's rim at 44,2 and inside the
+board's hole at 46,5, so the lead can leave the 1 mm gap behind the plate and turn to the board.
+The obstacles on that face inside the lobe are the pen hole and the plunger's feet (0°), the
+roller posts (45, 165, 285), the two low pads (135, 225) and the board's five standoffs (60, 120,
+180, 240, 300). The widest free sector of that list is 60…120 and its middle is 90. The board's
+own connector has to come to the end of it, which is a constraint on a layout that does not exist
+yet — so it is written in the model, where the layout will read it.
+
+Its floor is the socket's floor, so the lead turns out of the bore without a step, and its roof
+is the drum's front disc 0,5 mm behind: a covered trough rather than a hole. The three wires lie
+flat side by side in it, which is the only way 2 mm of depth takes them, and both channel rows in
+`CHECKS` are written against that and not against a round bundle.
+
+**What this cost in the model:** ten new rows (131 now, one still open), `MAST_ID` 3 → 4,
+`mast_lead()` drawn as a body so an assembly view shows whether there is a way out at all — there
+was not — and three dimensions that were living in two files each moved into the config:
+`POST_D`/`BOSS_D` out of `shell.scad` and `CLAMP_OD`/`CLAMP_L` out of `core.scad`. The last pair
+is why `Mast steht hinter der Klemme vor` exists: the lead has to leave the bore through the
+3,5 mm of tube standing out behind the clamp, and nothing had ever looked at the other end of it.
+
+**One lesson about the drill, not the part.** The boolean intersection of `mast_lead()` against
+chassis, drum, bracket, rail and board came back empty on the first run — because the test file
+was in the scratchpad and its `include <scribbler_config.scad>` silently failed, so every body
+was empty. A positive control (the lead alone, 735 mm³) is part of the drill from here; an empty
+intersection only means something if a known-non-empty one is non-empty in the same run.

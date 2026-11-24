@@ -493,7 +493,7 @@ MAGNET_R       = 22.0;
 // ⌀5/⌀3 tube does not hold h8. Either a precision tube - and the index
 // servo's lead keeps running inside it - or ⌀5 ground rod with the lead
 // outside. Open, PLAN.md 7.8.
-MAST_OD        = 6.0;     // [S] stainless tube 6 / 3, so the lead stays inside
+MAST_OD        = 6.0;     // [S] stainless tube 6 / 4, so the lead stays inside
 MAST_BUSH_OD   = 10.0;    // [S] flanged plain bearing 6 x 10 x 8
 MAST_BUSH_L    =  8.0;
 MAST_BUSH_FL_D = 16.0;    // [S] its collar
@@ -515,10 +515,22 @@ MAST_BUSH_SEAT = MAST_BUSH_FL_D + 0.6;
 // supports and not a cantilever, and more boss would run into the front
 // disc, whose hub is now ⌀20 and starts at y = 6.
 MAST_ROOT_H    =  0.5;    // boss standing off the chassis's back face
-MAST_ID        = 3.0;
+// [D] 4, not 3. Three AWG28 wires pack into a circumscribed 2,80 mm and a
+// ⌀3 bore left 0,199 mm of that - true as a drawing and useless as a job,
+// because they have to be PULLED 83 mm through it. A ⌀6 x 1 tube is as much
+// a stock size as 6 x 1,5 and costs 14 % of the bending stiffness, on a beam
+// that carries 15 g. Nothing else reads this number: the bushings and the
+// hub's bore are all on the OD.
+MAST_ID        = 4.0;
 // MAST_Y0 lives with the chassis, below: it needs CHASSIS_Y, and OpenSCAD
 // reads top-level assignments in order.
-MAST_Y1        = 86.5;    // through the bracket's clamp, which sits behind it
+// [D] The split clamp on the bracket's front face, and the tube's end
+// standing out behind it. Both here and not in core.scad, because MAST_Y1 is
+// set to match them and because the lead has to leave the bore through that
+// overhang - two files holding one dimension is how that goes unnoticed.
+CORE_CLAMP_OD  = 12.0;
+CORE_CLAMP_L   = 14.0;
+MAST_Y1        = 86.5;
 
 // [D] Depths behind the magazine, in order: the Geneva wheel shares its plane
 // with the crank's locking boss, the crank's arm plate lies behind both, and
@@ -540,6 +552,10 @@ ROLLER_W       = 4.0;     // [S] 623ZZ is 3 x 10 x 4
 ROLLER_AT      = PLATE_R + ROLLER_R;   // axis distance from the magazine axis
 ROLLER_ANGLES  = [45, 165, 285];       // clear of the stations
 ROLLER_FOOT_W  = 26.0;    // the bracket's foot, tangential; a check needs it
+// [D] The post that carries it, standing off the plate's back face. In the
+// config and not in shell.scad because the lead channel's clearance is
+// checked against it: a dimension used in two files is a bug.
+ROLLER_POST_D  =  9.0;
 // [D] 12 and not 14. At 14 the foot's inner edge sits at r 42,2, which is
 // 0,2 mm off the circle the pen shafts sweep - and nothing checked it. The
 // guide rings sweep to 42,5, so at 14 they would have cut into it. 12 leaves
@@ -592,6 +608,101 @@ MAST_SEAT_WALL =  1.0;    // [D] plate left in FRONT of the mast's blind seat,
 // in the plate; its seat is blind now, so it starts MAST_SEAT_WALL behind
 // the plate's front face and the front of the bot has one opening, the pen's.
 MAST_Y0        = CHASSIS_Y + MAST_SEAT_WALL;
+
+// --------------------------------------------- the mast's foot, and why ----
+//
+// [D] The socket is 2,5 mm deep and that is not an oversight to be fixed - it
+// is the whole depth budget. The magazine's front disc starts at y 6 and its
+// hub is ⌀20, so inside r 44 the plate's back face has 0,5 mm of headroom and
+// nothing may stand off it. Everything the foot does has to happen inside the
+// plate's own 3 mm.
+//
+// Which rules out the obvious answer. A radial grub screw wants ⌀3 plus wall
+// in a plate that is 3 thick, and even if it fitted, the key would have to
+// reach it through 40 mm of plate to the outer edge: there is no access
+// anywhere inside r 44, because the drum covers it. A bayonet wants 2,2 mm
+// for the pin's axial leg alone, before any travel; a circlip wants the
+// 0,5 mm of headroom that does not exist. So the foot gets anti-rotation
+// from a NOTCH, and the notch is the same feature as the lead's way out:
+//
+//   - the lead channel crosses the socket as a slot MAST_LEAD_W wide, and
+//     only on the side it leaves on, so 273 deg of the bore still locates
+//     the tube - a cylinder in a C of more than 180 deg is held;
+//   - the tube's end is sawn open on that side, two cuts MAST_NOTCH_W apart
+//     and as deep as the seat, down to the axis: the lead turns out of the
+//     bore through the opening, and the two horns that are left bear on the
+//     channel's walls. That is the torque path.
+//
+// Why it needs any at all: the core bracket carries the index servo and is
+// held by the mast ALONE. Nothing else reaches it - the pen shafts sweep
+// r 31..42 at every angle over their whole length (to y 137 with the long
+// pens), and the drum's discs are hub-plus-arms, so no fixed part can come
+// forward through them either. The servo's reaction is a free couple about
+// the mast axis, and a round shaft in a round bore transmits no torque: as
+// drawn before this, only friction from the group's own weight moment held
+// it - foot_friction(), about 5 N*mm, against 2,1 N*mm to index (PLAN 7.4)
+// and 147 at stall. foot_stress() reports what the notch takes instead.
+//
+// Axial is a separate job and the plate cannot do that either. The mast is
+// bonded in with retaining compound: 47 mm2 of ⌀6 x 2,5 joint, 1,1 kN at
+// 25 MPa. That is honest rather than lazy - nothing ever services this part.
+// The magazine slides off over it, the bracket unclamps, and the lead pulls
+// out through the bore.
+//
+// [D] And it settles the open question in PLAN 7.8: the mast MUST be hollow.
+// The lead has no other way out of the core - the annulus is swept for the
+// pens' whole length and the discs are arms - so a ⌀6 precision tube it is,
+// not ground rod with the lead outside.
+MAST_LEAD_D    =  1.3;    // [S] one servo wire, AWG28 with insulation
+MAST_LEAD_W    =  4.2;    // channel in the plate's back face, and the notch
+MAST_NOTCH_W   =  4.0;    // filed across the tube's end, 0,2 under the slot
+// [D] 90 deg - straight out to the +x side at the magazine's own height. The
+// obstacles on the plate's back face inside the lobe are the pen hole (0),
+// the plunger's feet (0), the roller posts (45, 165, 285), the two low pads
+// (135, 225) and the board's five standoffs (60, 120, 180, 240, 300). The
+// widest free sector of that list is 60..120, and its middle is 90. The
+// board's own connector has to come to it, which is a constraint on a layout
+// that does not exist yet - so it is written here, where the layout will
+// read it.
+MAST_LEAD_ANGLE = 90.0;
+// [S] What really hangs off the socket: bracket 0,9 + crank 0,8 from their
+// STLs, plus a 9 g FS90R and a gram of pin and screws. The mast and the
+// Geneva wheel are in the same row of the mass budget and neither loads the
+// foot - the wheel is part of the drum and the mast is the beam itself.
+CORE_HANG_G    = 11.7;
+MU_SOCKET      = 0.40;    // steel on printed ABS, dry
+FS90R_STALL    = 147.0;   // [S] N*mm at 4,8 V
+
+function mast_seat_len() = CHASSIS_T + MAST_ROOT_H - MAST_SEAT_WALL;
+/** The channel's depth is not a number of its own: its floor is the seat's
+ *  floor and its roof is the plate's back face, so it is whatever is left
+ *  of the plate. 2,0 mm today. */
+function mast_lead_t()   = CHASSIS_T - MAST_SEAT_WALL;
+/** Where the channel starts and ends, as radii from the magazine axis. It has
+ *  to end OUTSIDE the drum's rim, because that is where the lead can leave
+ *  the 1 mm gap behind the plate, and inside the board's hole so it does not
+ *  come up under the board. */
+function mast_lead_r1() = PLATE_R + 1.0;
+function mast_lead_xz(r) = [r * sin(MAST_LEAD_ANGLE),
+                            CAR_Z + r * cos(MAST_LEAD_ANGLE)];
+/** Three round wires in a round bore: the circumscribed circle of three
+ *  touching circles is d * (1 + 2/sqrt(3)). */
+function lead_bundle_d() = MAST_LEAD_D * (1 + 2 / sqrt(3));
+/** The two horns the saw cuts leave on the tube's end, and what they take.
+ *  A horn's flank runs from the axis out to where the OD crosses the cut, and
+ *  the torque is a couple on the channel's two walls with lever
+ *  MAST_LEAD_W / 2 each, so the force per horn is t / MAST_LEAD_W. */
+function mast_ear_x()    = sqrt(pow(MAST_OD / 2, 2) - pow(MAST_NOTCH_W / 2, 2));
+function mast_ear_area() = mast_ear_x() * mast_seat_len();
+function foot_stress(t)  = t / MAST_LEAD_W / mast_ear_area();
+/** How much of the bore is left to locate the tube once the channel has cut
+ *  across it: a C of more than 180 deg holds a cylinder, and this is 273. */
+function mast_seat_arc() = 360 - 2 * asin(MAST_LEAD_W / (MAST_OD + 0.1));
+/** What a plain round socket had instead: friction, from the bending moment
+ *  the hanging core group presses into the socket wall with. */
+function foot_normal()   = CORE_HANG_G / 1000 * 9.81
+                           * (SERVO_PLATE_Y - MAST_Y0) / mast_seat_len();
+function foot_friction() = foot_normal() * MU_SOCKET * MAST_OD / 2;
 CHASSIS_R_LOW  = 50.0;    // the lobe round the magazine; carries the roller posts
 CHASSIS_X_MID  = 48.0;    // the body between magazine and motors
 CHASSIS_X_WING = 66.0;    // out to the motors' mounting holes
@@ -772,6 +883,10 @@ INSERT_D       =  4.0;
 INSERT_L       =  5.0;
 INSERT_BOSS_D  =  8.0;    // 2 mm of wall round an insert
 MOTOR_POST_D   =  9.0;    // [D] the six standoffs, plate y 5 to motor face 50
+// [D] The boss round a plain M3 through the plate - the motors' three bolts
+// each and the plunger rail's two feet. In the config because the lead
+// channel is checked against it.
+BOLT_BOSS_D    =  7.5;
 MECH_X         = 56.7;    // [S] the mechanism's own half width, measured
 
 /** The shell's outer outline at a given half width, in the bot's x/z. */
@@ -1238,6 +1353,39 @@ function cone_y0()      = PLATE_REAR_Y + PLATE_T;
 function cage_len()     = (PLATE_REAR_Y + PLATE_T) - PLATE_FRONT_Y;
 function cone_angle()   = atan((GEN_R - HUB_OD / 2) / (GEN_Y - cone_y0()));
 
+// ------------------------------------------- the mast's lead channel ------
+//
+// Distance from a point to a line SEGMENT, not to its line: the channel ends
+// at mast_lead_r1() and three of the obstacles sit further out than that, so
+// the infinite line would report a clash that is behind the channel's end.
+function seg_dist(q, a, b) =
+    let (ab = b - a, t = max(0, min(1, ((q - a) * ab) / (ab * ab))))
+    norm(q - (a + t * ab));
+
+/** Everything that stands on, or passes through, the plate's back face
+ *  inside the lobe, as [centre, diameter]. The channel is a strip of
+ *  MAST_LEAD_W between the magazine axis and mast_lead_r1(); this is the
+ *  worst gap between its edge and any of them. */
+function plate_face_bosses() = concat(
+    [[[0, -PEN_DROP], PEN_HOLE_D]],
+    [for (sx = [-1, 1]) [[sx * PLU_FOOT_PITCH / 2, CAR_Z + PLU_R], BOLT_BOSS_D]],
+    [for (i = [0 : ROLLER_N - 1]) [roller_foot_xz(i), ROLLER_POST_D]],
+    [for (q = PAD_AT) [q, PAD_D]],
+    [for (h = board_bolts()) [h, BOARD_BOSS_D]],
+    [for (b = motor_bolts()) [b, BOLT_BOSS_D]]);
+
+function mast_lead_clear() =
+    let (a = mast_lead_xz(0), b = mast_lead_xz(mast_lead_r1()))
+    min([for (o = plate_face_bosses())
+            seg_dist(o[0], a, b) - (MAST_LEAD_W + o[1]) / 2]);
+
+/** What the notch's fit costs where it is paid: the crank's axis is GEN_A
+ *  from the mast axis, so a rotation of the mast in its socket moves it
+ *  tangentially by that much. The horn's flank is
+ *  mast_ear_x() long with half the width difference to play in. */
+function foot_backlash()  = atan((MAST_LEAD_W - MAST_NOTCH_W) / 2 / mast_ear_x());
+function crank_wander()   = GEN_A * sin(foot_backlash());
+
 CHECKS = [
     ["Stiftkreis frei an den Motoren vorbei", sweep_vs_motors(),              MARGIN],
     ["Kurbel bleibt im Kern",                 core_free() - crank_reach(),    MARGIN],
@@ -1407,6 +1555,22 @@ CHECKS = [
     ["Rutsche frei vom Andrucklager",
         norm(bbr_chute()[0] - idler_xz(1)) - IDLER_D / 2 - BBR_CH_WALL,        0.5],
     ["Chassis vor dem Fronttteller",          PLATE_FRONT_Y - (CHASSIS_Y + CHASSIS_T), 0.5],
+    // the mast's foot: the socket, the notch that keeps it from turning, and
+    // the lead's way out of the core. All three are one pocket - see the
+    // block at MAST_LEAD_W.
+    ["Wand vor dem Mastsitz",                 MAST_SEAT_WALL,                          0.8],
+    ["Mastbohrung nimmt die Servoleitung",    MAST_ID - lead_bundle_d(),               0.2],
+    ["Kanal nimmt drei Adern nebeneinander", MAST_LEAD_W - 3 * MAST_LEAD_D,            0.2],
+    ["Kanaltiefe nimmt eine Ader",            mast_lead_t() - MAST_LEAD_D,             0.5],
+    ["Kabelkanal endet hinter dem Tellerrand", mast_lead_r1() - PLATE_R,               0.5],
+    ["Kabelkanal endet vor dem Platinenloch", BOARD_HOLE_R - mast_lead_r1(),           0.5],
+    ["Kabelkanal frei von Pfosten und Pads",  mast_lead_clear(),                       1.5],
+    // Half the pin's diameter is what the slot's mouth can swallow on entry.
+    ["Kurbelversatz aus dem Fussspiel",       GEN_PIN_D / 2 - crank_wander(),            0],
+    ["Mastsitz umfasst mehr als 180 Grad",    mast_seat_arc() - 180,      60, false, "deg"],
+    // the other end of the same lead: it leaves the bore behind the clamp
+    ["Mast steht hinter der Klemme vor",
+        MAST_Y1 - (SERVO_PLATE_Y + CORE_CLAMP_L),                                      2],
     ["Chassis hinter der Wandebene",          CHASSIS_Y - PAD_H,                       0],
     ["Zurueckgezogene Spitze frei vom Chassis", PEN_LIFT - (CHASSIS_Y + CHASSIS_T),    1.5],
     ["Chassislobe umschliesst die Rollen",    CHASSIS_R_LOW - ROLLER_AT,               0.5],
@@ -1481,6 +1645,15 @@ module report() {
              " von ", PULLEY_TEETH, " Zaehnen (ohne Lager ",
              r2(belt_wrap_bare(BELT_ALPHA_MAX) / 360 * PULLEY_TEETH), " bis ",
              r2(belt_wrap_bare(BELT_ALPHA_MIN) / 360 * PULLEY_TEETH), ")"));
+    echo(str("  Mastfuss: Sitz ", r2(mast_seat_len()), " mm lang, ",
+             round(mast_seat_arc()), " Grad Bohrung; Kerbe traegt ",
+             r2(foot_stress(FS90R_STALL)), " MPa bei Servoanschlag, ",
+             r2(foot_stress(2.1)), " beim Schalten - die runde Bohrung allein",
+             " hatte nur ", r2(foot_friction()), " N*mm Reibung gegen 2,1 / ",
+             FS90R_STALL, " N*mm. Verdrehspiel ", r2(foot_backlash()),
+             " Grad = ", r2(crank_wander()), " mm an der Kurbel. Axial haelt",
+             " Fuegeklebstoff: ", round(PI * MAST_OD * mast_seat_len()),
+             " mm2 Fuge."));
     echo(str("  Platine: ", r2(BOARD_W), " x ", r2(board_h()), " mm Rechteck, Loch ",
              r2(2 * BOARD_HOLE_R), ", Band unten ", r2(board_band()), " mm; Kupfer ",
              round(board_area()), " mm2 (gebraucht ~4750), Bestellflaeche ",

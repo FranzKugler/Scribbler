@@ -91,6 +91,7 @@ C_RAIL     = [0.14, 0.24, 0.50];        // plunger rail, bolted to the chassis
 C_CARRIER  = [0.82, 0.32, 0.62];        // plunger carrier, sliding on the rod
 C_STEEL    = [0.62, 0.64, 0.67];        // mast, guide rod, pins
 C_SPRING   = [0.78, 0.79, 0.81];
+C_LEAD     = [0.85, 0.72, 0.25];        // the index servo's lead, in the mast
 C_BOUGHT   = [0.38, 0.42, 0.46];        // motors, pulleys, servos, bearings
 C_WALL     = [0.90, 0.88, 0.84, 0.30];
 C_BELT     = [0.15, 0.15, 0.17, 0.80];
@@ -107,6 +108,7 @@ module legend() {
     echo("  oliv       Rollenboecke (3) navy     Stoesselschiene");
     echo("  magenta    Stoesselschlitten grau    Kaufteile, Mast, Stange");
     echo("  orange     Andrucklager (2)   hellblau Deckel");
+    echo("  ocker      Servoleitung im Mast");
     echo(str("  Stifte in den vier Farben; Zustand: ", STATE,
              ", EXPLODE = ", EXPLODE));
 }
@@ -158,6 +160,7 @@ module printed_core() {
         color(C_BOUGHT)  core_hall_at();
     }
     color(C_STEEL) mast();
+    if (SHOW_CABLE) color(C_LEAD) mast_lead();
 }
 
 // Three bearings on the rear disc's rim, each on its own bracket. They take

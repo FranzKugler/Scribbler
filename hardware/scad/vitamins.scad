@@ -176,14 +176,50 @@ module mast_bushings() {
 
 // The mast: a steel tube rooted in the chassis, carrying the magazine's hub
 // and ending in the core bracket's clamp. The index servo's lead runs inside
-// it. Drawn in the bot's frame - there is only one of it and only one place
-// it can be.
+// it, and has to, because nothing else leaves the core - see the block at
+// MAST_LEAD_W. Drawn in the bot's frame; there is only one of it and only one
+// place it can be.
+//
+// The notch at the foot is the part that is made rather than bought: two saw
+// cuts MAST_NOTCH_W apart, as deep as the seat, down to the axis. It is the
+// lead's way out of the bore and the only thing that keeps the core group
+// from turning the mast in its socket.
+//
+// Local frame after the rotate: local x is the bot's x, local y is the bot's
+// MINUS z, so the channel's direction is MAST_LEAD_ANGLE - 90 about local z.
+// At the 90 deg the channel actually runs, that is nothing - but a drawing
+// that is only right for one value of a constant is not right.
 module mast() {
     translate([0, MAST_Y0, CAR_Z]) rotate([-90, 0, 0])
         difference() {
             cylinder(d = MAST_OD, h = MAST_Y1 - MAST_Y0);
             translate([0, 0, -1]) cylinder(d = MAST_ID, h = MAST_Y1 - MAST_Y0 + 2);
+            rotate([0, 0, MAST_LEAD_ANGLE - 90])
+                translate([0, -MAST_NOTCH_W / 2, -0.01])
+                    cube([MAST_OD, MAST_NOTCH_W, mast_seat_len() + 0.01]);
         }
+}
+
+/** The index servo's lead: out of the mast's rear end behind the bracket's
+ *  clamp, down the bore, out through the notch at the foot and along the
+ *  channel to the board's inner edge. It is drawn because an assembly view
+ *  then shows whether there is a way out at all. There was not, until
+ *  2026-11-24: the seat was blind and the plate had no channel.
+ *
+ *  In the bore the three wires bundle; in the channel they lie flat side by
+ *  side, which is the only way 2 mm of depth takes them, and which is what
+ *  the two channel rows in CHECKS are written against. */
+module mast_lead() {
+    // in the bore, the whole length of the tube
+    translate([0, MAST_Y0, CAR_Z]) rotate([-90, 0, 0])
+        cylinder(d = lead_bundle_d(), h = MAST_Y1 - MAST_Y0, $fn = 20);
+    // and out along the channel, flat on its floor. The offset is across the
+    // channel, which is MAST_LEAD_ANGLE turned by 90 deg.
+    for (k = [-1, 0, 1])
+        let (o = k * MAST_LEAD_D * [cos(MAST_LEAD_ANGLE), -sin(MAST_LEAD_ANGLE)])
+        hull() for (r = [0, mast_lead_r1()]) let (q = mast_lead_xz(r) + o)
+            translate([q[0], MAST_Y0, q[1]]) rotate([-90, 0, 0])
+                cylinder(d = MAST_LEAD_D, h = MAST_LEAD_D, $fn = 16);
 }
 
 // A pen's clamped collar, behind the rear plate: the return spring's seat,

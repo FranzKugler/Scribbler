@@ -227,7 +227,7 @@ of only reading about it.
 `OFFEN` is a clearance whose part has not been designed yet. It is reported and never asserted,
 so an unfinished corner cannot quietly pass as solved and cannot stop the rest rendering either.
 Mark one by adding `true` as the fourth field of its row in `CHECKS`, and say in the comment what
-is undecided. **One of the 121 rows is open today**, `Stiftkraft unter der Wandanpressung`: the
+is undecided. **One of the 131 rows is open today**, `Stiftkraft unter der Wandanpressung`: the
 plunger is drawn pressing the pen on the paper with 2,21 N, and the belts hold the whole bot
 against the wall with between 0,15 and 0,77 N depending on how far it hangs. Three pads and the
 pen share that one force, so the pen cannot have more than it — PLAN.md §7.12. Three others were
@@ -235,6 +235,12 @@ open and all closed on 2026-11-23: the power cable, by moving the board down aro
 with its socket at the bottom on x = 0 (§7.9); the belt's slack run, by leading it outboard on a
 chute instead of letting it fall where it leaves the pulley (§7.10); and the pens' back stop, by
 two bayonet lugs per station on the drum (§7.11).
+
+Ten rows came in on 2026-11-24 for the mast's foot and the index servo's lead, after the
+assembly view was asked two questions it could not answer: how the steel tube is held, and where
+the lead goes. It was held by 2,5 mm of round bore - which transmits no torque at all - and the
+lead ran into 1 mm of blind plate. The foot is a notch in the socket now and the lead a channel
+in the plate's back face, and they are the same feature. PLAN.md §7.16.
 
 Two worth knowing, because they are the ones that fail first:
 

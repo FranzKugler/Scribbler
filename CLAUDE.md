@@ -13,9 +13,10 @@ tab), drawn through a look-ahead planner sliced onto both belts by a task of its
 converter in the Jobs tab that writes those jobs. None of it has run on hardware.
 
 **Phase 8, the four-pen changer, is drawn** (PLAN.md section 7). What exists of it: the collision
-model in [hardware/scad](hardware/scad) with eleven printable parts — chassis, magazine, Geneva
-wheel and crank, core bracket, collar, roller bracket, plunger rail and carrier — all exporting,
-and an assembly view of the same parts in colour (`assembly.scad`); 121 clearance checks, 120 of
+model in [hardware/scad](hardware/scad) with thirteen printable parts — chassis and lid,
+magazine and its fit gauge, Geneva wheel and crank, core bracket, collar, roller bracket,
+plunger rail and carrier, belt bracket and the POM guide ring — all exporting,
+and an assembly view of the same parts in colour (`assembly.scad`); 131 clearance checks, 130 of
 them passing and one marked open — the plunger presses the pen harder than the belts press the
 whole bot against the wall, PLAN.md §7.12; and `Kinematics::Geometry::penBelowAxes`, which the
 changer needs and which nothing sets yet.
@@ -320,10 +321,19 @@ document; this is what must not be broken from elsewhere.
   That is what put the board **below the carousel**, a 132 × 108 plate with a ⌀93 hole in it and
   its socket at the bottom on the centre line — PLAN.md §7.9. Its outline is free in x and z only
   because its plane is 28 mm in front of the belts; that is a check, not an assumption.
+- **The core has exactly one connection to ground, and it is 2,5 mm long.** Nothing can reach
+  the index drive from outside: the pen shafts sweep r 31…42 at every angle over their whole
+  length, and the drum's discs are hub-plus-arms, so no fixed part comes forward through them
+  either. Everything the bracket carries is reacted through the mast's foot inside the chassis
+  plate's own 3 mm — which is why the foot is a notch and not a grub screw, and why the index
+  servo's lead leaves through the mast and not past it. PLAN.md §7.16.
 - **A new body gets a solid intersection, not only a check.** `assembly.scad` catches transforms,
   `CHECKS` catches dimensions, and neither catches a new part overlapping an old one: the shell
   met the motors, the board's standoffs and the plunger's servo, and no row saw any of the three
-  — PLAN.md §7.14. `intersection() { chassis(); <the other part>; }`, exported and weighed.
+  — PLAN.md §7.14. `intersection() { chassis(); <the other part>; }`, exported and weighed — with a
+  positive control in the same run. An empty intersection proves nothing on its own: on
+  2026-11-24 all five came back empty because the test file sat in the scratchpad and its
+  `include <scribbler_config.scad>` had silently failed, so every body was empty.
 - **Every clearance is a check, not a comment.** Adding a part means adding its line to `CHECKS`.
   The report says why each number is what it is, and three real collisions have already been
   caught by it that reading the drawing did not.

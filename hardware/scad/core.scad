@@ -30,8 +30,6 @@ use <vitamins.scad>
 
 $fa = 2; $fs = 0.4;
 
-CLAMP_OD   = 12.0;        // split clamp round the mast
-CLAMP_L    = 14.0;        // behind the plate; MAST_Y1 is set to match
 CLAMP_SLOT =  1.6;
 M3         =  3.2;
 HALL_W     =  5.4;        // pocket for an SS49E in TO-92
@@ -54,7 +52,7 @@ CRANK_XZ   = crank_xz();  // [x, z] of the crank axis, GEN_A below the magazine
 
 module bracket_plate_2d() {
     hull() {
-        circle(d = CLAMP_OD);
+        circle(d = CORE_CLAMP_OD);
         translate([CRANK_XZ[0], CRANK_XZ[1] - CAR_Z]) circle(d = 16);
     }
     // a shelf for the servo's tabs, along the body
@@ -79,7 +77,7 @@ module core_bracket() {
             // The clamp stands BEHIND the plate. Forward of it is the Geneva
             // wheel's plane, and a 12 mm boss at radius 6 would sit straight
             // in the wheel's path.
-            cylinder(d = CLAMP_OD, h = CLAMP_L);
+            cylinder(d = CORE_CLAMP_OD, h = CORE_CLAMP_L);
             // the finger that holds the hall sensor over the magnets
             rotate([0, 0, 90 - HALL_ANGLE]) {
                 translate([MAGNET_R - FINGER_T / 2, -FINGER_T / 2,
@@ -89,10 +87,10 @@ module core_bracket() {
             }
         }
         // the mast, and the pinch that clamps it
-        translate([0, 0, -3]) cylinder(d = MAST_OD + 0.15, h = CLAMP_L + 6);
-        translate([-CLAMP_SLOT / 2, 0, 0]) cube([CLAMP_SLOT, CLAMP_OD, CLAMP_L + 1]);
-        translate([0, CLAMP_OD / 2 + 1, CLAMP_L - 4]) rotate([90, 0, 0])
-            cylinder(d = M3, h = CLAMP_OD + 2);
+        translate([0, 0, -3]) cylinder(d = MAST_OD + 0.15, h = CORE_CLAMP_L + 6);
+        translate([-CLAMP_SLOT / 2, 0, 0]) cube([CLAMP_SLOT, CORE_CLAMP_OD, CORE_CLAMP_L + 1]);
+        translate([0, CORE_CLAMP_OD / 2 + 1, CORE_CLAMP_L - 4]) rotate([90, 0, 0])
+            cylinder(d = M3, h = CORE_CLAMP_OD + 2);
         // the crank's shaft passes through to the servo
         translate([CRANK_XZ[0], CRANK_XZ[1] - CAR_Z, -1])
             cylinder(d = 10, h = SERVO_PLATE_T + 2);

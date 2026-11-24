@@ -45,8 +45,6 @@ use <mounts.scad>
 $fa = 2; $fs = 0.5;
 
 M3      = 3.2;
-BOSS_D  = 7.5;
-POST_D  = 9.0;
 WINDOW_R = 4.0;         // corner radius of the lightening windows
 SPINE_Z0 = 18.0;        // how far the body reaches down into the lobe
 
@@ -163,30 +161,40 @@ module chassis_part() {
             for (i = [0 : ROLLER_N - 1]) {
                 f = roller_foot_xz(i);
                 translate([f[0], f[1], 0])
-                    cylinder(d = POST_D, h = roller_foot_y() - CHASSIS_Y);
+                    cylinder(d = ROLLER_POST_D, h = roller_foot_y() - CHASSIS_Y);
             }
             // standoffs for the ring board, on the lobe's own rim
             for (h = board_bolts()) translate([h[0], h[1], 0])
                 cylinder(d = BOARD_BOSS_D, h = CHASSIS_T + BOARD_STANDOFF);
             // the motors' mounting bosses: three each, see motor_bolts()
             for (b = motor_bolts())
-                translate([b[0], b[1], 0]) cylinder(d = BOSS_D, h = CHASSIS_T);
+                translate([b[0], b[1], 0]) cylinder(d = BOLT_BOSS_D, h = CHASSIS_T);
             // the two bosses the plunger rail's foot stands on, straight
             // above the magazine axis at the rail's own radius
             for (sx = [-1, 1])
                 translate([sx * PLU_FOOT_PITCH / 2, CAR_Z + PLU_R, 0])
-                    cylinder(d = BOSS_D, h = CHASSIS_T + PLU_FOOT_LIFT);
+                    cylinder(d = BOLT_BOSS_D, h = CHASSIS_T + PLU_FOOT_LIFT);
         }
         // the working pen passes through the plate - and it is the ONLY thing
         // that does. Everything else in this block is a bolt or a blind seat.
         translate([0, -PEN_DROP, -PAD_H - 1])
             cylinder(d = PEN_HOLE_D, h = CHASSIS_T + PAD_H + 2);
-        // the mast's front seat, BLIND from the back face: the mast is
-        // clamped at its rear end by the core bracket and only located here,
-        // so there is no reason to open the wall side of the plate for it
+        // The mast's front seat, BLIND from the back face: the wall side of
+        // the plate stays closed and the one opening in it is the pen's.
         translate([0, CAR_Z, MAST_SEAT_WALL])
             cylinder(d = MAST_OD + 0.1,
                      h = CHASSIS_T + MAST_ROOT_H - MAST_SEAT_WALL + 0.01);
+        // and the index servo's lead, out of the core along the plate's back
+        // face. It crosses the seat on ONE side, so most of the bore is left
+        // to locate the tube and the tube's own notch bears on these walls -
+        // the block at MAST_LEAD_W says why that is the whole retention.
+        // Floor flush with the seat's, so the lead turns out of the bore
+        // without a step; roofed by the drum's front disc 0,5 mm behind.
+        hull() for (r = [0, mast_lead_r1()]) let (q = mast_lead_xz(r))
+            translate([q[0], q[1], MAST_SEAT_WALL])
+                cylinder(d = MAST_LEAD_W,
+                         h = CHASSIS_T + MAST_ROOT_H - MAST_SEAT_WALL + 0.01,
+                         $fn = 24);
         // every bolt through the plate
         for (h = board_bolts()) translate([h[0], h[1], -1])
             cylinder(d = BOARD_BOLT_D, h = CHASSIS_T + BOARD_STANDOFF + 2);
