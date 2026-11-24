@@ -49,7 +49,6 @@ BOSS_D  = 7.5;
 POST_D  = 9.0;
 WINDOW_R = 4.0;         // corner radius of the lightening windows
 SPINE_Z0 = 18.0;        // how far the body reaches down into the lobe
-LID_BOSS_L = 8.0;       // length of a lid boss, so INSERT_L fits with wall
 
 /** Local z of a point at the bot's depth y. The part's own z = 0 is the
  *  plate's FRONT face, which is the bot's y = CHASSIS_Y. */
@@ -232,10 +231,19 @@ module chassis() {
 
 module lid_part() {
     mirror([0, 1, 0]) difference() {
-        linear_extrude(height = LID_T) shell_outline(SHELL_X);
+        union() {
+            linear_extrude(height = LID_T) shell_outline(SHELL_X);
+            // the lip: a ring that drops inside the wall, cut away where the
+            // eight bosses already are
+            translate([0, 0, -LID_LIP]) linear_extrude(height = LID_LIP) difference() {
+                offset(delta = -SHELL_T - LID_LIP_CL) shell_outline(SHELL_X);
+                offset(delta = -SHELL_T - LID_LIP_CL - LID_LIP_W) shell_outline(SHELL_X);
+                for (b = LID_BOLTS) translate(b) circle(d = INSERT_BOSS_D + 1);
+            }
+        }
         translate([0, CAR_Z, -1]) cylinder(d = LID_HOLE_D, h = LID_T + 2, $fn = 128);
-        for (b = LID_BOLTS) translate([b[0], b[1], -1])
-            cylinder(d = M3, h = LID_T + 2);
+        for (b = LID_BOLTS) translate([b[0], b[1], -LID_LIP - 1])
+            cylinder(d = M3, h = LID_T + LID_LIP + 2);
     }
 }
 

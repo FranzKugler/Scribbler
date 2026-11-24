@@ -15,7 +15,7 @@ converter in the Jobs tab that writes those jobs. None of it has run on hardware
 **Phase 8, the four-pen changer, is drawn** (PLAN.md section 7). What exists of it: the collision
 model in [hardware/scad](hardware/scad) with eleven printable parts — chassis, magazine, Geneva
 wheel and crank, core bracket, collar, roller bracket, plunger rail and carrier — all exporting,
-and an assembly view of the same parts in colour (`assembly.scad`); 109 clearance checks, 108 of
+and an assembly view of the same parts in colour (`assembly.scad`); 112 clearance checks, 111 of
 them passing and one marked open — the plunger presses the pen harder than the belts press the
 whole bot against the wall, PLAN.md §7.12; and `Kinematics::Geometry::penBelowAxes`, which the
 changer needs and which nothing sets yet.

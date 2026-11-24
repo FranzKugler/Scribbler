@@ -132,6 +132,10 @@ module bayonet_lugs() {
                     // the shoe, reaching back in over the collar's rim
                     translate([BAY_HOOK, -BAY_D / 2, h])
                         cube([BAY_T + BAY_W / 2 - BAY_HOOK, BAY_D, BAY_SHOE_T]);
+                    // and the detent nib on its bearing face, at the inner
+                    // end, where the collar's rim arrives last
+                    translate([BAY_HOOK, -BAY_D / 2, h - BAY_NIB_H])
+                        cube([BAY_NIB_W, BAY_D, BAY_NIB_H]);
                 }
 }
 

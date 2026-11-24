@@ -1543,5 +1543,16 @@ rollers, at y ≈ 52, makes the *box* 50 mm deep and leaves the collars, the bay
 drive and the whole plunger in the open. The bot would still be 117 deep, because its depth is
 the plunger's, not the enclosure's.
 
-Left: cut-outs for the card slot and the display once the board is laid out, and a lip or gasket
-on the lid.
+**The lid has a lip.** Eight M3 round a 122 × 147 plate leave spans of 56 mm, and 2,5 mm of ABS
+over that span is a spring: it would stand off the wall between the screws and the box would be
+shut only where it is bolted. A 2 mm ring, 3 mm deep, drops inside the wall with 0,3 of clearance
+and takes that over — the joint is closed everywhere and the screws only hold it on. It is
+interrupted at the eight bosses, because they are already there.
+
+**And the bayonet has its detent** (§7.11), as a nib on each shoe's bearing face: 0,4 mm proud,
+1,5 wide, at the inner end where the collar's rim arrives last. Lifting over it costs 0,4 mm of
+return spring — 0,07 N — which on a 30° ramp at r 10,5 is about 2,5 N·mm of resisting torque.
+That is weak, and the number is a calculation, not a measurement: the honest place to settle it
+is a printed collar and a printed drum, which §7.8 already asks for as a pair.
+
+Left: cut-outs for the card slot and the display once the board is laid out.

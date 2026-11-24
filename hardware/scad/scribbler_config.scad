@@ -655,6 +655,24 @@ LID_HOLE_D     = 100.0;   // [D] not for the pens' tails, which need 90 - for
                           //   out of it, which is how one sees what is loaded.
 LID_BOLTS      = [[-55, -142], [55, -142], [-55, -86], [55, -86],
                   [-55, -30], [55, -30], [-16, -8], [16, -8]];
+// [D] A lip on the lid, not a flat joint. Eight M3 round a 122 x 147 plate
+// leave spans of 56 mm, and a 2,5 mm ABS plate over that span is a spring -
+// it would stand off the wall between the screws and the box would be shut
+// only where it is bolted. The lip drops inside the wall and takes that
+// over: the joint is then closed everywhere and the screws only hold it on.
+// It is interrupted at each boss, because the bosses are already there.
+LID_BOSS_L     =  8.0;    // the insert bosses' length, from the lid's face
+LID_LIP        =  3.0;    // how far it reaches into the wall
+LID_LIP_W      =  2.0;    // its own thickness
+LID_LIP_CL     =  0.3;    // a printed sliding fit, not a press fit
+
+// [D] The bayonet wants a detent: 0,41 N of return spring will not hold a
+// collar against a knock. A nib on the shoe's bearing face, 0,4 mm proud,
+// that the collar has to lift over - 0,4 mm of extra spring is 0,07 N, and
+// on a 30 deg ramp at r 10,5 that is 2,5 N*mm of resisting torque. Weak, and
+// the honest place to settle it is a printed pair, not this file.
+BAY_NIB_H      =  0.4;
+BAY_NIB_W      =  1.5;
 
 // [D] The plunger's servo hangs off the rail's +x side and has to cross the
 // castle's wall - it cannot not: the castle is only as wide as the rail plus
@@ -1278,7 +1296,11 @@ CHECKS = [
     ["Bay endet vor der Gurtebene",    (BELT_Y - BELT_W / 2) - SHELL_BAY_Y,    5.0],
     ["Deckel hinter dem Stoessel",     LID_Y - PLU_RAIL_Y1,                    2.0],
     ["Deckelloch laesst den Bund durch", LID_HOLE_D / 2 - collar_sweep(),      1.0],
-    ["Deckelbosse traegt die Mutter",  8.0 - INSERT_L,                         2.0],
+    ["Deckelbosse traegt die Mutter",  LID_BOSS_L - INSERT_L,                  2.0],
+    ["Deckellippe kuerzer als die Bosse", LID_BOSS_L - LID_LIP,                2.0],
+    ["Deckellippe frei vom Servofenster",
+        (LID_Y - LID_LIP) - servo_win_y()[1],                                  2.0],
+    ["Bajonettnase unter der Schuhdicke", BAY_SHOE_T - BAY_NIB_H,              2.0],
     ["Motorsaeulen im Korridor",       motor_bolt_corridor(),                  1.0],
     ["Chassis vor dem Fronttteller",          PLATE_FRONT_Y - (CHASSIS_Y + CHASSIS_T), 0.5],
     ["Chassis hinter der Wandebene",          CHASSIS_Y - PAD_H,                       0],
