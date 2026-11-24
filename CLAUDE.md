@@ -15,7 +15,7 @@ converter in the Jobs tab that writes those jobs. None of it has run on hardware
 **Phase 8, the four-pen changer, is drawn** (PLAN.md section 7). What exists of it: the collision
 model in [hardware/scad](hardware/scad) with eleven printable parts — chassis, magazine, Geneva
 wheel and crank, core bracket, collar, roller bracket, plunger rail and carrier — all exporting,
-and an assembly view of the same parts in colour (`assembly.scad`); 92 clearance checks, 91 of
+and an assembly view of the same parts in colour (`assembly.scad`); 108 clearance checks, 107 of
 them passing and one marked open — the plunger presses the pen harder than the belts press the
 whole bot against the wall, PLAN.md §7.12; and `Kinematics::Geometry::penBelowAxes`, which the
 changer needs and which nothing sets yet.
@@ -320,6 +320,10 @@ document; this is what must not be broken from elsewhere.
   That is what put the board **below the carousel**, a 132 × 108 plate with a ⌀93 hole in it and
   its socket at the bottom on the centre line — PLAN.md §7.9. Its outline is free in x and z only
   because its plane is 28 mm in front of the belts; that is a check, not an assumption.
+- **A new body gets a solid intersection, not only a check.** `assembly.scad` catches transforms,
+  `CHECKS` catches dimensions, and neither catches a new part overlapping an old one: the shell
+  met the motors, the board's standoffs and the plunger's servo, and no row saw any of the three
+  — PLAN.md §7.14. `intersection() { chassis(); <the other part>; }`, exported and weighed.
 - **Every clearance is a check, not a comment.** Adding a part means adding its line to `CHECKS`.
   The report says why each number is what it is, and three real collisions have already been
   caught by it that reading the drawing did not.
