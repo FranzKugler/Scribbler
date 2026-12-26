@@ -1,8 +1,8 @@
 <script>
   /**
    * Hardware
-   * Bring-up and diagnosis: what the two drivers, the pen, the IMU and the
-   * display report, and the few things worth doing to them by hand.
+   * Bring-up and diagnosis: what the two drivers, the pen, the hall sensor, the
+   * IMU and the display report, and the few things worth doing to them by hand.
    *
    * Behind the expert lock, like the firmware endpoints it reads: switching
    * the motors on is not something anybody on the network should be able to
@@ -14,7 +14,7 @@
    * @author   Franz Kugler / franz _AT_ franz _MINUS_ kugler _DOT_ de
    * @version  1.0
    * @created  15.11.2026
-   * @updated  15.11.2026
+   * @updated  26.12.2026
    */
   import { onMount, onDestroy } from 'svelte';
   import * as api from '../lib/api.js';
@@ -200,6 +200,9 @@
 
   <section class="card">
     <h2>{t.hwPen}</h2>
+    {#if !hw.pen.present}
+      <p class="banner">{t.hwServosAbsent}</p>
+    {/if}
     <div class="field">
       <span class="key">{t.hwPenAngle}</span>
       <span>{fmt(hw.pen.angle, 0)}° → {hw.pen.target}° {hw.pen.settled ? '' : '…'}</span>
@@ -227,6 +230,15 @@
         onclick={() => act(() => api.setHardwareConfig({ penDown: angle }))}>{t.hwPenSaveDown}</button
       >
     </div>
+  </section>
+
+  <section class="card">
+    <h2>{t.hwHall}</h2>
+    <div class="field"><span class="key">{t.hwHallVoltage}</span><span>{hw.hall.millivolts} mV</span></div>
+    <div class="field">
+      <span class="key">{t.hwHallOffset}</span><span>{hw.hall.offset > 0 ? '+' : ''}{hw.hall.offset} mV</span>
+    </div>
+    <p class="hint">{t.hwHallHint}</p>
   </section>
 
   <section class="card">

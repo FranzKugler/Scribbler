@@ -307,6 +307,13 @@ export default {
   hwPenMove: 'Move',
   hwPenSaveUp: 'Save as up',
   hwPenSaveDown: 'Save as down',
+  hwServosAbsent: 'The servo driver (PCA9685) does not answer – the pen will not move.',
+  hwHall: 'Hall sensor (J8)',
+  hwHallVoltage: 'Voltage',
+  hwHallOffset: 'Offset from rest',
+  hwHallHint:
+    'Without a magnet the sensor sits at about 1650 mV. One pole raises the voltage, the other lowers it. ' +
+    'With no sensor connected this shows an arbitrary value.',
   hwImu: 'IMU',
   hwImuAbsent: 'No IMU found.',
   hwTilt: 'Tilt',

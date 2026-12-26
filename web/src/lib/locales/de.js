@@ -317,6 +317,13 @@ export default {
   hwPenMove: 'Anfahren',
   hwPenSaveUp: 'Als „hoch“ speichern',
   hwPenSaveDown: 'Als „runter“ speichern',
+  hwServosAbsent: 'Der Servotreiber (PCA9685) antwortet nicht – der Stift bewegt sich nicht.',
+  hwHall: 'Hallsensor (J8)',
+  hwHallVoltage: 'Spannung',
+  hwHallOffset: 'Abstand zur Ruhelage',
+  hwHallHint:
+    'Ohne Magnet liegt der Sensor bei etwa 1650 mV. Ein Pol hebt die Spannung, der andere senkt sie. ' +
+    'Ohne angeschlossenen Sensor steht hier ein beliebiger Wert.',
   hwImu: 'IMU',
   hwImuAbsent: 'Keine IMU gefunden.',
   hwTilt: 'Neigung',

@@ -69,8 +69,9 @@ public:
 
     // ------ the plotter ------
 
-    // Motor run current, RMS [mA]. Mural's pancake steppers are rated 1 A;
-    // 700 mA is what Mural runs them at. Clamped to what the drivers' current
+    // Motor run current, RMS [mA]. Mural runs its pancake steppers, rated 1 A,
+    // at 700 mA. The default here is 500 mA because that is what the board's
+    // motor connectors (J2/J3) are rated for per contact. Clamped to what the drivers' current
     // range allows by whoever applies it (Driver::maxCurrentMa()).
     void     setMotorCurrent(uint16_t ma) { this->MotorCurrent = ma; }
     uint16_t getMotorCurrent() { return this->MotorCurrent; }

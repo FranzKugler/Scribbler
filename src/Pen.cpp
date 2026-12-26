@@ -1,25 +1,23 @@
 /**
  * Pen
- * The servo on LEDC; see Pen.h for what and why.
+ * The ramp on top of Servos; see Pen.h for what and why.
  *
  * @mc       ESP32S3
  * @author   Franz Kugler / franz _AT_ franz _MINUS_ kugler _DOT_ de
  * @version  1.0
  * @created  15.11.2026
- * @updated  15.11.2026
+ * @updated  26.12.2026
  */
 #include "Pen.h"
 
 #include "Board.h"
-#include "LogBuffer.h"
+#include "Servos.h"
 
 namespace
 {
-    // A standard hobby servo: 50 Hz, 0.5..2.5 ms for 0..180 degrees. The
+    // A standard hobby servo: 0.5..2.5 ms for 0..180 degrees. The
     // MG90S Mural uses covers about that; a servo that buzzes at either end
     // wants the range narrowed here, not a smaller angle in the settings.
-    constexpr uint32_t PWM_HZ = 50;
-    constexpr uint8_t PWM_BITS = 14;
     constexpr float PULSE_MIN_US = 500.0f;
     constexpr float PULSE_MAX_US = 2500.0f;
 
@@ -41,9 +39,8 @@ namespace
 
     void write(float angle)
     {
-        const float us = PULSE_MIN_US + (PULSE_MAX_US - PULSE_MIN_US) * angle / 180.0f;
-        const uint32_t duty = (uint32_t)(us / 20000.0f * ((1u << PWM_BITS) - 1));
-        ledcWrite(Board::SERVO_PWM, duty);
+        Servos::write(Board::SERVO_PEN,
+                      PULSE_MIN_US + (PULSE_MAX_US - PULSE_MIN_US) * angle / 180.0f);
     }
 
     void start(uint8_t angle)
@@ -60,11 +57,6 @@ namespace Pen
     void begin(uint8_t up, uint8_t down)
     {
         setAngles(up, down);
-        if (!ledcAttach(Board::SERVO_PWM, PWM_HZ, PWM_BITS))
-        {
-            debugE("Pen: could not attach the servo PWM");
-            return;
-        }
         // Straight to up, unramped: at power-on nobody knows where the arm
         // is, and up is the one position that cannot draw on the wall.
         current = upAngle;

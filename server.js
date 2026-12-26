@@ -455,7 +455,7 @@ app.post('/fs/upload', (req, res) => {
 const nvs = [
   { ns: 'scribbler', key: 'conf', type: 'str',
     value: '{"Schema":1,"Hostname":"Scribbler","OtaChannel":0,"OtaAutoUpdate":false,"OtaCheckInterval":24,' +
-      '"MotorCurrent":700,"Microsteps":16,"PenUp":90,"PenDown":70,"AnchorDistance":0,' +
+      '"MotorCurrent":500,"Microsteps":16,"PenUp":90,"PenDown":70,"AnchorDistance":0,' +
       '"PulleyDiameter":10.14926,"DrawSpeed":15,"ImuOffset":0}' },
   { ns: 'scribexpert', key: 'on', type: 'u8', value: '1' },
   { ns: 'scribexpert', key: 'hash', type: 'blob', value: null, protected: true },
@@ -532,7 +532,7 @@ const MAX_CURRENT = 1414; // 2 A range, 12k R_REF: 2 A peak = 1.41 A RMS
 
 const hw = {
   motorsEnabled: false,
-  motorCurrent: 700,
+  motorCurrent: 500,
   microsteps: 16,
   pulleyDiameter: 10.14926,
   // Each belt: where it was when the current jog started, where it is going,
@@ -548,7 +548,7 @@ function penNow() {
   const span = Math.abs(p.target - p.from);
   const done = Math.min(1, span === 0 ? 1 : (elapsed * 120) / span);
   p.angle = p.from + (p.target - p.from) * done;
-  return { angle: p.angle, target: p.target, down: p.target === p.downAngle && p.target !== p.upAngle,
+  return { present: true, angle: p.angle, target: p.target, down: p.target === p.downAngle && p.target !== p.upAngle,
            settled: done >= 1 && elapsed - span / 120 >= 0.2, upAngle: p.upAngle, downAngle: p.downAngle };
 }
 
@@ -575,6 +575,8 @@ app.get('/hardware', (req, res) => {
   const t = Date.now() / 1000;
   // A bot swinging gently by a degree, so the IMU card has something to show.
   const tilt = Math.sin(t * 1.3) * 1.2;
+  // Magnets of alternating pole passing the hall sensor, a few seconds each.
+  const hallMv = Math.round(1650 + 900 * Math.sin(t / 3));
   res.json({
     motorsEnabled: hw.motorsEnabled,
     motorCurrent: hw.motorCurrent,
@@ -598,6 +600,7 @@ app.get('/hardware', (req, res) => {
       { side: 'right', present: false, version: 0x00 }
     ],
     pen: penNow(),
+    hall: { millivolts: hallMv, offset: hallMv - 1650 },
     imu: { present: true, tilt, tiltAccel: tilt + (Math.random() - 0.5) * 0.4,
            rate: Math.cos(t * 1.3) * 1.56, // the derivative of the swing above
            accel: [Math.sin(tilt / 57.3), Math.cos(tilt / 57.3), 0.01],

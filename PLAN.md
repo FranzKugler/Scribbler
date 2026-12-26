@@ -906,11 +906,12 @@ the part numbers as something to look up at order time.
 
 Nothing to add. The board already carries a PCA9685 (U8) with four servo headers J4–J7 on LED0–3
 and twelve channels spare, and J8 as an analogue index input on GPIO10 = ADC1_CH9, filtered by
-R24/C32 with R25 pulling up. The changer uses SERVO1 for the indexer, SERVO2 for the plunger and
+R24/C32; R25 is a pull-up that stays unfitted. The changer uses SERVO1 for the indexer, SERVO2 for the plunger and
 J8 for the hall. The analogue input earns its keep: field strength says how centred a station is,
 and the reversed magnet makes station 0 absolute.
 
-`src/Board.h` is behind the schematic and still claims GPIO10 is the pen servo — see §7.8.
+The firmware follows since 2026-12-26: `Servos` drives U8, the pen lift sits on SERVO2 where the
+plunger will go, and `Hall` reads J8 into the Hardware tab. Nothing interprets that reading yet.
 
 One thing the plunger does ask of the firmware, and it is free: the servo is unloaded in both
 end positions, so it can be **de-energised** once it has arrived rather than held. Only the
@@ -1039,9 +1040,6 @@ reaches the shaft, the other does not.
   prints and about 50 g of ABS. §7.3 has what it would cost and §7.7 what it would weigh.
 - **The motor carrier** carries two things besides the motor: the belt idler (§7.10) and the
   chute that leads the slack run outboard past the magazine.
-- **Board.h:** four PCA9685 channels instead of `SERVO_PWM`, `PEN_INDEX` on GPIO10 as an ADC input,
-  and `Pen.cpp` off LEDC onto the PCA9685. Today the firmware would drive PWM into C32 and
-  trample the hall input.
 - **Firmware:** `penBelowAxes`, the pen count and the station offsets as settings; a `Changer`
   module owning the index state machine and the hall; `/pen/select`, `/pen/eject`, `/pen/forget`;
   the job format needs a pen-select line (a new line type, so older parsers skip it — §"Job

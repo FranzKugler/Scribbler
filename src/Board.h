@@ -71,18 +71,26 @@ namespace Board
     // ties each driver's ENCA/ENCB/ENCN to GND. PLAN.md section 0.3 says why
     // they were never more than an option.
 
-    // ------ pen ------
+    // ------ pen changer: index sensor on J8 ------
 
-    // Servo signal through 330 R to J4; the servo runs on the board's 5 V.
-    constexpr uint8_t SERVO_PWM = 10;  // D16
+    // Linear hall sensor, analogue, through R24/C32 (1k, 100 nF). ADC1, so it
+    // keeps working while the radio is on.
+    constexpr uint8_t PEN_INDEX = 10;  // D16, ADC1_CH9
 
-    // ------ I2C: SSD1306 display (J5) and BMI270 IMU ------
+    // ------ I2C: SSD1306 display (J10), BMI270 IMU, PCA9685 servo driver ------
 
     constexpr uint8_t I2C_SDA = 5;     // D4
     constexpr uint8_t I2C_SCL = 6;     // D5
 
     constexpr uint8_t DISPLAY_ADDR = 0x3C;
     constexpr uint8_t IMU_ADDR = 0x68;  // SDO/SA0 tied to GND
+    constexpr uint8_t SERVO_ADDR = 0x40; // A0..A5 tied to GND
+
+    // Channels of the PCA9685 are J4..J7 (SERVO1..SERVO4), 330 R in series;
+    // the servos run on the board's 5 V. The pen lift takes SERVO2 because
+    // that is where the changer's plunger goes, which does the same job;
+    // SERVO1 is left for its index drive (PLAN.md section 7.5).
+    constexpr uint8_t SERVO_PEN = 1;   // J5
 
     // ------ microSD, SD_MMC 1-bit ------
     //

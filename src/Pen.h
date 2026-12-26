@@ -15,7 +15,7 @@
  * @author   Franz Kugler / franz _AT_ franz _MINUS_ kugler _DOT_ de
  * @version  1.0
  * @created  15.11.2026
- * @updated  15.11.2026
+ * @updated  26.12.2026
  */
 #ifndef PEN_H
 #define PEN_H
@@ -24,7 +24,7 @@
 
 namespace Pen
 {
-    /** Attaches the servo and moves it straight to `upAngle` - no ramp at boot. */
+    /** Moves the servo straight to `upAngle` - no ramp at boot. After Servos::begin(). */
     void begin(uint8_t upAngle, uint8_t downAngle);
 
     /** The two named positions, from the settings. Does not move the pen. */

@@ -48,7 +48,9 @@
 #include "Driver.h"
 #include "Motion.h"
 #include "Path.h"
+#include "Servos.h"
 #include "Pen.h"
+#include "Hall.h"
 #include "Display.h"
 #include "Imu.h"
 #include "HardwareRoutes.h"
@@ -405,11 +407,14 @@ void setup()
     Motion::begin(settings.getMicrosteps(), settings.getPulleyDiameter());
     Path::begin();
     Plotter::begin();
-    Pen::begin(settings.getPenUp(), settings.getPenDown());
+    Hall::begin();
 
-    // One bus for the display and the IMU, started here once rather than by
-    // whichever of the two happens to come first.
+    // One bus for the servo driver, the display and the IMU, started here once
+    // rather than by whichever of them happens to come first. The pen before
+    // the other two: up is where it belongs while the rest is still starting.
     Wire.begin(Board::I2C_SDA, Board::I2C_SCL, 400000);
+    Servos::begin();
+    Pen::begin(settings.getPenUp(), settings.getPenDown());
     Display::begin();
     Display::show(settings.getHostname(), "starting ...");
     Imu::begin();

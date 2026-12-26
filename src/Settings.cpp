@@ -31,7 +31,7 @@
 
 // The plotter's defaults, in one place so the constructor and the fallbacks in
 // loadSettings() cannot drift apart. Reasons are in Settings.h.
-#define DEFAULT_MOTOR_CURRENT 700
+#define DEFAULT_MOTOR_CURRENT 500
 #define DEFAULT_MICROSTEPS    16
 #define DEFAULT_PEN_UP        90
 #define DEFAULT_PEN_DOWN      70

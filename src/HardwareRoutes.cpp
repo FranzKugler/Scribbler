@@ -11,7 +11,7 @@
  * @author   Franz Kugler / franz _AT_ franz _MINUS_ kugler _DOT_ de
  * @version  1.0
  * @created  15.11.2026
- * @updated  15.11.2026
+ * @updated  26.12.2026
  */
 #include "HardwareRoutes.h"
 
@@ -24,7 +24,9 @@
 #include "Driver.h"
 #include "Motion.h"
 #include "Plotter.h"
+#include "Servos.h"
 #include "Pen.h"
+#include "Hall.h"
 #include "Imu.h"
 #include "Display.h"
 
@@ -116,12 +118,19 @@ namespace
         }
 
         JsonObject pen = doc["pen"].to<JsonObject>();
+        // The servo driver, not the servo: a hobby servo does not answer.
+        pen["present"] = Servos::present();
         pen["angle"] = Pen::angle();
         pen["target"] = Pen::target();
         pen["down"] = Pen::isDown();
         pen["settled"] = Pen::settled();
         pen["upAngle"] = settings.getPenUp();
         pen["downAngle"] = settings.getPenDown();
+
+        JsonObject hall = doc["hall"].to<JsonObject>();
+        const int mv = Hall::millivolts();
+        hall["millivolts"] = mv;
+        hall["offset"] = mv - Hall::REST_MV;
 
         const Imu::Reading r = Imu::reading();
         JsonObject imu = doc["imu"].to<JsonObject>();

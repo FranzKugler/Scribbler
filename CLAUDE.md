@@ -79,8 +79,8 @@ both together.
 
 The own board in [hardware/pcb](hardware/pcb) — `Scribbler.kicad_sch` is the finished
 schematic: **XIAO ESP32-S3 Plus** (16 MB, house standard
-unchanged), **2 × TMC2240 in SPI mode** on a shared bus with one CS each, BMI270 IMU and SSD1306
-display on I2C, microSD in SD_MMC 1-bit mode, servo on 5 V, USB-C PD input (CH224A). The pin map
+unchanged), **2 × TMC2240 in SPI mode** on a shared bus with one CS each, BMI270 IMU, SSD1306
+display and PCA9685 servo driver on I2C, microSD in SD_MMC 1-bit mode, servo on 5 V, USB-C PD input (CH224A). The pin map
 is [src/Board.h](src/Board.h), taken from the schematic's netlist — the XIAO Plus's back-pad
 mapping (D11–D19) is inconsistent across Seeed's wiki pages, so the schematic symbol is the
 authority. When the schematic changes, export the netlist (`kicad-cli sch export netlist`) and
@@ -137,7 +137,9 @@ The house modules (`Portal`, `WebRoutes`, `OtaUpdate`, `Expert`, `LogBuffer`, `F
 | [src/Kinematics.cpp](src/Kinematics.cpp) | Mural's belt model, pure C++ | aware of steps or Arduino |
 | [src/Driver.cpp](src/Driver.cpp) | `Driver::` — both TMC2240 over SPI: current, microsteps, ENN, status | the step generator |
 | [src/Motion.cpp](src/Motion.cpp) | `Motion::` — FastAccelStepper on STEP/DIR, steps ↔ belt mm (rounded), jog, stop | Cartesian, or a task of its own (both come with the planner) |
-| [src/Pen.cpp](src/Pen.cpp) | `Pen::` — servo on LEDC, ramped in `poll()`, `settled()` | blocking (Mural's is) |
+| [src/Servos.cpp](src/Servos.cpp) | `Servos::` — the PCA9685 behind J4–J7: pulse widths in µs, sent only on change | aware of angles or of which servo does what (`Board.h`) |
+| [src/Pen.cpp](src/Pen.cpp) | `Pen::` — the pen lift on SERVO2/J5, ramped in `poll()`, `settled()` | blocking (Mural's is) |
+| [src/Hall.cpp](src/Hall.cpp) | `Hall::` — the linear hall sensor on J8 (GPIO10), in mV | aware of stations, or of whether a sensor is plugged in |
 | [src/Display.cpp](src/Display.cpp) | `Display::` — SSD1306, four lines, redrawn on change | required: absent = no-op |
 | [src/Imu.cpp](src/Imu.cpp) | `Imu::` — BMI270, tilt by complementary filter | an input to the motion |
 | [src/HardwareRoutes.cpp](src/HardwareRoutes.cpp) | `Hw::` — `/hardware*`, all behind the lock | state-aware; a raw jog or motors-off makes Plotter forget its position |
@@ -152,7 +154,7 @@ The house modules (`Portal`, `WebRoutes`, `OtaUpdate`, `Expert`, `LogBuffer`, `F
 | [src/JobRoutes.cpp](src/JobRoutes.cpp) | `Jobs::` — `/jobs*`: list, streamed upload (.part + rename), download, delete; open | a file manager outside `/jobs` |
 
 `main.cpp` starts the drivers right after the settings (motors off), then one `Wire` bus for
-display and IMU. The display names the access point in portal mode and the address otherwise.
+servo driver, display and IMU, in that order - the pen goes up first. The display names the access point in portal mode and the address otherwise.
 
 Every FastAccelStepper call comes from `loop()` for now - one caller, the case the library is
 built for. When the planner arrives, its motion task becomes the only caller instead.
@@ -208,7 +210,8 @@ job returns home. `plotter.underruns` counts slices that found a step queue empt
   boot, `moving`), `drivers[]`
   (per side: `present`, `version`, and when present `temperature`, `supply`, `stallGuard`,
   `currentScale`, `standstill`, fault flags, `globalStatus`, raw `drvStatus`), `pen`
-  (`angle`, `target`, `down`, `settled`, `upAngle`, `downAngle`), `imu` (`present`, and when
+  (`present` - the servo driver, not the servo -, `angle`, `target`, `down`, `settled`, `upAngle`,
+  `downAngle`), `hall` (`millivolts`, `offset` from the 1650 mV at rest), `imu` (`present`, and when
   present `tilt`, `tiltAccel`, `rate` in degrees, raw `accel[]`/`gyro[]`, `samples`),
   `display.present`. NaN goes out as `null`.
 - `POST /hardware/motors` — `{enabled}`; switching off while a belt moves is `409 busy`.
