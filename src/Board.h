@@ -21,7 +21,7 @@
  * @author   Franz Kugler / franz _AT_ franz _MINUS_ kugler _DOT_ de
  * @version  1.0
  * @created  15.11.2026
- * @updated  15.11.2026
+ * @updated  26.12.2026
  */
 #ifndef BOARD_H
 #define BOARD_H
@@ -40,13 +40,16 @@ namespace Board
     constexpr uint8_t SPI_MISO = 8;   // D9
     constexpr uint8_t SPI_MOSI = 9;   // D10
 
-    constexpr uint8_t CS_LEFT  = 1;   // D0
-    constexpr uint8_t CS_RIGHT = 2;   // D1
+    // Left and right are the bot's, seen from the front with the USB-C socket
+    // at the bottom: J3/U6 is left, J2/U5 is right. The two channels are
+    // identical, so the names follow the mounting and the copper does not.
+    constexpr uint8_t CS_LEFT  = 2;   // D1
+    constexpr uint8_t CS_RIGHT = 1;   // D0
 
-    constexpr uint8_t STEP_LEFT  = 38;  // D11
-    constexpr uint8_t DIR_LEFT   = 39;  // D12
-    constexpr uint8_t STEP_RIGHT = 40;  // D13
-    constexpr uint8_t DIR_RIGHT  = 41;  // D14
+    constexpr uint8_t STEP_LEFT  = 40;  // D13
+    constexpr uint8_t DIR_LEFT   = 41;  // D14
+    constexpr uint8_t STEP_RIGHT = 38;  // D11
+    constexpr uint8_t DIR_RIGHT  = 39;  // D12
 
     // Shared by both drivers, active low, with a 10k pull-up on the board: the
     // motors stay off while the ESP32 boots and this pin still floats. Drive it
@@ -57,8 +60,8 @@ namespace Board
     // DIAG0 of each driver. GPIO3 is a strapping pin (JTAG source select),
     // which only matters if the eFuse asks for it - harmless as an input, and
     // the rule in the board's design rules covers STEP/DIR/ENN, not this.
-    constexpr uint8_t DIAG_LEFT  = 3;  // D2
-    constexpr uint8_t DIAG_RIGHT = 4;  // D3
+    constexpr uint8_t DIAG_LEFT  = 4;  // D3
+    constexpr uint8_t DIAG_RIGHT = 3;  // D2
 
     // IREF to GND through 12k 1 % on both drivers. The full-scale current is
     // K_IFS / R_REF, with K_IFS set by DRV_CONF.CURRENT_RANGE - see Driver.cpp.

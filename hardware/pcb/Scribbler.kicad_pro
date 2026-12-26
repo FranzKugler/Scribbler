@@ -76,16 +76,7 @@
           "width": 0.0
         }
       ],
-      "drc_exclusions": [
-        [
-          "silk_edge_clearance|104700000|140000000|68453ddb-8d71-4d54-945e-77988007595b|e82be166-d2eb-476e-9d53-88edd3100fcc",
-          ""
-        ],
-        [
-          "silk_edge_clearance|95300000|140000000|68453ddb-8d71-4d54-945e-77988007595b|91d15355-4b00-4f2e-99fd-dee9fa273716",
-          ""
-        ]
-      ],
+      "drc_exclusions": [],
       "meta": {
         "version": 2
       },
@@ -598,7 +589,7 @@
         "pcb_color": "rgba(0, 0, 0, 0.000)",
         "priority": 0,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 0.25,
+        "track_width": 0.3,
         "tuning_profile": "",
         "via_diameter": 0.6,
         "via_drill": 0.3
@@ -653,6 +644,10 @@
       {
         "netclass": "USB",
         "pattern": "*ESP_USB_D*"
+      },
+      {
+        "netclass": "Power_VS",
+        "pattern": "VBUS"
       }
     ]
   },
