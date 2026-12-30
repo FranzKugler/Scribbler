@@ -1,0 +1,44 @@
+{
+ "title": "Lift lever long load",
+ "format": "4.156",
+ "target": 2,
+ "body": "lever",
+ "inputs": [
+  "lever.blade_t * 1",
+  "lever.reach * 1",
+  "spring.free - spring.installed"
+ ],
+ "partMaterial": "ABS",
+ "madeFor": {
+  "loads": "source=d1y83bf2166136261;axis=z;parts=2blx4,1,0 2exv5,2,0 2u1sw,1,0 3ac2k,1,0 3iv3f,1,1 3uvj5,1,1 49k5b,6,0 4h9r5,2,1 4raky,1,0 57yau,4,2 5rywu,14,0 7f6ol,1,0 7w6pl,2,0 a0ruf,1,1 ac20g,1,0 aqm3m,2,0 cie9w,4,0 czyni,12,0 d2b8b,1,0 dp943,1,0 dx7hp,1,0 er91w,1,0 f0rti,1,0 fmxh4,2,0 g8zm5,4,0 g9i7r,1,1 gzcab,6,3 h2o4h,1,0 h5nlc,2,0 i2ujw,1,0 jm9nq,4,0 kp6z4,6,3 lppa0,2,0 mai5l,1,0 mfo5i,6,0 modrc,22,0 nhply,2,0 nkvge,1,0 okr81,2,0 pxbmj,6,1 qusya,1,0 rf79r,1,0 rvfg0,1,0 smjqv,1,0 svfnu,1,0 t58sj,1,0 t8zu4,2,0 tp2r7,1,0 tpyow,4,0 ttr48,1,0 usdvw,1,0 vj2jf,1,0 we3ox,1,0 wi3sj,6,2 wiyr7,2,0 x9e7b,2,0 xl76m,1,0;3iv3f:contact=-15.4,7,-15.4,7 -9.4,12.5,-9.4,12.5 -25.096,6.5,-25.096,6.5;3uvj5:contact=-15.4,7,-15.4,7 -9.4,12.5,-9.4,12.5 -25.096,6.5,-17.272,6.5;4h9r5:contact=-15.4,7,1.4,7 -9.4,12.5,-9.4,12.5 -25.096,6.5,-8.049,6.5;57yau:contact=-15.4,7,-3.6,-3.6,3.6,3.6 -9.4,12.5,-1.6,4.9,1.6,8.1 -25.096,6.5,-10.7,-1.6,-7.5,1.6;a0ruf:contact=-15.4,7,-0.2,3.4 -9.4,12.5,-4.5,8.6 -25.096,6.5,-11.2,4.5;g9i7r:contact=-15.4,7,-5.705,5.75 -9.4,12.5,-9.4,12.5 -25.096,6.5,-25.096,-12.899;gzcab:contact=-15.4,7,-15.4,-12.939,6.574,-6.574,7,7 -9.4,12.5,3.146,4.914,4.914,12.5,12.5,12.5 -25.096,6.5,-25.096,-25.096,-25.096,-25.096,-25.096,-16.917;kp6z4:contact=-15.4,7,-15.4,-12.476,2.616,-2.604,7,7 -9.4,12.5,5.194,6.992,6.996,12.5,12.5,12.5 -25.096,6.5,-25.096,-25.096,-25.096,-16.586,-16.566,-7.317;pxbmj:contact=-15.4,7,-10.819,7 -9.4,12.5,3.348,8.472 -25.096,6.5,-25.096,-19.728;wi3sj:contact=-15.4,7,-15.4,-9.003,-11.951,7 -9.4,12.5,4.683,6.725,12.5,12.5 -25.096,6.5,-25.096,-25.096,-25.096,-15.572;3uvj5:material=ABS;57yau:material=1018 steel;3iv3f:material=ABS;lever.blade_t * 1 @ lever.blade_t:mm1:1.8=1.8;lever.reach * 1 @ lever.reach:mm1:22.6=22.6;spring.free - spring.installed @ spring.free:mm1:53 spring.installed:mm1:42.5=10.5;49k5b:layout=1370,14.5,0,42.9,-52.8,22.4,21.9,31.6;3iv3f:layout=17200,0,0,26.2,-61.6,22.4,21.9,31.6;#=1gd9vvm",
+  "touches": "0=1;0:3uvj5=1;0:a0ruf=1;0:57yau=0.31;0:3iv3f=1;1=1;1:3iv3f=1",
+  "strength": "formed=",
+  "answer": "source=d1y83bf2166136261;axis=z;solid=383579293;strength=1567911174;up=[0,-0.191,0.982];asked=4293091820;seconds=11"
+ },
+ "partBox": [
+  [-15.4,-9.4,-25.1],
+  [7,12.5,6.5]
+ ],
+ "partUp": [0,-0.191,0.982],
+ "down": [0,0,-1],
+ "duration": "3600000 s",
+ "clamps": [
+  {
+   "name": "Servo horn",
+   "faces": [
+    "stub_room flat [1,0,0] from [0.3,-5,-11.9] to [0.3,8.85,5.2] 0t7z-lpm3-39-@2tz3",
+    "long_pocket flat [0,-0.99,0.1] from [0.3,2.53,-11.9] to [2.8,3.56,-2] 0t7z-lpm3-101-@vhs1",
+    "long_pocket flat [0,0.99,0.1] from [0.3,-3.55,-11.9] to [2.8,-2.53,-2.1] 0t7z-lpm3-101-@bfif"
+   ]
+  }
+ ],
+ "forces": [
+  {
+   "name": "Spring and pen",
+   "faces": [
+    "nose convex [1,0,0] from [-15.4,-2.5,-25.1] to [7,2.5,-20.1] 0t7z-lpm3-256-@6vk7"
+   ],
+   "force": [0,"-2.9 N",0]
+  }
+ ]
+}

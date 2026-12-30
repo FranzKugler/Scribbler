@@ -1,0 +1,14 @@
+partdown 3
+part "Axle countersunk screw" {
+  use shaft = part("shaft.part")
+  color "#8d9196"
+  material "1018 steel"
+  bought
+  designation "ISO 10642 M{t} x 12 with nylon patch (DIN 267-28)"
+  let t = shaft.thread
+  sketch profile on xz { half = polygon([[0, 0], [1.1 mm * t, 0], [1.1 mm * t, -0.2 mm], [t / 2 * 1 mm, -0.2 mm - 0.6 mm * t], [t / 2 * 1 mm, -12 mm], [0, -12 mm]]) }
+  body = revolve(profile, axis: y)
+  sketch hex_plan on body.top { drive = ngon(6, across: 0.625 mm * t) }
+  drive = cut(hex_plan, depth: 0.35 mm * t)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

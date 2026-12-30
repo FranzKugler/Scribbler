@@ -1,0 +1,20 @@
+partdown 3
+part "Display clamp" {
+  material "ABS"
+  color "#e4572e"
+  made by print(walls: 4, infill: 100)
+  or made by print(walls: 4, infill: 100), material "PETG"
+  param module_w: length = 34.3 mm in 33..36 mm "Width of the display board"
+  param module_t: length = 3 mm in 2.4..3.6 mm "Display module, glass and board together"
+  // Presses only on the long edges of the board, leaving room for components in the middle
+  let span = module_w / 2 + 3.2 mm
+  sketch bar_plan on xy(0.3 mm) { bar = slot(from: [0, -span], to: [0, span], width: 6 mm) }
+  bar = extrude(bar_plan, 2.4 mm)
+  sketch feet_plan on xy(-0.6 mm) { feet = rect(6 mm, 2 mm, center: [0, module_w / 2 - 1.2 mm]) + rect(6 mm, 2 mm, center: [0, 1.2 mm - module_w / 2]) }
+  feet = extrude(feet_plan, 4.2 mm - module_t)
+  screws = hole(bar.top, at: [[0, -span], [0, span]], d: 2.3 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame head_0 = place(origin: [0, -span, 2.7 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame head_1 = place(origin: [0, span, 2.7 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(bar.top, at: [0, 0])
+}

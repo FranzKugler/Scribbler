@@ -1,0 +1,28 @@
+{
+ "v": 1,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-24T10:00:00Z"
+ },
+ "title": "Wall plotter with pen turret",
+ "units": "engineering",
+ "couldInjure": true,
+ "suggest": [
+  {
+   "title": "Try it",
+   "about": "Change pens and draw on the wall"
+  },
+  {
+   "title": "Build it",
+   "about": "Print, buy and assemble"
+  },
+  {
+   "title": "Check wall contact",
+   "about": "How far does the machine rest safely on the wall?"
+  },
+  {
+   "title": "Show wiring",
+   "about": "XIAO, drivers, servos and Hall sensor"
+  }
+ ]
+}

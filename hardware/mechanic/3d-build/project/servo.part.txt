@@ -1,0 +1,20 @@
+partdown 3
+part "Micro servo MG90S" {
+  color "#2b5c9e"
+  mass 13.4 g
+  bought
+  designation "MG90S (lift: 180°, turret: 360° continuous version)"
+  // z points along the output shaft, top of the flange at 28
+  sketch case_plan on xy(9.6 mm) { case = rect(22.8 mm, 12.2 mm, center: [5.4 mm, 0], corner: 0.6 mm) }
+  case = extrude(case_plan, 22.5 mm)
+  sketch flange_plan on xy(25.5 mm) { flange = rect(32.4 mm, 12.2 mm, center: [5.4 mm, 0]) - circle(d: 2 mm, center: [-8.5 mm, 0]) - circle(d: 2 mm, center: [19.3 mm, 0]) }
+  flange = extrude(flange_plan, 2.5 mm)
+  sketch turret_plan on xy(32.1 mm) { turret = circle(d: 11.8 mm) + circle(d: 5.8 mm, center: [6.5 mm, 0]) }
+  turret = extrude(turret_plan, 4.8 mm)
+  sketch spline_plan on xy(36.9 mm) { spline_shape = circle(d: 4.8 mm) }
+  shaft = extrude(spline_plan, 3.2 mm)
+  color turret "#c9a14a"
+  color shaft "#c9a14a"
+  frame drum_drive = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame lift_drive = place(origin: [0, 0, 41.5 mm], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,25 @@
+partdown 3
+part "Belt stop" {
+  // why: M3 x 8 screw ends exactly at the back of the belt at x = 0
+  material "ABS"
+  color "#e4572e"
+  made by print(walls: 4, infill: 100)
+  or made by print(process: "SLS"), material "PA12"
+  param block_h: length = 22 mm in 18..30 mm "Height, eleven teeth engaged"
+  param inner_t: length = 7.2 mm in 7..7.5 mm "Wall with the clamp screws"
+  // Wider than the gap between pulley and idler roller, so it gets stuck there
+  sketch block_plan on xz(-1.8 mm) { block = rect(7.4 mm + inner_t, block_h, center: [(0.9 mm + inner_t - 6.5 mm) / 2, 0], corner: 3 mm) }
+  block = extrude(block_plan, 8.1 mm)
+  bed_rim = chamfer(edges(block.end, block.sides), 0.6 mm)
+  // Slot with GT2 tooth gaps, open at the rear for inserting the belt
+  sketch slot_plan on xz(3.3 mm) {
+    gap = rect(1.65 mm, block_h + 2 mm, center: [0.075 mm, 0])
+    teeth = repeat(rect(1.6 mm, 1.35 mm, center: [-0.7 mm, 0], corner: [0.4 mm, 0, 0, 0.4 mm]), at: row(from: [0, -10 mm], to: [0, 10 mm], count: 11))
+  }
+  belt_slot = cut(slot_plan, depth: 5.5 mm)
+  // Two M3 x 8 cut their own thread and press the belt into the teeth
+  clamp_holes = hole(block.right, at: [[-1 mm, -6 mm], [-1 mm, 6 mm]], d: 2.6 mm, depth: inner_t + 0.4 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
+  frame clamp_seats = axis(clamp_holes, at: block.right)
+  frame print_bed = place(block.front, at: [0, 0])
+}

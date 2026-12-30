@@ -1,0 +1,10 @@
+partdown 3
+part "Turret servo cable" {
+  color "#33363a"
+  mass 3 g
+  bought
+  designation "Cable of the turret servo"
+  // rough: where the cable leaves the servo is assumed, the slack in front of the board is not drawn
+  lead = tube(along: [[-6.2 mm, -16 mm, -80 mm], [-12 mm, -16 mm, -80 mm], [-12 mm, -20 mm, -92 mm], [-6 mm, -23.4 mm, -101.5 mm], [28.5 mm, -23.4 mm, -101.5 mm], [28 mm, -23 mm, -120.8 mm], [28 mm, -18.2 mm, -120.8 mm]], d: 2 mm, bend: 1.5 mm)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

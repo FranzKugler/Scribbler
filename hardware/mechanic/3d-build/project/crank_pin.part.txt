@@ -1,0 +1,10 @@
+partdown 3
+part "Dowel pin 4 x 10" {
+  color "#c4c7cb"
+  material "1018 steel"
+  bought
+  designation "ISO 2338 4 h8 x 10"
+  sketch plan on xy { disc = circle(d: 4 mm) }
+  body = extrude(plan, 10 mm, down: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,1214 @@
+{
+ "title": "Build it",
+ "about": "Print, buy and assemble",
+ "show": "build",
+ "format": "4.156",
+ "migratedFrom": "1gf9bxh=1yef8zg",
+ "buy": [
+  {
+   "name": "{material} filament, light grey",
+   "parts": [
+    "tray.part",
+    "deck.part",
+    "driver.part",
+    "tower.part",
+    "sleeve.part",
+    "axle_cap.part",
+    "cover.part",
+    "roller_spacer.part",
+    "roller_cap.part"
+   ],
+   "note": "About {parts.mass as mass} plus brim and supports",
+   "inputs": [
+    "material = ABS"
+   ]
+  },
+  {
+   "name": "{material} filament, orange",
+   "parts": [
+    "lever.part",
+    "belt_stop.part",
+    "display_clamp.part",
+    "circlip.part"
+   ],
+   "note": "About {parts.mass as mass} plus brim",
+   "inputs": [
+    "material = ABS"
+   ]
+  },
+  {
+   "name": "{material} filament, black",
+   "parts": [
+    "drum.part",
+    "nut.part"
+   ],
+   "note": "About {parts.mass as mass} plus brim, for the drum",
+   "inputs": [
+    "material = ABS"
+   ]
+  },
+  {
+   "name": "{material} filament, red",
+   "parts": [
+    "drum_numbers.part",
+    "nut_number.part"
+   ],
+   "note": "Less than 1 g, for the station numbers",
+   "inputs": [
+    "material = ABS"
+   ]
+  },
+  {
+   "name": "TPU filament 95A",
+   "parts": [
+    "insert.part"
+   ],
+   "note": "About {parts.mass as mass}. One insert per pen diameter: set “Pen diameter” on the part, from 8 to 12 mm",
+   "inputs": [
+    "material = TPU 95A"
+   ]
+  },
+  {
+   "name": "Heat-set inserts M3 x 4 mm, for 4 mm holes",
+   "count": 18,
+   "note": "14 needed: 8 tray, 4 lift tower, 2 roller caps. The rest for practice"
+  },
+  {
+   "name": "Ceramic capacitor 100 nF",
+   "count": 1,
+   "note": "Between 3.3 V and GND right at the Hall sensor"
+  },
+  {
+   "name": "microSD card",
+   "count": 1
+  },
+  {
+   "name": "GT2 belt, 6 mm wide, 10 m",
+   "count": 1,
+   "note": "Open roll, steel or glass-fibre reinforced",
+   "parts": [
+    "belt_tail.part"
+   ]
+  },
+  {
+   "name": "USB-C PD power supply, 65 W, with 3 m cable",
+   "count": 1
+  },
+  {
+   "name": "Wall hooks with anchors, rated 25 kg or more",
+   "count": 2,
+   "note": "For the belts. Choose anchors to suit the wall"
+  },
+  {
+   "name": "Screw eyes with anchors, closed, rated 25 kg or more",
+   "count": 2,
+   "note": "For the safety cord, inner diameter 8 to 12 mm"
+  },
+  {
+   "name": "Polyamide cord, braided, 2 mm, 5 m",
+   "count": 1,
+   "note": "Safety cord, breaking load 50 kg or more"
+  },
+  {
+   "name": "Elastic cord, 6 mm, 0.5 m",
+   "count": 1,
+   "note": "Softens the jerk, 200 mm of it needed"
+  },
+  {
+   "name": "Fender washer M5 x 25",
+   "count": 1,
+   "note": "Stop, must be larger than the ring"
+  },
+  {
+   "name": "Nut M12",
+   "count": 1,
+   "note": "About 17 g, keeps the cord taut. In addition to the four in the cover"
+  },
+  {
+   "name": "Servo extension cable, 15 cm",
+   "count": 1,
+   "note": "For the lift servo, its own cable is too short for the way past the drum"
+  },
+  {
+   "name": "Super glue, gel type",
+   "note": "For magnets, Hall sensor and dowel pin. Screws need no glue. Do not use anaerobic threadlocker, it can crack ABS"
+  },
+  {
+   "name": "Plastic-safe grease, such as PTFE or silicone"
+  },
+  {
+   "name": "Cable ties 2.5 x 100 mm, hook-up wire and heat-shrink tubing",
+   "note": "15 cable ties, up to 3.6 mm wide fits"
+  },
+  {
+   "name": "Fine machine oil",
+   "note": "One drop per bronze bushing"
+  }
+ ],
+ "tools": [
+  "Soldering iron with heat-set tip",
+  "Hex keys 1.5, 2 and 2.5 mm",
+  "Drill bits 1.4, 1.8 and 6 mm",
+  "Small screwdrivers",
+  "Wrench 8 mm",
+  "Hacksaw and vise",
+  "Side cutters",
+  "Small hammer",
+  "Needle file and round file",
+  "Calipers",
+  "Safety glasses"
+ ],
+ "inputs": [
+  "shaft.d - bearing_rear.id == 0"
+ ],
+ "making": [
+  {
+   "parts": [
+    "tray.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Print the tray",
+     "note": "Floor down, no supports, the ceilings of the glide recesses bridge 20 mm. Wide brim and a closed, warm chamber against warping.\nDeburr pockets and bore on the underside cleanly.",
+     "do": {
+      "tool": "printer_3d"
+     }
+    },
+    {
+     "title": "Eight heat-set inserts into the tray",
+     "note": "One into each screw post.\nMelt in slowly and straight at about 240 °C, flush at the end.\nVentilate the room.",
+     "do": {
+      "tool": "soldering_iron",
+      "does": "nothing",
+      "on": "insert_holes"
+     }
+    }
+   ]
+  },
+  {
+   "parts": [
+    "deck.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Print the deck",
+     "note": "Front face down, no supports. The visible side takes on the texture of your print bed.\nThe magnet pockets bridge about 6 mm. Wide brim against warping, cut it off cleanly at the chamfer.\nCheck that the tie tunnels of the 12 clips are open.",
+     "do": {
+      "tool": "printer_3d"
+     }
+    }
+   ]
+  },
+  {
+   "parts": [
+    "roller_spacer.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Print two roller spacers",
+     "note": "Wide side down, fine layers, no supports. Print a few spares, they are tiny.",
+     "do": {
+      "tool": "printer_3d"
+     }
+    }
+   ]
+  },
+  {
+   "parts": [
+    "roller_cap.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Print two roller caps",
+     "note": "Closed side with the hex socket down on the same bed as the deck, no supports. The caps then get the same surface.",
+     "do": {
+      "tool": "printer_3d"
+     }
+    },
+    {
+     "title": "One heat-set insert into each cap",
+     "note": "About 240 °C, ventilate the room. Melt the insert in slowly and straight, then press the cap onto a flat metal surface so that insert and collar end flush.\nLet it cool, trim off squeezed-out plastic. The cap must still measure 8 mm or less across, otherwise it rubs on the pulley.",
+     "do": {
+      "tool": "soldering_iron",
+      "does": "nothing",
+      "on": "insert_room"
+     }
+    }
+   ]
+  },
+  {
+   "parts": [
+    "sleeve.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Print six pen sleeves",
+     "note": "Upright, thread down. Small supports only under the tongue on the flange.\nPrint one first and try it with drum and nut.",
+     "do": {
+      "tool": "printer_3d"
+     }
+    }
+   ]
+  },
+  {
+   "parts": [
+    "circlip.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Print the retaining rings",
+     "note": "Print flat, six needed plus a few spares. Use perimeters instead of infill so that the lines run around the ring.\nTry one on a sleeve: it must click in and must not turn white.",
+     "do": {
+      "tool": "printer_3d"
+     }
+    }
+   ]
+  },
+  {
+   "parts": [
+    "drum.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Print the drum with Geneva wheel",
+     "note": "In black, Geneva wheel down, no supports in the bores.\nLoad the station numbers as a second body in the same position and give them red.",
+     "do": {
+      "tool": "printer_3d"
+     }
+    },
+    {
+     "title": "Deburr the drum",
+     "note": "First try a sleeve in each bore: it must slide by its own weight.\nSmooth the spring pockets, slots and locking arcs.",
+     "do": {
+      "tool": "file",
+      "on": "wheel.side"
+     }
+    }
+   ]
+  },
+  {
+   "parts": [
+    "drum_numbers.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Print the station numbers",
+     "note": "In red, in one print with the black drum. They only take up the first three layers of 0.2 mm, so changing the filament by hand also works.",
+     "do": {
+      "tool": "printer_3d"
+     }
+    }
+   ]
+  },
+  {
+   "parts": [
+    "driver.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Print the Geneva driver",
+     "note": "Crank arm down, switch on a small support under the hub.\nRemove all support residue from the crescent.",
+     "do": {
+      "tool": "printer_3d"
+     }
+    }
+   ]
+  },
+  {
+   "parts": [
+    "tower.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Print the lift tower",
+     "note": "Foot down.",
+     "do": {
+      "tool": "printer_3d"
+     }
+    },
+    {
+     "title": "Four heat-set inserts into the lift tower",
+     "note": "Melt into the foot from below, flush at the end.\nVentilate the room.",
+     "do": {
+      "tool": "soldering_iron",
+      "does": "nothing",
+      "on": "foot_inserts"
+     }
+    }
+   ]
+  },
+  {
+   "parts": [
+    "lever.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Print the lift lever",
+     "note": "Lay flat so that the blade flexes along the print lines.",
+     "do": {
+      "tool": "printer_3d"
+     }
+    }
+   ]
+  },
+  {
+   "parts": [
+    "belt_stop.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Print two belt stops",
+     "note": "Closed side down, no supports.\nCheck with a scrap of belt first that the teeth engage.",
+     "do": {
+      "tool": "printer_3d"
+     }
+    }
+   ]
+  },
+  {
+   "parts": [
+    "nut.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Print six union nuts",
+     "note": "Closed side down, no supports. One nut for each number from 1 to 6, in black.\nLoad the matching numbers as a second body in the same position and give them red.",
+     "do": {
+      "tool": "printer_3d"
+     }
+    }
+   ]
+  },
+  {
+   "parts": [
+    "nut_number.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Print the nut numbers",
+     "note": "In red, in one print with the black nuts. They only take up the first three layers of 0.2 mm.",
+     "do": {
+      "tool": "printer_3d"
+     }
+    }
+   ]
+  },
+  {
+   "parts": [
+    "insert.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Print the pen inserts from TPU",
+     "note": "Narrow end down, slowly, little retraction, with a brim.\nFour for 11.5 mm, one for 9.4 to 9.5 mm (Staedtler Lumocolor) and one for 8 mm. Measure your own pens first.\nTrim the strings in the slits.",
+     "do": {
+      "tool": "printer_3d"
+     }
+    }
+   ]
+  },
+  {
+   "parts": [
+    "axle_cap.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Print the axle collar",
+     "note": "Flat side without the nut slot down, no supports.",
+     "do": {
+      "tool": "printer_3d"
+     }
+    }
+   ]
+  },
+  {
+   "parts": [
+    "shaft.part"
+   ],
+   "inputs": [
+    "method = Saw"
+   ],
+   "steps": [
+    {
+     "title": "Cut the axle to {shaft.len / 1 mm:1} mm",
+     "note": "Measure and mark from the threaded end, tolerance plus minus 0.5 mm.\nClamp in the vise with aluminium jaws, not on the thread. Saw off the plain end, wear safety glasses. Hardened shafts cannot be sawn, use a cutting disc for those.",
+     "do": {
+      "tool": "hacksaw",
+      "on": "rod.end",
+      "in": "vise"
+     }
+    },
+    {
+     "title": "Deburr the cut edge",
+     "note": "File the end square, break the outer edge.\nA burr would scratch the bronze bushings. Then measure, 57 to 58 mm.",
+     "do": {
+      "tool": "file",
+      "on": "rod.end",
+      "in": "vise"
+     }
+    },
+    {
+     "title": "File one flat",
+     "note": "At the plain cut end, 2.5 to 8 mm from the edge, about 0.4 mm deep.\nThe rim in front of it stays round: it retains the collar if the screw loosens. Remove all burrs.",
+     "do": {
+      "tool": "file",
+      "on": "rod.end",
+      "in": "vise"
+     }
+    }
+   ]
+  },
+  {
+   "parts": [
+    "cover.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Print the cover",
+     "note": "Front plate down, no supports. Wide brim against warping.",
+     "do": {
+      "tool": "printer_3d"
+     }
+    }
+   ]
+  },
+  {
+   "parts": [
+    "display_clamp.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Print two display clamps",
+     "note": "Flat side down.",
+     "do": {
+      "tool": "printer_3d"
+     }
+    }
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "title": "Glue the glides into the tray",
+   "note": "Degrease the recesses.\nGlue the four 20 x 6 mm PTFE glides in at the rear and press briefly.",
+   "moves": [
+    {
+     "on": "tray",
+     "up": "+y"
+    },
+    {
+     "add": "feet",
+     "on": "tray",
+     "from": "+y"
+    }
+   ]
+  },
+  {
+   "title": "Glue in the analog Hall sensor",
+   "note": "Glue in the DRV5055A4 with its marked side facing forward to the drum.\nSolder and insulate three wires: 3.3 V, GND and output to the free analog pin. 100 nF between 3.3 V and GND right at the sensor.\nLead the wires straight down between the two ribs and into the groove, under the four small lips. Nothing may stand above the floor plate: the pen tips pass 1 mm above it.\nThen tie the cable to the three clips and fit the plug.",
+   "moves": [
+    {
+     "on": "tray",
+     "up": "-y"
+    },
+    {
+     "add": "hall_drum",
+     "on": "tray",
+     "from": "-y"
+    },
+    {
+     "add": "hall_cable",
+     "on": "tray",
+     "from": "-y"
+    }
+   ],
+   "do": {
+    "tool": "glue",
+    "on": "tray.sensor_seat"
+   }
+  },
+  {
+   "title": "Seat the axle in the socket",
+   "note": "Ream the bore by hand with a 6 mm drill bit, 13 mm deep at most, mark the depth with tape.\nDegrease the thread. Press the axle in with the thread towards the wall until it seats at the bottom.\nFrom the wall side fit the M4 x 12 countersunk screw with nylon patch and tighten it lightly. The patch makes it stiff to turn, it brakes instead of glue. No patch screw at hand: lay 10 mm of 0.2 mm nylon fishing line along the thread. Then add only about a quarter turn once the head sits. Hold the axle with pliers and a cloth, the filed flat points up.\nThe head must sit below the wall face.",
+   "moves": [
+    {
+     "add": "shaft",
+     "on": "tray",
+     "from": "-y"
+    },
+    {
+     "add": "axle_screw_rear",
+     "on": "tray",
+     "from": "+y",
+     "by": "screw",
+     "with": "hex_key"
+    }
+   ]
+  },
+  {
+   "title": "Screw on the board",
+   "note": "Place the board with its headers facing forward, USB-C points down to the opening.\nFour M2 x 6 screws cut into the standoffs. Finger-tight only, otherwise the thread strips.\nPlug in the USB cable and SD card once now as a test.",
+   "moves": [
+    {
+     "add": "board",
+     "on": "tray",
+     "from": "-y"
+    },
+    {
+     "add": "board_bolts",
+     "on": "tray",
+     "from": "-y",
+     "by": "screw",
+     "with": "hex_key"
+    }
+   ]
+  },
+  {
+   "title": "Glue four magnets into the deck",
+   "note": "Glue them flush into the four round pockets, all with the same side facing forward.",
+   "moves": [
+    {
+     "add": "deck_magnets",
+     "on": "deck",
+     "from": "-y"
+    }
+   ],
+   "do": {
+    "tool": "glue",
+    "on": "deck.cover_pockets"
+   }
+  },
+  {
+   "title": "Fit the roller screws from behind",
+   "note": "Push the two M3 x 16 countersunk screws through the deck from the motor side.\nScrew the printed spacers on from the front until they sit tight, the screw cuts its own thread. They hold the screws until the nuts are on.\nThe heads must not stand proud of the floor of the motor recess, otherwise the motor does not sit flat.",
+   "moves": [
+    {
+     "add": [
+      "roller_screw_l",
+      "roller_screw_r"
+     ],
+     "on": "deck",
+     "from": "+y"
+    },
+    {
+     "add": [
+      "spacer_l",
+      "spacer_r"
+     ],
+     "on": "deck",
+     "from": "-y",
+     "by": "screw",
+     "with": "hand"
+    }
+   ]
+  },
+  {
+   "title": "Screw the motors to the deck",
+   "note": "Fit the motors from behind, connectors down.\nFour M3 x 8 countersunk screws each from the front, flush: the belt runs over them.",
+   "moves": [
+    {
+     "add": [
+      "motor_l",
+      "motor_r"
+     ],
+     "on": "deck",
+     "from": "+y"
+    },
+    {
+     "add": "motor_bolts_l",
+     "on": "motor_l",
+     "from": "-y",
+     "by": "screw",
+     "with": "hex_key"
+    },
+    {
+     "add": "motor_bolts_r",
+     "on": "motor_r",
+     "from": "-y",
+     "by": "screw",
+     "with": "hex_key"
+    }
+   ]
+  },
+  {
+   "title": "Fit the 360° servo into the deck",
+   "note": "Insert the continuous-rotation servo from behind, its shaft sits centred below the drum.\nFix it with two M2 x 10 countersunk screws from the front and M2 lock nuts at the rear, nylon ring away from the servo. Hold each nut with a 4 mm spanner or pliers. The heads must sit flush.",
+   "moves": [
+    {
+     "add": "drum_servo",
+     "on": "deck",
+     "from": "+y"
+    },
+    {
+     "add": "servo_bolts",
+     "on": "deck",
+     "from": "-y",
+     "by": "screw",
+     "with": "hex_key"
+    },
+    {
+     "add": "servo_nuts",
+     "on": "deck",
+     "from": "+y"
+    }
+   ]
+  },
+  {
+   "title": "Screw the lift tower to the deck",
+   "note": "The flat foot rests on the deck, the arm points forward.\nFour M3 x 8 countersunk screws from behind through the deck, the heads sit flush.",
+   "moves": [
+    {
+     "add": "tower",
+     "on": "deck",
+     "from": "-y"
+    },
+    {
+     "add": "tower_bolts",
+     "on": "deck",
+     "from": "+y",
+     "by": "screw",
+     "with": "hex_key"
+    }
+   ]
+  },
+  {
+   "title": "Screw the lift servo into the tower",
+   "note": "Slide the 180° servo into the cheek from the open side.\nPush two M2 x 10 countersunk screws through from the lever side, the heads sit flush. Turn on M2 lock nuts behind the servo flange, nylon ring away from the servo, and tighten them lightly. Hold each nut with a 4 mm spanner or pliers.\nPass the plug through the rectangular shaft beside the tower to the rear.",
+   "moves": [
+    {
+     "add": "lift_servo",
+     "on": "tower",
+     "from": "+x"
+    },
+    {
+     "add": "lift_bolts",
+     "on": "tower",
+     "from": "-x",
+     "by": "screw",
+     "with": "hex_key"
+    },
+    {
+     "add": "lift_nuts",
+     "on": "tower",
+     "from": "+x"
+    }
+   ]
+  },
+  {
+   "title": "Mount the belt pulleys and idler rollers",
+   "note": "Pulley and bearing go on together: hold the bearing between the two flanges of the pulley, then slide both on, the pulley onto the motor shaft and the bearing onto the screw.\nThe plain collar of the pulley faces forward, belt centre 8 mm in front of the deck. Set one set screw on the flat of the shaft.\nScrew the caps on with a 2.5 mm hex key. The last 3 mm turn stiffly, there the screw cuts into the plastic and locks the cap. Stop as soon as the cap touches the bearing. The bearing must turn easily.",
+   "moves": [
+    {
+     "add": [
+      "pulley_l",
+      "pulley_r",
+      "roller_l",
+      "roller_r"
+     ],
+     "on": "deck",
+     "from": "-y"
+    },
+    {
+     "add": [
+      "roller_cap_l",
+      "roller_cap_r",
+      "roller_insert_l",
+      "roller_insert_r"
+     ],
+     "on": "deck",
+     "from": "-y",
+     "by": "screw",
+     "with": "hex_key"
+    }
+   ]
+  },
+  {
+   "title": "Tie the cables to the deck",
+   "note": "Lay the deck on its front. Pass each tie through the tunnel of its clip first, then lay in the cable and pull the tie tight.\nMotors: three clips each. Lift servo: one clip, then between guard and right motor, then together with the right motor cable, then two clips of its own. The plug joint of the extension must not sit at the guard. Turret servo: two clips below the servo.\nLeave about 120 mm of cable free after the last clip and trim the ties.",
+   "moves": [
+    {
+     "add": [
+      "motor_cable_l",
+      "motor_cable_r",
+      "turret_cable",
+      "lift_cable"
+     ],
+     "on": "deck",
+     "from": "+y"
+    }
+   ]
+  },
+  {
+   "title": "Pull the display cable through the deck",
+   "note": "Pass the plug through the slot at the lower left and plug it in at the board. Check the pinout first: the order of GND and VCC differs between displays. Tie it to the clip below the slot.",
+   "moves": [
+    {
+     "add": "display_cable",
+     "on": "deck",
+     "from": "-y"
+    }
+   ]
+  },
+  {
+   "title": "Plug in and close the housing",
+   "note": "Stand the deck upright at the lower edge of the tray. Plug in the motors at the two upper sockets, the servos in the group of four on the right, Hall sensor and display on the left.\nFold the free cable beside the board, not below the drum. Turn the drum by hand after closing, nothing may rub.\nPut the deck on without pinching a cable. Its lip slides over the step of the tray all around, press lightly until it sits.\nEight M3 x 8 countersunk screws, crosswise, finger-tight. The cones centre the deck, so start all eight before you tighten any. The heads sit flush.",
+   "moves": [
+    {
+     "add": "deck",
+     "on": "tray",
+     "from": "-y"
+    },
+    {
+     "add": "deck_bolts",
+     "on": "deck",
+     "from": "-y",
+     "by": "screw",
+     "with": "hex_key"
+    }
+   ]
+  },
+  {
+   "title": "Magnets and bushings into the drum",
+   "note": "Glue six magnets in flush at the rear. Five with the same side out, the one at the dot reversed: it marks pen 1.\nMark the polarity on the magnets with a pen first.\nPress in the bushings, flanges outwards, until they seat. Use the axle as a mandrel so that they line up.\nIf they are loose, secure the outside with a little super glue. Then one drop of oil each.",
+   "moves": [
+    {
+     "add": "drum_numbers",
+     "on": "drum",
+     "from": "-y",
+     "by": "press",
+     "with": "hand"
+    },
+    {
+     "add": "magnet_drum",
+     "on": "drum",
+     "from": "+y"
+    },
+    {
+     "add": "magnets",
+     "on": "drum",
+     "from": "+y"
+    },
+    {
+     "add": "bearing_rear",
+     "on": "drum",
+     "from": "+y",
+     "by": "press",
+     "with": "hand"
+    },
+    {
+     "add": "bearing_front",
+     "on": "drum",
+     "from": "-y",
+     "by": "press",
+     "with": "hand"
+    }
+   ]
+  },
+  {
+   "title": "Insert the sleeves with springs",
+   "note": "Wear safety glasses: rings and springs can fly off.\nPut the spring into the pocket next to the bore, slide the sleeve in, the free spring end sits in the tongue.\nCompress and push the printed retaining ring into the groove from the side at the rear until it clicks in.\nEvery sleeve must spring back by itself.",
+   "moves": [
+    {
+     "add": "springs",
+     "on": "drum",
+     "from": "-y"
+    },
+    {
+     "add": [
+      "active_sleeve",
+      "sleeves"
+     ],
+     "on": "drum",
+     "from": "-y"
+    },
+    {
+     "add": [
+      "active_ring",
+      "rings"
+     ],
+     "on": "drum",
+     "from": "+y"
+    }
+   ]
+  },
+  {
+   "title": "Fit the pen inserts and nuts",
+   "note": "Slide in one TPU insert to match each pen, narrow end first.\nTurn the nuts on by only one turn, so that the pen still goes in.\nMatch the number on each nut to the number on the drum.",
+   "moves": [
+    {
+     "add": [
+      "insert_1",
+      "inserts",
+      "insert_5",
+      "insert_6"
+     ],
+     "on": "drum",
+     "from": "-y"
+    },
+    {
+     "add": [
+      "active_nut",
+      "nut_2",
+      "nut_3",
+      "nut_4",
+      "nut_5",
+      "nut_6",
+      "nut_number_1",
+      "nut_number_2",
+      "nut_number_3",
+      "nut_number_4",
+      "nut_number_5",
+      "nut_number_6"
+     ],
+     "on": "drum",
+     "from": "-y",
+     "by": "screw",
+     "with": "hand"
+    }
+   ]
+  },
+  {
+   "title": "Pin and servo horn into the driver",
+   "note": "Press the 4 x 10 dowel pin in flush and secure it with a drop of super glue. Do not force it, otherwise the arm splits.\nTry the horn in the test piece “horn_test.scad” first.\nUse a cross horn. Cut both long arms through the middle of their second holes, about 8.5 mm from the centre. Leave both short arms whole and drill their outer holes, 15 mm apart, out to 1.8 mm. Lay the horn into the pocket, hub towards the servo, and fix it with two 1.7 x 6 self-tapping screws. Tighten by hand, only until the horn sits still.",
+   "moves": [
+    {
+     "add": "drum_horn",
+     "on": "driver",
+     "from": "+y"
+    },
+    {
+     "add": [
+      "drum_horn_screw_a",
+      "drum_horn_screw_b"
+     ],
+     "on": "driver",
+     "from": "+y",
+     "by": "screw",
+     "with": "screwdriver"
+    },
+    {
+     "add": "crank_pin",
+     "on": "driver",
+     "from": "+y",
+     "by": "press",
+     "with": "hand"
+    }
+   ]
+  },
+  {
+   "title": "Fit the Geneva driver",
+   "note": "Press it onto the servo shaft with the crank down and secure it from the front with the 1.8 x 5 screw that comes with the servo. The bore is open down to the horn, the head sits on the horn.\nA little plastic-safe grease on locking disc and pin.",
+   "moves": [
+    {
+     "add": "driver",
+     "on": "drum_servo",
+     "from": "-y"
+    }
+   ],
+   "do": {
+    "tool": "screwdriver",
+    "at": [
+     [
+      0,
+      "-42 mm",
+      "-80 mm"
+     ]
+    ],
+    "from": "-y"
+   }
+  },
+  {
+   "title": "Put the drum on the axle",
+   "note": "First the wave washer, then an M6 washer onto the axle, slide the drum on from the front, station 1 up: the locking arc slides over the driver's locking disc.\nAdd the second M6 washer. Slide the M3 square nut into the collar from the front, start the M3 x 6 set screw a few turns and slide the collar over the filed flat.\nHold it against the drum with light pressure and tighten the screw, reaching between two sleeves, finger-tight only. Then pull hard to the front: it must not slip. The screw cuts into the plastic of the collar and locks itself.\nThe drum must turn with light braking, without wobble and without coasting. Choose the pressure while clamping accordingly.\nTurn axle and collar so that the set screw points to the right, between two pens. Then a long 1.5 mm hex key reaches it later with all pens in place.",
+   "moves": [
+    {
+     "add": "wave_washer",
+     "on": "tray",
+     "from": "-y"
+    },
+    {
+     "add": "washer_rear",
+     "on": "tray",
+     "from": "-y"
+    },
+    {
+     "add": "drum",
+     "on": "tray",
+     "from": "-y"
+    },
+    {
+     "add": "washer_front",
+     "on": "tray",
+     "from": "-y"
+    },
+    {
+     "add": "cap_nut",
+     "on": "axle_cap",
+     "from": "-y"
+    },
+    {
+     "add": "cap_screw",
+     "on": "axle_cap",
+     "from": "+x",
+     "by": "screw",
+     "with": "hex_key"
+    },
+    {
+     "add": "axle_cap",
+     "on": "tray",
+     "from": "-y"
+    }
+   ]
+  },
+  {
+   "title": "Fit the lift lever",
+   "note": "Horn of the lift servo: its long arms differ, use the one with 7 holes. Cut it through the middle of its fourth hole, about 11.2 mm from the centre. Keep one short arm whole, the one that points to the wall when the long arm points down. Cut the other two arms through the middle of their innermost holes, about 4.5 mm from the centre. Drill the outer hole of the short arm and the third hole of the long arm out to 1.8 mm and fix the horn in the pocket with two 1.7 x 6 self-tapping screws.\nMove the lift servo to 90°, fit the lever leaning slightly forward and secure it with the M2.5 centre screw of this servo through the open bore.\nThe nose then sits just in front of the sleeve head.\nWith the cover off, the lever must swing up by hand command to about 70° from straight down without touching the tower. That is the service position for taking off the drum.",
+   "moves": [
+    {
+     "add": "lift_horn",
+     "on": "lever",
+     "from": "+x"
+    },
+    {
+     "add": [
+      "lift_horn_screw",
+      "lift_horn_screw_2"
+     ],
+     "on": "lever",
+     "from": "+x",
+     "by": "screw",
+     "with": "screwdriver"
+    },
+    {
+     "add": "lever",
+     "on": "lift_servo",
+     "from": "-x"
+    }
+   ],
+   "do": {
+    "tool": "screwdriver",
+    "at": [
+     [
+      "-0.4 mm",
+      "-75.5 mm",
+      "32 mm"
+     ]
+    ],
+    "from": "-x"
+   }
+  },
+  {
+   "title": "Test without pens and belts",
+   "note": "One turn of the driver advances one station and ends in the dwell: after the magnet edge keep turning for about 1.4 s, then switch the servo signal off.\nRun slowly, about 3 seconds per turn. The crank should then point roughly down.\nOnly index while the lever is up. Run through all six stations once.\nIf it jams, cut the power and rework the slots.",
+   "show": [
+    "drum",
+    "driver"
+   ]
+  },
+  {
+   "title": "Turn the screws into the belt stops",
+   "note": "Turn in two M3 x 8 button head screws each from the side, they cut their own thread.\nOnly so far that the slot for the belt stays clear.",
+   "moves": [
+    {
+     "add": "stop_bolts_l",
+     "on": "stop_l",
+     "from": "+x",
+     "by": "screw",
+     "with": "hex_key"
+    },
+    {
+     "add": "stop_bolts_r",
+     "on": "stop_r",
+     "from": "-x",
+     "by": "screw",
+     "with": "hex_key"
+    }
+   ]
+  },
+  {
+   "title": "Insert the pens",
+   "note": "Cap off, slide the pen in from the front until the tip touches the tray.\nThen pull it back 3.5 mm and tighten the union nut down to the flange. Index the station to the lower outside for this, fingers reach it easily there.\nEvery tip then rests 8 mm from the wall. If a pen slips, use a tighter insert.",
+   "moves": [
+    {
+     "add": [
+      "pen_1",
+      "pen_2",
+      "pen_3",
+      "pen_4",
+      "pen_5",
+      "pen_6"
+     ],
+     "on": "drum",
+     "from": "-y"
+    }
+   ]
+  },
+  {
+   "title": "Prepare the safety cord",
+   "note": "Place one screw eye centred above the picture, about level with the belt hooks. The second at the same height, just beside the left or right hook.\nTie 200 mm of elastic cord to the eye at the top of the machine, the polyamide cord to its other end.\nRun the cord through the middle ring first, then through the side ring, and hang the M12 nut on the end.",
+   "show": [
+    "deck"
+   ]
+  },
+  {
+   "title": "Lay in the belts and hang it up",
+   "note": "A second person holds the machine while it is hung up.\nLay the belts with their teeth to the pulley, through between pulley and roller and down on the outside.\nTie the outer ends into loops and hang them on two level wall hooks.\nAll four glides must touch the wall. Fit the cover to check, its weight counts. If the lower edge lifts, the ballast nuts in the cover are missing.",
+   "moves": [
+    {
+     "on": "tray",
+     "wall": "+y"
+    },
+    {
+     "add": [
+      "tail_l",
+      "tail_r"
+     ],
+     "on": "deck",
+     "from": "-y"
+    }
+   ]
+  },
+  {
+   "title": "Clamp on the belt stops",
+   "note": "Let out the belt as far as in the opposite lower corner of the picture, each side separately.\nThen fit the stop 100 mm below the roller, teeth into the gaps, both screws finger-tight.\nPull hard: it must neither slip nor fit between pulley and roller.",
+   "moves": [
+    {
+     "add": [
+      "stop_l",
+      "stop_r"
+     ],
+     "on": "deck",
+     "from": "-y"
+    }
+   ]
+  },
+  {
+   "title": "Fit display and ballast into the cover",
+   "note": "Lay the display between the rails, glass to the front, and slide it sideways until the image is centred in the window.\nTighten two clamps with two M2 x 6 screws each, finger-tight only, otherwise the glass breaks.\nTurn an M12 nut onto each printed stud by hand until it sits on the plate. Turn a second one on top and lock it against the first with a 19 mm socket held in your hand, without a ratchet, about 1 Nm at most: the thread is plastic. No glue.\nGlue in four magnets. Check at the deck first that they attract.",
+   "moves": [
+    {
+     "add": "display",
+     "on": "cover",
+     "from": "+y"
+    },
+    {
+     "add": "clamps",
+     "on": "cover",
+     "from": "+y"
+    },
+    {
+     "add": "clamp_bolts",
+     "on": "clamps",
+     "from": "+y",
+     "by": "screw",
+     "with": "hex_key"
+    },
+    {
+     "add": "ballast_nuts",
+     "on": "cover",
+     "from": "+y",
+     "by": "screw"
+    },
+    {
+     "add": "cover_magnets",
+     "on": "cover",
+     "from": "+y"
+    }
+   ]
+  },
+  {
+   "title": "Put on the cover",
+   "note": "Plug in the display cable and lay the loop behind the partition on the left.\nSlide the cover over the pens until the magnets catch.\nTo change pens, pull it straight off by the grip ridges and hold the machine, without the cover its lower edge can lift. Never draw without the cover.\nThe cover sits inside the 2 mm edge of the deck at the top, and the fillers of the tower close its notch.",
+   "moves": [
+    {
+     "add": "cover",
+     "on": "deck",
+     "from": "-y"
+    }
+   ]
+  },
+  {
+   "title": "Taking off the drum later",
+   "note": "Finish the pen change first, so that the crank stands clear of the drum. Hold the machine or take it off the wall, then pull off the cover.\nSwing the lever up to about 70° from straight down. Never do this with the cover on, the lever would hit it.\nLoosen the set screw of the collar with a 1.5 mm hex key from the right between two pens, take off collar and washer and pull the drum straight off. The wave washer and the rear washer stay on the axle.\nAfter refitting, press the collar on lightly, tighten it and home the drum.",
+   "show": [
+    "drum"
+   ]
+  },
+  {
+   "title": "Set and check the safety stop",
+   "note": "Drive the machine to the corner of the picture where most cord is out.\nBehind the middle ring, 50 mm before it on the weight side, thread on the fender washer and knot it on both sides.\nCheck: the washer does not fit through the ring, the cord stays taut everywhere and touches neither belts nor turret.\nEven so, nobody should stand underneath.",
+   "show": [
+    "deck"
+   ]
+  }
+ ],
+ "flexible": [
+  "springs",
+  "rings",
+  "active_ring",
+  "insert_1",
+  "inserts",
+  "insert_5",
+  "insert_6",
+  "display_cable",
+  "motor_cable_l",
+  "motor_cable_r",
+  "lift_cable",
+  "turret_cable",
+  "hall_cable"
+ ]
+}

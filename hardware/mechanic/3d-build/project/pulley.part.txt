@@ -1,0 +1,10 @@
+partdown 3
+part "GT2 pulley 16 teeth" {
+  color "#c4c7cb"
+  mass 5 g
+  bought
+  designation "GT2, 16 teeth, 5 mm bore, 6 mm belt"
+  sketch profile on xz { half = polygon([[2.5 mm, 0], [6.5 mm, 0], [6.5 mm, 1.1 mm], [4.85 mm, 1.1 mm], [4.85 mm, 8.4 mm], [6.5 mm, 8.4 mm], [6.5 mm, 15 mm], [2.5 mm, 15 mm]]) }
+  body = revolve(profile, axis: y)
+  frame seat = place(origin: [0, 0, -3.25 mm], z: [0, 0, 1], x: [1, 0, 0])
+}

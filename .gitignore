@@ -14,8 +14,14 @@ src/Secrets.h
 # Datasheets and other reference documents, kept locally only (vendor copyright)
 datasheets/
 
+# Archive of things tried in the past, kept locally only. Holds Mural's own CAD among
+# others (CC BY-NC 4.0, not ours to redistribute).
+archive/
+
 # Python bytecode from the scripts
 __pycache__/
 
-# Mural's own CAD, kept locally for reference only (CC BY-NC 4.0, not ours to redistribute)
-hardware/mural/
+# Instructions and prompts for AI agents, kept locally only: this repository is public.
+# CLAUDE.md is the exception, it documents the project.
+/AGENTS.md
+/prompts.md

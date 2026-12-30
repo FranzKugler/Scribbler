@@ -1,0 +1,108 @@
+partdown 3
+part "Cover" {
+  material "ABS"
+  color "#e6e2d8"
+  made by print(walls: 4, infill: 30)
+  or made by print(walls: 4, infill: 30), material "PETG"
+  param wall_t: length = 2 mm in 1.6..2.4 mm "Wall thickness"
+  param front_t: length = 2.4 mm in 2..3 mm "Thickness of the front plate"
+  param pen_hole_d: length = 74 mm in 72..76 mm "Round opening for the pens"
+  param window: length = 28 mm in 26..32 mm "Display window"
+  param module_w: length = 34.3 mm in 33..36 mm "Width of the display board"
+  let display_h = -88.6 mm
+  let outer = formula(is: polygon([[-52 mm, 16 mm], [-37 mm, 47 mm], [37 mm, 47 mm], [52 mm, 16 mm], [52 mm, -114 mm], [-52 mm, -114 mm]], corner: 6 mm))
+
+  // Hood over turret, Geneva drive and lift servo, pulls straight off to the front
+  // why: the lift lever reaches 89 mm from the wall in use, the plate starts at 91 mm
+  sketch box_plan on xz(32 mm) { outline = outer() }
+  box = extrude(box_plan, 59 mm + front_t)
+  soft_front = fillet(edges(box.end, box.sides), 1.8 mm)
+  sketch room_plan on xz(91 mm) { inside_shape = offset(outer(), -wall_t) }
+  room = cut(room_plan, depth: 59 mm)
+  // Pens stick out through a round opening
+  sketch pen_plan on xz(91 mm + front_t) { opening = circle(d: pen_hole_d, center: [0, -28 mm]) }
+  pen_opening = cut(pen_plan)
+  pen_soft = chamfer(edges(box.end, pen_opening.walls), 0.8 mm)
+  // Display window, chamfered outside
+  sketch window_plan on xz(91 mm + front_t) { view = rect(window, window, center: [0, display_h], corner: 1 mm) }
+  display_window = cut(window_plan)
+  window_soft = chamfer(edges(box.end, display_window.walls), 1.2 mm)
+
+  // Two rails guide the display board, it can still slide sideways
+  // why: the distance from board edge to image differs between makers
+  let rail_h = module_w / 2 + 1.2 mm
+  sketch rail_plan on xz(87.6 mm) {
+    rail = rect(48 mm, 2 mm, center: [0, display_h + rail_h]) + rect(48 mm, 2 mm, center: [0, display_h - rail_h])
+    posts = repeat(circle(d: 6 mm), at: [[-13 mm, display_h + rail_h + 2 mm], [13 mm, display_h + rail_h + 2 mm], [-13 mm, display_h - rail_h - 2 mm], [13 mm, display_h - rail_h - 2 mm]])
+    holder = rail + posts
+  }
+  holder = extrude(rail_plan, 3.6 mm)
+  // M2 cuts its own thread in the plastic
+  sketch pilot_plan on xz(91.9 mm) { pilots = repeat(circle(d: 1.7 mm), at: [[-13 mm, display_h + rail_h + 2 mm], [13 mm, display_h + rail_h + 2 mm], [-13 mm, display_h - rail_h - 2 mm], [13 mm, display_h - rail_h - 2 mm]]) }
+  clamp_pilots = cut(pilot_plan, depth: 5 mm)
+
+  // Partition keeps the cable loop away from the Geneva driver
+  sketch guard_plan on xz(34 mm) { guard = rect(1.6 mm, 31.5 mm, center: [-33.6 mm, -97.25 mm]) }
+  guard = extrude(guard_plan, 58 mm)
+  // why: the edge rises at 45 degrees, so that it prints without supports with the front plate down
+  sketch guard_gap on yz(-32 mm) { gap = polygon([[-91 mm, display_h - 8 mm], [-79 mm, display_h - 8 mm], [-62 mm, display_h + 9 mm], [-91 mm, display_h + 9 mm]]) }
+  cable_gap = cut(guard_gap, depth: 4 mm)
+
+  // Two hidden threaded studs, each carries two M12 nuts as ballast, no glue
+  // why: the second nut locks the first. The place leaves 2.5 mm to the union nuts of the turning drum and room for a 19 mm socket
+  param ballast_d: length = 11.6 mm in 11.4..11.9 mm "Outer size of the printed M12 thread, 0.4 mm under nominal for ABS"
+  let ballast_x = 37 mm
+  let ballast_z = -68 mm
+  sketch stud_plan on xz(68 mm) { stud_l_shape = circle(d: ballast_d, center: [-ballast_x, ballast_z]) }
+  stud_l = extrude(stud_plan, 23.2 mm)
+  sketch stud_plan_r on xz(68 mm) { stud_r_shape = circle(d: ballast_d, center: [ballast_x, ballast_z]) }
+  stud_r = extrude(stud_plan_r, 23.2 mm)
+  stud_lead_l = chamfer(edges(stud_l.start), 1.2 mm)
+  stud_lead_r = chamfer(edges(stud_r.start), 1.2 mm)
+  // The root stays full for 1 mm, the chamfer of the nut clears it
+  turns_l = thread(stud_l.sides, pitch: 1.75 mm, length: 22 mm, from: stud_l.start)
+  turns_r = thread(stud_r.sides, pitch: 1.75 mm, length: 22 mm, from: stud_r.start)
+  // Bore through each stud
+  // why: gives the slicer more walls, so that the stud prints solid with 4 walls
+  sketch stud_bore_plan on xz(91 mm) { stud_bores = repeat(circle(d: 3.2 mm), at: [[-ballast_x, ballast_z], [ballast_x, ballast_z]]) }
+  stud_bore = cut(stud_bore_plan, depth: 24 mm)
+
+  // Feet with magnet and locating pin, start at 45 degrees and print without supports
+  sketch foot_low on xy(-111.5 mm) { foot = polygon([[39.5 mm, -32 mm], [50.6 mm, -32 mm], [50.6 mm, -49.5 mm], [39.5 mm, -38 mm]]) }
+  foot_low_r = extrude(foot_low, 18 mm)
+  foot_low_l = mirror(foot_low_r, across: yz)
+  sketch foot_high on xy(-6.5 mm) { foot = polygon([[39.5 mm, -32 mm], [50.6 mm, -32 mm], [50.6 mm, -49.5 mm], [39.5 mm, -38 mm]]) }
+  foot_high_r = extrude(foot_high, 18 mm)
+  foot_high_l = mirror(foot_high_r, across: yz)
+  sketch pocket_plan on xz(35.1 mm) { pockets = repeat(circle(d: 6.1 mm), at: [[-44.5 mm, 7 mm], [44.5 mm, 7 mm], [-44.5 mm, -107 mm], [44.5 mm, -107 mm]]) }
+  magnet_pockets = cut(pocket_plan, depth: 3.1 mm)
+  sketch pin_plan on xz(29.6 mm) { pins = repeat(circle(d: 4 mm), at: [[-44.5 mm, -3 mm], [44.5 mm, -3 mm], [-44.5 mm, -97 mm], [44.5 mm, -97 mm]]) }
+  pins = extrude(pin_plan, 3.4 mm)
+  pin_soft = chamfer(edges(pins.start), 0.6 mm)
+
+  // Grip ridges on both sides
+  sketch grip_plan on xy(-104 mm) { ridges = repeat(polygon([[51.5 mm, -66 mm], [52 mm, -66 mm], [53.4 mm, -67.4 mm], [52 mm, -68.8 mm], [51.5 mm, -68.8 mm]]), at: [[0, 0], [0, -6 mm], [0, -12 mm]]) }
+  grip_r = extrude(grip_plan, 36 mm)
+  grip_l = mirror(grip_r, across: yz)
+
+  // Notch over the foot of the lift tower and the safety eye
+  sketch eye_plan on xy(50 mm) { notch = rect(40 mm, 12 mm, center: [0, -33 mm]) }
+  eye_notch = cut(eye_plan, depth: 8 mm)
+  // Air outlet above the motor drivers
+  sketch vent_plan on xy(-110 mm) { slots = repeat(slot(from: [0, -44 mm], to: [0, -78 mm], width: 3 mm), at: mirrored([[10 mm, 0], [17 mm, 0], [24 mm, 0]], across: y)) }
+  vents = cut(vent_plan, depth: 6 mm)
+
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame display_seat = place(origin: [0, -90.9 mm, display_h], z: [0, -1, 0], x: [1, 0, 0])
+  frame clamp_l = place(origin: [-13 mm, -87.3 mm, display_h], z: [0, 1, 0], x: [-1, 0, 0])
+  frame clamp_r = place(origin: [13 mm, -87.3 mm, display_h], z: [0, 1, 0], x: [-1, 0, 0])
+  frame magnet_0 = place(origin: [-44.5 mm, -32 mm, 7 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame magnet_1 = place(origin: [44.5 mm, -32 mm, 7 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame magnet_2 = place(origin: [-44.5 mm, -32 mm, -107 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame magnet_3 = place(origin: [44.5 mm, -32 mm, -107 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame ballast_0 = place(origin: [-ballast_x, -81 mm, ballast_z], z: [0, -1, 0], x: [1, 0, 0])
+  frame ballast_1 = place(origin: [ballast_x, -81 mm, ballast_z], z: [0, -1, 0], x: [1, 0, 0])
+  frame ballast_2 = place(origin: [-ballast_x, -71 mm, ballast_z], z: [0, -1, 0], x: [1, 0, 0])
+  frame ballast_3 = place(origin: [ballast_x, -71 mm, ballast_z], z: [0, -1, 0], x: [1, 0, 0])
+  frame print_bed = place(box.end, at: [0, 0])
+}

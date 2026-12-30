@@ -1,0 +1,18 @@
+partdown 3
+part "Roller spacer" {
+  material "ABS"
+  color "#e6e2d8"
+  made by print(walls: 4, infill: 100)
+  or made by print(walls: 4, infill: 100), material "PETG"
+  param bore: length = 2.8 mm in 2.6..3.2 mm "Bore, the M3 screw cuts its own thread"
+  // Keeps the idler roller 2 mm in front of the deck
+  // why: screwed onto the M3 screw it holds the screw until the cap is on
+  sketch base_plan on xy { base = circle(d: 8 mm) - circle(d: bore) }
+  base = extrude(base_plan, 1.4 mm)
+  // Touches only the inner ring of the bearing
+  sketch tip_plan on xy(1.4 mm) { tip = circle(d: 5.4 mm) - circle(d: bore) }
+  tip = extrude(tip_plan, 0.6 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(base.start, at: [0, 0])
+  frame top = place(origin: [0, 0, 2 mm], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,20 @@
+partdown 3
+part "Stepper motor 17HS08-1004S" {
+  color "#33363a"
+  mass 140 g
+  bought
+  designation "NEMA 17 17HS08-1004S, 42 x 20 mm, 1 A, 0.16 Nm, in stock"
+  sketch case_plan on xy(-20 mm) { case = rect(42.3 mm, 42.3 mm, corner: 5 mm) }
+  case = extrude(case_plan, 20 mm)
+  sketch pilot_plan on xy { pilot = circle(d: 22 mm) }
+  pilot = extrude(pilot_plan, 2 mm)
+  sketch shaft_plan on xy { shaft = circle(d: 5 mm) }
+  shaft = extrude(shaft_plan, 20 mm)
+  // Flat on the shaft, 16.5 mm long, for the set screws of the pulley
+  sketch flat_plan on xy(20 mm) { flat = rect(6 mm, 2 mm, center: [0, 3 mm]) }
+  shaft_flat = cut(flat_plan, depth: 16.5 mm)
+  threads = hole(case.top, at: grid(center: [0, 0], count: [2, 2], step: [31 mm, 31 mm]), thread: "M3", depth: 4.5 mm)
+  color pilot "#b9bcc0"
+  color shaft "#b9bcc0"
+  frame face = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

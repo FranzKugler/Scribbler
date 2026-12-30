@@ -1,0 +1,10 @@
+partdown 3
+part "Square nut M3" {
+  color "#b9bcc0"
+  material "1018 steel"
+  bought
+  designation "DIN 562 M3, 5.5 x 5.5 x 1.8 mm, in stock"
+  sketch plan on xy { nut = rect(5.5 mm, 5.5 mm) - circle(d: 2.9 mm) }
+  nut = extrude(plan, 1.8 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

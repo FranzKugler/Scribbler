@@ -1,0 +1,38 @@
+partdown 3
+part "Servo horn" {
+  color "#f4f4f0"
+  mass 0.4 g
+  bought
+  designation "Cross horn from the servo, long arms cut to {long_a:mm} and {long_b:mm}, second short arm to {short_cut:mm}"
+  // Sizes measured by hand and from a photo on 5 mm squared paper
+  param long_a: length = 8.5 mm in 4..18 mm "First long arm, length left from the centre"
+  param long_b: length = 8.5 mm in 4..18 mm "Second long arm, length left from the centre"
+  param short_cut: length = 9.4 mm in 4..9.4 mm "Second short arm, length left from the centre"
+  param hole_r: length = 7.5 mm in 6..8 mm "Shaft centre to the outer hole of the short arms"
+  // z = 0 is the outer face of the arms, a raised part 10 mm long stands 1 mm above it
+  let slope = 0.07
+  sketch arm_plan on xy(-2 mm) {
+    long_1 = polygon([[-3.43 mm, 0], [3.43 mm, 0], [3.43 mm - long_a * slope, long_a], [long_a * slope - 3.43 mm, long_a]])
+    long_2 = polygon([[-3.43 mm, 0], [3.43 mm, 0], [3.43 mm - long_b * slope, -long_b], [long_b * slope - 3.43 mm, -long_b]])
+    whole = slot(from: [-hole_r, 0], to: [hole_r, 0], width: 3.8 mm) + long_1 + long_2 + circle(d: 8 mm)
+    arms = whole - rect(10 mm, 40 mm, center: [-short_cut - 5 mm, 0])
+  }
+  arms = extrude(arm_plan, 2 mm)
+  sketch hub_plan on xy(-3 mm) { hub = circle(d: 8 mm) }
+  hub = extrude(hub_plan, 1 mm)
+  sketch raised_plan on xy { raised_shape = rect(6.4 mm, long_a, center: [0, long_a / 2]) + rect(6.4 mm, long_b, center: [0, -long_b / 2]) + circle(d: 8 mm) }
+  raised_all = extrude(raised_plan, 1 mm)
+  sketch trim_plan on xy(1 mm) { trim_shape = rect(12 mm, 10 mm, center: [0, 10 mm]) + rect(12 mm, 10 mm, center: [0, -10 mm]) }
+  trim = cut(trim_plan, depth: 1 mm)
+  sketch bore_plan on xy(-0.8 mm) { bore = circle(d: 4.8 mm) }
+  bore = cut(bore_plan, depth: 4 mm)
+  // The head of the centre screw is sunk into the horn
+  sketch sink_plan on xy(1 mm) { sink = circle(d: 3.6 mm) }
+  sink = cut(sink_plan, depth: 1 mm)
+  sketch hole_plan on xy { holes = circle(d: 2 mm) + circle(d: 1.8 mm, center: [hole_r, 0]) + circle(d: 1.8 mm, center: [-hole_r, 0]) + circle(d: 1.8 mm, center: [0, 8.5 mm]) }
+  holes = cut(hole_plan)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame screw_long = place(origin: [0, 8.5 mm, -2 mm], z: [0, 0, -1], x: [1, 0, 0])
+  frame screw_a = place(origin: [hole_r, 0, -2 mm], z: [0, 0, -1], x: [1, 0, 0])
+  frame screw_b = place(origin: [-hole_r, 0, -2 mm], z: [0, 0, -1], x: [1, 0, 0])
+}

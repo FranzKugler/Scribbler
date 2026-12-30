@@ -1,0 +1,10 @@
+partdown 3
+part "Motor cable, right" {
+  color "#33363a"
+  mass 8 g
+  bought
+  designation "Lead of the motor, plug to suit the board"
+  // rough: the slack in front of the board is not drawn
+  lead = tube(along: [[64 mm, -12 mm, -21.3 mm], [64 mm, -12 mm, -29 mm], [57.57 mm, -22.2 mm, -36.95 mm], [52.4 mm, -22.2 mm, -51.05 mm], [53 mm, -22.2 mm, -57.6 mm], [45 mm, -22.2 mm, -70.4 mm], [33.95 mm, -22.2 mm, -72.05 mm], [24.05 mm, -22.2 mm, -81.95 mm], [23 mm, -24 mm, -93.9 mm], [23 mm, -18.2 mm, -93.9 mm]], d: 3.6 mm, bend: 2 mm)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

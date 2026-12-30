@@ -1,0 +1,13 @@
+partdown 3
+part "Set screw M3" {
+  color "#8d9196"
+  material "1018 steel"
+  bought
+  param len: length = 6 mm in 5..6 mm "Length"
+  designation "Set screw ISO 4029 M3 x {len:mm}, cup point"
+  sketch plan on xy { shank = circle(d: 3 mm) }
+  shank = extrude(plan, len)
+  sketch hex_plan on shank.end { drive = ngon(6, across: 1.5 mm) }
+  drive = cut(hex_plan, depth: 1.6 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

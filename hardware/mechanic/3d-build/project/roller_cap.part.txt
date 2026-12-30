@@ -1,0 +1,29 @@
+partdown 3
+part "Roller cap M3" {
+  material "ABS"
+  color "#e6e2d8"
+  made by print(walls: 4, infill: 100)
+  or made by print(walls: 4, infill: 100), material "PETG"
+  param insert_hole: length = 4 mm in 3.8..4.4 mm "Hole for the M3 x 4 heat-set insert"
+  param key: length = 2.6 mm in 2.5..2.8 mm "Across the flats of the socket, for a 2.5 mm hex key"
+  param grip_hole: length = 2.8 mm in 2.6..3 mm "Hole behind the insert, the M3 screw cuts its own thread there"
+  // Screws onto the end of the roller screw and holds the bearing, the heat-set insert is the nut
+  // why: this collar and the insert touch only the inner ring of the bearing
+  sketch collar_plan on xy { collar_round = circle(d: 5.4 mm) }
+  collar = extrude(collar_plan, 0.4 mm)
+  // why: 0.4 mm above the bearing, 0.5 mm beside the pulley collar, so it touches nothing that turns
+  sketch plan on xy(0.4 mm) { round = circle(d: 7.8 mm) }
+  cap = extrude(plan, 11.4 mm)
+  rim = chamfer(edges(cap.end, cap.sides), 0.8 mm)
+  // 4 mm for the insert, 1 mm for displaced plastic
+  sketch insert_plan on xy(5 mm) { bore = circle(d: insert_hole) }
+  insert_room = cut(insert_plan, depth: 5 mm)
+  // The last 3.2 mm of the screw cut into the plastic, 0.8 mm stay free behind it
+  // why: this brakes the cap like a lock nut, so it needs no glue
+  sketch grip_plan on xy(9 mm) { grip = circle(d: grip_hole) }
+  grip_bore = cut(grip_plan, depth: 4.2 mm)
+  sketch socket_plan on xy(11.8 mm) { hex = ngon(6, across: key) }
+  socket = cut(socket_plan, depth: 2 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(cap.end, at: [0, 0])
+}

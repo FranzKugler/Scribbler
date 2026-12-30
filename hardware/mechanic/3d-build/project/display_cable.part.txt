@@ -1,0 +1,10 @@
+partdown 3
+part "Display cable" {
+  color "#33363a"
+  mass 4 g
+  bought
+  designation "4-pin cable with JST plug, about 250 mm, to suit display and board"
+  // From the display through the partition, a loop at the side, then through the deck and one clip to the board
+  lead = tube(along: [[-26.5 mm, -83.5 mm, -88.6 mm], [-41 mm, -83.5 mm, -88.6 mm], [-41 mm, -62 mm, -84 mm], [-41 mm, -50 mm, -90 mm], [-41 mm, -33 mm, -86 mm], [-42 mm, -23 mm, -87 mm], [-48 mm, -23 mm, -95 mm], [-48 mm, -23 mm, -106 mm], [-37 mm, -23 mm, -116.8 mm], [-37 mm, -18.4 mm, -116.8 mm]], d: 3 mm, bend: 2 mm)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

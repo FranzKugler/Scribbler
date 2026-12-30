@@ -1,0 +1,14 @@
+partdown 3
+part "Countersunk screw M3" {
+  color "#8d9196"
+  material "1018 steel"
+  bought
+  param len: length = 8 mm in 8..16 mm "Length including the head"
+  designation "ISO 10642 M3 x {len:mm}"
+  // Flush, so that the belt can run over it
+  sketch profile on xz { half = polygon([[0, 0], [2.85 mm, 0], [2.85 mm, -0.2 mm], [1.5 mm, -1.6 mm], [1.5 mm, -len], [0, -len]]) }
+  body = revolve(profile, axis: y)
+  sketch hex_plan on body.top { drive = ngon(6, across: 2 mm) }
+  drive = cut(hex_plan, depth: 1.1 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

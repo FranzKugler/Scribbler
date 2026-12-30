@@ -1,0 +1,94 @@
+partdown 3
+part "Pen drum with Geneva wheel" {
+  material "ABS"
+  color "#232527"
+  made by print(walls: 3, infill: 25)
+  or made by print(process: "SLS"), material "PA12"
+  use bush = part("bushing.part")
+  param pens: count = 6 in 6..6 "Number of pens"
+  param pen_r: length = 28 mm in 28..30 mm "Pitch radius of the pens"
+  param centre: length = 52 mm in 52..54 mm "Centre distance to the driver"
+  param slot_w: length = 4.6 mm in 4.1..4.8 mm "Slot width for the 4 mm pin"
+  param guide_d: length = 17.35 mm in 17.2..17.6 mm "Guide bore of the sleeves"
+  param lock_r: length = 13.5 mm in 13.3..13.8 mm "Radius of the locking arcs"
+  param slot_extra: length = 1 mm in 0..1.5 mm "Slot extended towards the axle"
+  param tip_gap: length = 0.8 mm in 0.3..1 mm "Clearance below the pin tip"
+  param funnel: length = 1.2 mm in 0.8..1.8 mm "Widening at the slot mouth, per side"
+  let step = 360 deg / pens
+  param spring_r: length = 14.5 mm in 14..15 mm "Radius of the return springs"
+  // The keyway keeps a sleeve from rotating
+  let bore = formula(is: circle(d: guide_d, center: [0, pen_r]) + rect(3.6 mm, 3.4 mm, center: [-guide_d / 2 - 0.1 mm, pen_r]))
+  // Geneva wheel: slots between the pens, locking arcs in front of the pens
+  sketch wheel_plan on xz(44.5 mm) {
+    disc = circle(r: centre * cos(step / 2) - 0.4 mm)
+    track = slot(from: [centre / 2 - slot_extra, 0], to: [centre, 0], width: slot_w)
+    // Funnel at the slot mouth catches the pin even with some play
+    funnel = polygon([[centre * 0.809, -slot_w / 2], [centre * 0.87, -slot_w / 2 - funnel], [centre * 0.87, slot_w / 2 + funnel], [centre * 0.809, slot_w / 2]])
+    lock = circle(r: lock_r, center: [0, centre])
+    // why: the drum overruns by up to 2 degrees at the end of a step, the lead-in pulls it back into the locked position
+    lead_in = circle(r: lock_r + 1.2 mm, center: [0, centre + 2 mm]) + polygon([[-13.6 mm, 45.5 mm], [13.6 mm, 45.5 mm], [9.6 mm, 42.7 mm], [-9.6 mm, 42.7 mm]])
+    guide = bore()
+    wheel_shape = disc - spin(track, count: 6) - spin(funnel, count: 6) - spin(lock, count: 6) - spin(lead_in, count: 6) - spin(guide, count: 6)
+  }
+  wheel = extrude(wheel_plan, 5.5 mm)
+  // Six long guides around a hub
+  sketch body_plan on xz(18 mm) {
+    tube = circle(d: 21 mm, center: [0, pen_r]) + rect(4 mm, 7 mm, center: [-10.6 mm, pen_r], corner: 1 mm)
+    guide = bore()
+    hub_disc = circle(d: 23 mm)
+    spring_tube = circle(d: 9.6 mm, center: [0, spring_r])
+    joiner = rect(2.4 mm, 11 mm, center: [0, 16 mm])
+    magnet_boss = circle(d: 9.4 mm, center: [0, -14 mm])
+    ringed = circle(r: pen_r + 1.2 mm) - circle(r: pen_r - 1.2 mm)
+    body_shape = spin(tube, count: 6) + ringed + spin(joiner, count: 6) + spin(spring_tube, count: 6) + hub_disc + magnet_boss - spin(guide, count: 6)
+  }
+  body = extrude(body_plan, 27 mm)
+  // Path of the pin tip cleared in the body
+  // why: the tip touched the body without clearance and could rub there
+  sketch tip_plan on xz(45 mm) { tip_paths = spin(slot(from: [centre / 2 - slot_extra, 0], to: [centre, 0], width: slot_w), count: 6) }
+  tip_tracks = cut(tip_plan, depth: tip_gap)
+  // Recess that receives the long axle socket
+  sketch bore_plan on xz(18 mm) { through_bore = circle(d: bush.id + 1 mm) }
+  through = cut(bore_plan)
+  sketch recess_plan on xz(25 mm) { recess = circle(d: 16.8 mm) }
+  post_recess = cut(recess_plan, depth: 8 mm)
+  // Press fits for two flanged bushings, flanges outwards, far apart against wobble
+  param press: length = 0.05 mm in 0..0.15 mm "Allowance at the bushing seat, a light press fit when printed"
+  let barrel = bush.len - bush.flange_t
+  sketch seat_rear on xz(25 mm + barrel + 0.5 mm) { seat = circle(d: bush.od + press) }
+  rear_seat_cut = cut(seat_rear, depth: barrel + 1 mm)
+  sketch seat_front on xz(50 mm) { seat = circle(d: bush.od + press) }
+  front_seat_cut = cut(seat_front, depth: barrel + 0.5 mm)
+  // Pockets guide the return springs against buckling
+  // why: 1.1 mm of floor remains above the magnets
+  sketch pocket_plan on xz(50 mm) { pockets = spin(circle(d: 6.2 mm, center: [0, spring_r]), count: 6) }
+  spring_pockets = cut(pocket_plan, depth: 27.8 mm)
+  // Six 6 x 3 mm magnets, one per station
+  // why: a single analog Hall sensor detects every station, the reversed magnet marks pen 1
+  sketch magnet_plan on xz(21.1 mm) { pockets = spin(circle(d: 6.1 mm, center: [0, -14 mm]), count: 6) }
+  magnet_seats = cut(magnet_plan, depth: 3.1 mm)
+  // Dot next to the pocket of the reversed magnet
+  sketch mark_plan on xz(18.6 mm) { mark = circle(d: 1.2 mm, center: [0, -9.6 mm]) }
+  polarity_mark = cut(mark_plan, depth: 0.6 mm)
+  // Station numbers, the triangle points to the matching pen
+  // why: close to the axle, further out the union nuts hide them; drum_numbers.part fills them in a second colour
+  param number_depth: length = 0.6 mm in 0.2..1 mm "Depth of the station numbers, three layers of 0.2 mm"
+  sketch number_plan on xz(50 mm) {
+    n1 = turn(text("1", height: 5 mm, font: bold, at: [0.6 mm, 11 mm], align: center) + polygon([[-2.2 mm, 12 mm], [-2.2 mm, 15 mm], [-4 mm, 13.5 mm]]), -30 deg)
+    n2 = turn(text("2", height: 5 mm, font: bold, at: [0.6 mm, 11 mm], align: center) + polygon([[-2.2 mm, 12 mm], [-2.2 mm, 15 mm], [-4 mm, 13.5 mm]]), -90 deg)
+    n3 = turn(text("3", height: 5 mm, font: bold, at: [0.6 mm, 11 mm], align: center) + polygon([[-2.2 mm, 12 mm], [-2.2 mm, 15 mm], [-4 mm, 13.5 mm]]), -150 deg)
+    n4 = turn(text("4", height: 5 mm, font: bold, at: [0.6 mm, 11 mm], align: center) + polygon([[-2.2 mm, 12 mm], [-2.2 mm, 15 mm], [-4 mm, 13.5 mm]]), -210 deg)
+    n5 = turn(text("5", height: 5 mm, font: bold, at: [0.6 mm, 11 mm], align: center) + polygon([[-2.2 mm, 12 mm], [-2.2 mm, 15 mm], [-4 mm, 13.5 mm]]), -270 deg)
+    n6 = turn(text("6", height: 5 mm, font: bold, at: [0.6 mm, 11 mm], align: center) + polygon([[-2.2 mm, 12 mm], [-2.2 mm, 15 mm], [-4 mm, 13.5 mm]]), -330 deg)
+  }
+  numbers = cut(number_plan, depth: number_depth)
+  frame axle = place(origin: [0, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
+  frame active_seat = place(origin: [0, 0, pen_r], z: [0, 1, 0], x: [0, 0, 1])
+  frame seats = spin(place(origin: [pen_r * sin(60 deg), 0, pen_r * cos(60 deg)], z: [0, 1, 0], x: [sin(60 deg), 0, cos(60 deg)]), count: 5, about: y, step: 60 deg)
+  frame spring_seats = spin(place(origin: [0, -22.2 mm, spring_r], z: [0, -1, 0], x: [1, 0, 0]), count: 6, about: y)
+  frame rear_seat = place(origin: [0, -25 mm, 0], z: [0, -1, 0], x: [1, 0, 0])
+  frame front_seat = place(origin: [0, -50 mm, 0], z: [0, 1, 0], x: [1, 0, 0])
+  frame magnet_place = place(origin: [0, -18 mm, -14 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame magnet_places = spin(place(origin: [14 mm * sin(240 deg), -18 mm, 14 mm * cos(240 deg)], z: [0, -1, 0], x: [1, 0, 0]), count: 5, about: y, step: 60 deg)
+  frame print_bed = place(wheel.front, at: [0, 0])
+}

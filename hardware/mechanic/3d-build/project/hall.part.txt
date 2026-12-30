@@ -1,0 +1,10 @@
+partdown 3
+part "Hall sensor" {
+  color "#26272b"
+  mass 0.2 g
+  bought
+  designation "Linear Hall sensor DRV5055A4QLPG, TO-92, on 3.3 V"
+  sketch plan on xy { body_shape = rect(4.1 mm, 3.1 mm) }
+  body = extrude(plan, 1.6 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

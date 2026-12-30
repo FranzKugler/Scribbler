@@ -1,0 +1,10 @@
+partdown 3
+part "Hall sensor cable" {
+  color "#33363a"
+  mass 2 g
+  bought
+  designation "Three wires about 1 mm thick, plug to suit the board"
+  // rough: three wires drawn as one lead, the slack in front of the board is not drawn
+  lead = tube(along: [[0 mm, -11 mm, -45.8 mm], [0 mm, -5.7 mm, -45.8 mm], [0 mm, -5.7 mm, -57 mm], [-15 mm, -5.7 mm, -70 mm], [-20.9 mm, -8.9 mm, -74.1 mm], [-29.1 mm, -8.9 mm, -77.9 mm], [-42 mm, -8.9 mm, -81.7 mm], [-48 mm, -8.9 mm, -88.3 mm], [-50 mm, -8.9 mm, -100 mm], [-50 mm, -8.9 mm, -110 mm], [-48 mm, -20 mm, -126 mm], [-37 mm, -23 mm, -130.8 mm], [-37 mm, -18.2 mm, -130.8 mm]], d: 2 mm, bend: 1.6 mm)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

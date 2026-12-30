@@ -12,16 +12,11 @@ calibration flow (state machine, Setup tab), and jobs from the SD card in Mural'
 tab), drawn through a look-ahead planner sliced onto both belts by a task of its own, and an SVG
 converter in the Jobs tab that writes those jobs. None of it has run on hardware.
 
-**Phase 8, the four-pen changer, is drawn** (PLAN.md section 7). What exists of it: the collision
-model in [hardware/scad](hardware/scad) with thirteen printable parts — chassis and lid,
-magazine and its fit gauge, Geneva wheel and crank, core bracket, collar, roller bracket,
-plunger rail and carrier, belt bracket and the POM guide ring — all exporting,
-and an assembly view of the same parts in colour (`assembly.scad`); 131 clearance checks, 130 of
-them passing and one marked open — the plunger presses the pen harder than the belts press the
-whole bot against the wall, PLAN.md §7.12; and `Kinematics::Geometry::penBelowAxes`, which the
-changer needs and which nothing sets yet.
-**Nothing has been printed or built**, no spring has been ordered, and no firmware knows about
-any of it.
+**The mechanic is version 1.0** (30 December 2026) in [hardware/mechanic](hardware/mechanic): a bot
+of our own with a turret for six pens on a Geneva drive, a servo that lifts the active pen, and a
+cover. OpenSCAD sources, bought parts, a build script and the assembly instructions are all there. A
+first version has been printed; some parts have changed since, and nothing has drawn a line yet. The
+firmware lifts the pen but does not know the turret (phase 8, PLAN.md section 7).
 
 [PLAN.md](PLAN.md) is the source of truth for everything not
 built; this file describes what is, plus the rules. Do not describe here what has not been built.
@@ -29,10 +24,10 @@ built; this file describes what is, plus the rules. Do not describe here what ha
 ## Project overview
 
 Scribbler is firmware and web UI for a wall-hanging belt pen plotter (polargraph). The bot hangs
-from **one** GT2 belt: both its ends are anchored at the wall, it comes down to the bot, round one
-pulley, hangs in a slack U underneath, and goes back up round the other. Two NEMA17 steppers wind
-it, a servo lifts the pen. The run after each pulley is therefore the slack side, which is why
-each pulley needs an idler to hold the belt in mesh — PLAN.md §7.10.
+from two GT2 belts. The outer end of each is hooked to the wall; the belt comes down to the bot, runs
+between a pulley and its idler roller, and the rest hangs free with a stop clamped on. Two NEMA17
+steppers wind them, a servo lifts the pen. The run after each pulley is the slack side, which is why
+each pulley needs an idler to hold the belt in mesh.
 
 It is a fusion of two things:
 
@@ -56,18 +51,16 @@ data/       build output of web/, flashed as LittleFS (gitignored)
 docs/       first-flash page (GitHub Pages)
 scripts/    version stamping, manifests, icons
 server.js   mock of the device's REST API
-hardware/pcb/     KiCad project for the own board, 80 x 80 mm (Scribbler.kicad_pro)
-hardware/pcb-85x60/   the same circuit on an 85 x 60 mm board, its own KiCad project
-hardware/scad/    OpenSCAD: the pen changer's collision model and printed parts
-hardware/stl/     bought parts: the vendor STEP and the mesh made from it
-hardware/mural/   Mural's own CAD, local reference only (gitignored, CC BY-NC)
+hardware/pcb/       KiCad project for the own board, 85 x 60 mm (Scribbler.kicad_pro)
+hardware/mechanic/  the bot: OpenSCAD, bought parts, build script, assembly (own CLAUDE.md)
+archive/            earlier attempts, local only (gitignored)
 ```
 
-Two boards, one circuit: each folder holds a full KiCad project with its own copy of the
-schematic. A schematic change goes into both - copy `Scribbler.kicad_sch` across, then F8
-(Update PCB from Schematic) in each. Both use the symbol libraries in `hardware/pcb/` (absolute
-paths in the lib tables); the 85 x 60 project carries its own `libs/` only for the 3D models
-(`${KIPRJMOD}`). Same pins, same firmware.
+`hardware/` holds these two and nothing else. The earlier boards, the four-pen changer
+(`scad`, `stl`) and Mural's own CAD went to `archive/hardware/` on 2026-12-30. What was ever
+committed is in the history; the rest exists only on Franz's machine. Do not build on it.
+
+The lib tables of the board use absolute paths into `hardware/pcb/`.
 
 **KiCad files are never edited as text** (`*.kicad_sch`, `*.kicad_pcb`, `*.kicad_pro`, libraries,
 lib tables) — every change goes through the Konnect MCP tools, see the `konnect` skill. The
@@ -88,7 +81,7 @@ compare it with `Board.h`; nothing does that automatically. Keep STEP/DIR/ENN of
 (GPIO0, 3, 45, 46). GPIO43/44 stay free for a UART console.
 
 The PCB has four layers, JLCPCB's JLC04161H-7628 (1.6 mm): signals on F.Cu/B.Cu, solid GND on
-In1, power islands (VS, +5V, +5VD, +3.3V; on the 85 x 60 board also VBUS before the load
+In1, power islands (VS, +5V, +5VD, +3.3V, and VBUS before the load
 switch Q1) on In2; net classes Default, USB (diff pair), Motor,
 Power_VS, Power_5V, Power_3V3, GND - values and reasons in PLAN.md §0.6.
 Class values and patterns go through Konnect (≥ 0.13: `create_netclass`, `assign_net_to_class`,
@@ -245,7 +238,8 @@ right driver is absent on purpose, to show that card.
   sit below the line of the pulley axes, which Mural's bot never does. It enters in one place,
   `_dp = q + penBelowAxes`; `_dm` runs from the tangent line, which is also what `torque()`
   balances about, so neither knows where the pen is. The default is 0 and the reference table is
-  generated at 0, so the transcription stays checkable. Why the changer needs it: PLAN.md §7.1.
+  generated at 0, so the transcription stays checkable. It was made for the four-pen changer; the
+  turret has its active pen on the axis line, so it stays 0.
 - Two solvers for the one model: `solve()` (ours: brackets and refines the root of the full
   torque balance — the answer belongs to the point, not to the route) and `solveMural()`
   (Mural's grid search, kept only so the transcription stays checkable against the reference).
@@ -270,83 +264,24 @@ right driver is absent on purpose, to show that card.
 - The device states and the actions each state allows are in one table (`PlotterState`); every
   refusal is a code (`notHomed`, `busy`, `noCard`, …), never a sentence.
 
-## Pen changer geometry (hardware/scad)
+## Mechanic (hardware/mechanic)
 
-Being designed, PLAN.md §7. [hardware/scad/README.md](hardware/scad/README.md) is the working
-document; this is what must not be broken from elsewhere.
+[hardware/mechanic/CLAUDE.md](hardware/mechanic/CLAUDE.md) says how to change it,
+[description.md](hardware/mechanic/description.md) what it is: bill of materials, assembly, wiring,
+service, open points. Read the first before touching anything in there. What matters from outside:
 
-- **One frame, one set of constants.** Origin is the midpoint of the pulley axes projected onto
-  the wall: +x right, +y away from the wall, +z up. Every number lives in
-  `scribbler_config.scad` with its source tagged `[K]` firmware, `[S]` measured, `[D]` decided —
-  and so do the checks. A dimension used in two files is a bug.
-- **Angles** are measured from +z towards +x, the way `station_xz()` does it.
-- **A part drawn as a 2D profile in the bot's x/z plane is in a left-handed frame** — (bot x,
-  bot z, bot y) swaps two axes, so no rotation places it and `rotate([-90,0,0])` turns it upside
-  down without saying so. Each such part carries one `mirror([0,1,0])` inside it, so the exported
-  STL stays the real part, and uses `station_part_angle()` for anything angular. No clearance
-  check can catch this class; `assembly.scad` is what catches it.
-- **The machine never touches a pen.** It touches an adapter set that varies with the pen and
-  never with the machine: the ⌀24 collar at the back, and two ⌀12 POM guide rings that are what
-  actually slides in the sleeve. Pens are 9,5…10 mm; the bore is 12,1 and is sized for the rings.
-  A part that is both on the pen and in the bore has almost no wall — check it before drawing it.
-- **The pen shafts sweep a ring**, r = 31…42 round the magazine axis — with their guide rings
-  30,5…42,5 — at every angle and over the
-  pens' whole length. Nothing fixed may be in it. The index drive therefore lives inside the core
-  the ring encloses. Anything that has to *touch* a pen does so through its collar, which is ⌀24
-  on a ⌀10 shaft: the band **r 43…48,5 is collar that is never shaft, at any depth**, and that
-  5,5 mm is the only place a fixed part may make contact. It is where the plunger's pad pushes.
-- **A sliding pair that the index drive has to turn under load does not work.** Printed ABS on
-  ABS is µ = 0,35…0,45, and four collars dragging on a fixed ring cost 223…287 N·mm at the crank
-  against the FS90R's 147. Any proposal that puts friction in the index path has to be costed
-  against that number before it is drawn — PLAN.md §7.4 has the table.
-- **The belts run up and outwards** from the pulleys. Above the pulley axes nothing may cross
-  x = ±44,75 anywhere near the belt plane; behind it (y > 41) width is free, and so is the band
-  y = 0…6 at the very front — which is why the chassis is one plate there and not a clamshell.
-- **Mass is paid for 76,5 mm below the pulley axes**, where the magazine hangs. Re-run the budget
-  in PLAN.md §7.7 from the STL volumes when a part changes; `massKg` and `axesToCenterOfMass`
-  come out of it. Printed parts are ABS at 35 % infill, an effective 0,47 g/cm³.
-- **Forces are reported, never asserted.** `report()` prints the chain from the plunger's springs
-  to what is left on the paper. Every term in it has an assumed µ, so it is an estimate to be
-  checked with a scale — but it is printed, so a change that quietly halves the pen force shows
-  up on the next run.
-- **The pen can never press harder than the belts press the bot.** On a vertical wall gravity
-  holds the bot against nothing; only the belts' out-of-plane pull does, and that is
-  `midPulleyToWall · m · g / drop` — 0,15 to 0,77 N over the working area. Three wall pads and
-  the pen share it. Any proposal that wants more force at the pen is asking the bot to lift off
-  its own pads — PLAN.md §7.12.
-- **The machine holds a pen with a bayonet.** Two lugs per station on the drum, two notches in
-  the collar: push in, quarter turn, the return spring seats it. It is on the drum, so the index
-  drive sees none of it. A fixed ring at the collars' radius cannot be supported at all, because
-  the pens' tails sweep r 31…42 at that depth — §7.11.
-- **The cable is part of the geometry.** The bot is powered through the board's USB-C socket the
-  whole time it runs, and the cable has to leave on x = 0: 25 g of free tail at x = 55 is
-  13,5 N·mm of roll against 156 N·mm of righting moment, and it varies with how much cable hangs.
-  That is what put the board **below the carousel**, a 132 × 108 plate with a ⌀93 hole in it and
-  its socket at the bottom on the centre line — PLAN.md §7.9. Its outline is free in x and z only
-  because its plane is 28 mm in front of the belts; that is a check, not an assumption.
-- **The core has exactly one connection to ground, and it is 2,5 mm long.** Nothing can reach
-  the index drive from outside: the pen shafts sweep r 31…42 at every angle over their whole
-  length, and the drum's discs are hub-plus-arms, so no fixed part comes forward through them
-  either. Everything the bracket carries is reacted through the mast's foot inside the chassis
-  plate's own 3 mm — which is why the foot is a notch and not a grub screw, and why the index
-  servo's lead leaves through the mast and not past it. PLAN.md §7.16.
-- **A new body gets a solid intersection, not only a check.** `assembly.scad` catches transforms,
-  `CHECKS` catches dimensions, and neither catches a new part overlapping an old one: the shell
-  met the motors, the board's standoffs and the plunger's servo, and no row saw any of the three
-  — PLAN.md §7.14. `intersection() { chassis(); <the other part>; }`, exported and weighed — with a
-  positive control in the same run. An empty intersection proves nothing on its own: on
-  2026-11-24 all five came back empty because the test file sat in the scratchpad and its
-  `include <scribbler_config.scad>` had silently failed, so every body was empty.
-- **Every clearance is a check, not a comment.** Adding a part means adding its line to `CHECKS`.
-  The report says why each number is what it is, and three real collisions have already been
-  caught by it that reading the drawing did not.
-- **No check may carry a literal `4`.** Four pens is `PEN_COUNT` and nothing else. The Geneva's
-  `a` and `r`, its slot bottom and the collar-to-collar chord each held the number implicitly,
-  as `tan 45° = 1`, until 2026-11-23 — all four right at four stations, and all four reasons the
-  model could not be asked what a sixth would cost. Same rule for the other counts:
-  `ROLLER_N`, `PULLEY_TEETH`.
-- Bought parts draw as measured primitives by default; the vendor meshes in `hardware/stl` are
-  opt-in through `VIT_STL`, and `VIT_FIX` holds the transform onto each module's stated datum.
+- **The numbers for `Kinematics::Geometry`** are in description.md, "Numbers the firmware needs".
+  The defaults in `src/Kinematics.h` are still Mural's, because the reference table is generated from
+  them. Set the bot's own values in `Plotter::geometry()`, not as new defaults.
+- **Index the turret only while the pen is up**, otherwise the pen is dragged across the paper and
+  its sleeve jams against the lever.
+- **The lift servo has a third position.** 70 degrees forward is for taking the drum off, and only
+  without the cover: from about 20 degrees the lever hits it. A command of its own, never part of
+  homing or drawing.
+- **The board is part of the geometry**: 85 x 60 mm, holes at 78 x 53, USB-C at the bottom centre.
+  Moving a hole, a socket or a tall part means checking the tray and the deck.
+- **Mass and balance** decide whether the bot lies flat on the wall. Anything added near the wall
+  makes it worse, and the reserve is in doubt (description.md, "Hidden ballast").
 
 ## Job format (SD card, `/jobs/`)
 
@@ -410,8 +345,8 @@ npm test                          # host tests of the SVG -> job pipeline (node 
 python scripts/kinematics_reference.py [--check]   # regenerate / verify the reference table
 python scripts/icon.py            # regenerate the icons (then copy three of them to docs/)
 python scripts/pcb_setup.py [--dry-run]   # PCB layers + net classes into the running KiCad (pip install kicad-python)
-openscad -o out.png hardware/scad/scribbler_geometry.scad   # pen changer: the clearance report
-openscad hardware/scad/assembly.scad      # the same bot as coloured parts (-D EXPLODE=30)
+python hardware/mechanic/build.py         # printed parts -> hardware/mechanic/print/
+openscad hardware/mechanic/scad/assembly.scad   # the whole bot, F5 only
 "C:\Program Files\FreeCAD 1.0\bin\freecadcmd.exe" scripts/step2stl.py -- in.STEP out.stl
 ```
 

@@ -1,0 +1,25 @@
+partdown 3
+part "Nut numbers" {
+  material "ABS"
+  color "#d62828"
+  made by print(walls: 2, infill: 100)
+  or made by print(walls: 2, infill: 100), material "PETG"
+  param station: count = 1 in 1..6 "Station number"
+  param number_depth: length = 0.6 mm in 0.2..1 mm "Depth of the numbers"
+  // Second colour, printed together with the nut, fills its recessed numbers flush
+  // why: same shapes as in nut.part, change both together
+  sketch number_plan on xz(76 mm) {
+    d1 = move(text("1", height: 4.6 mm, font: bold, at: [0, 7.1 mm], align: center), by: [0, 100 mm * abs(station - 1)])
+    d2 = move(text("2", height: 4.6 mm, font: bold, at: [0, 7.1 mm], align: center), by: [0, 100 mm * abs(station - 2)])
+    d3 = move(text("3", height: 4.6 mm, font: bold, at: [0, 7.1 mm], align: center), by: [0, 100 mm * abs(station - 3)])
+    d4 = move(text("4", height: 4.6 mm, font: bold, at: [0, 7.1 mm], align: center), by: [0, 100 mm * abs(station - 4)])
+    d5 = move(text("5", height: 4.6 mm, font: bold, at: [0, 7.1 mm], align: center), by: [0, 100 mm * abs(station - 5)])
+    d6 = move(text("6", height: 4.6 mm, font: bold, at: [0, 7.1 mm], align: center), by: [0, 100 mm * abs(station - 6)])
+    all_digits = d1 + d2 + d3 + d4 + d5 + d6
+    digit = all_digits & circle(d: 26 mm)
+    numbers = spin(digit, count: 6)
+  }
+  numbers = extrude(number_plan, number_depth, down: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
+  frame print_bed = place(numbers.start, at: [0, 0])
+}

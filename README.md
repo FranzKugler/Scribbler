@@ -27,7 +27,9 @@ The open items are in [PLAN.md](PLAN.md).
 
 Own board in [hardware/pcb](hardware/pcb) (KiCad): Seeed XIAO ESP32-S3 Plus, two TMC2240
 stepper drivers on SPI, BMI270 IMU for the bot's tilt, SSD1306 OLED, microSD, USB-C PD input.
-The pin map is [src/Board.h](src/Board.h). Mechanics — bot, pulleys, anchors — are Mural's.
+The pin map is [src/Board.h](src/Board.h). The bot, with a turret for six
+pens, is in [hardware/mechanic](hardware/mechanic): printed parts, parts list and assembly. Its
+principle follows Mural.
 
 ## Getting it onto a board
 
@@ -46,6 +48,20 @@ The pin map is [src/Board.h](src/Board.h). Mechanics — bot, pulleys, anchors �
 
 After flashing, the board opens an access point named `Scribbler`; join it and the setup page
 asks for the WiFi. Then it answers at `http://scribbler.local`.
+
+## Working on the mechanic
+
+Everything is in [hardware/mechanic](hardware/mechanic). [description.md](hardware/mechanic/description.md)
+has the parts list and the assembly.
+
+- **Print it:** `python hardware/mechanic/build.py` writes all STLs to `hardware/mechanic/print/`. It
+  needs OpenSCAD and the BOSL2 library.
+- **Change it by hand:** edit the files in `hardware/mechanic/scad/`. They are what gets printed.
+- **Change it with Claude in 3D Builds**, the interactive CAD model on claude.ai: start Claude with
+  this checkout and say, for example, *"Read hardware/mechanic/3D-BUILDS.md and make the cover 5 mm
+  deeper in 3D Builds"*. The sources of the model are in the repository, so a new one can be
+  made from them without access to the original (not tried yet). A change made there still has to be carried over to `scad/`;
+  [3D-BUILDS.md](hardware/mechanic/3D-BUILDS.md) has the steps.
 
 ## Releases
 

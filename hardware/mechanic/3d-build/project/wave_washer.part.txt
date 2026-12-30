@@ -1,0 +1,11 @@
+partdown 3
+part "Wave washer M6" {
+  color "#b9bcc0"
+  material "1018 steel"
+  bought
+  // rough: drawn flat, in reality it is wavy and compressed to 1.5 mm
+  designation "DIN 137 B6, wave spring washer"
+  sketch plan on xy { disc = circle(d: 12 mm) - circle(d: 6.4 mm) }
+  body = extrude(plan, 1.5 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

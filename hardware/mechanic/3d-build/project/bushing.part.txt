@@ -1,0 +1,19 @@
+partdown 3
+part "Flanged bronze bushing" {
+  color "#b98a4a"
+  material "Sintered bronze" (density: 0.0065 g/mm3)
+  bought
+  // why: bushings already in stock, measured by the user
+  param id: length = 6 mm in 5..8 mm "Inner diameter"
+  param od: length = 8 mm in 7..12 mm "Outer diameter"
+  param len: length = 8 mm in 5..10 mm "Overall length including flange"
+  param flange_d: length = 10 mm in 9..14 mm "Flange diameter"
+  param flange_t: length = 1 mm in 0.8..2 mm "Flange thickness"
+  designation "Sintered bronze flanged bushing {id:mm} x {od:mm} x {len:mm}, flange {flange_d:mm} x {flange_t:mm} mm, in stock"
+  // The flange rests on the outside of the drum and takes the axial load
+  sketch flange_plan on xy { flange = circle(d: flange_d) - circle(d: id + 0.03 mm) }
+  flange = extrude(flange_plan, flange_t, down: true)
+  sketch plan on xy { sleeve = circle(d: od) - circle(d: id + 0.03 mm) }
+  body = extrude(plan, len - flange_t)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

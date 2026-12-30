@@ -1,0 +1,10 @@
+partdown 3
+part "M2 lock nut" {
+  color "#8d9196"
+  material "1018 steel"
+  bought
+  designation "Lock nut DIN 985 M2 with nylon ring, 4 mm across flats, 2.8 mm thick"
+  sketch plan on xy { nut = ngon(6, across: 4 mm) - circle(d: 2 mm) }
+  nut = extrude(plan, 2.8 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

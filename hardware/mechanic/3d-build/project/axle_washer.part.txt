@@ -1,0 +1,10 @@
+partdown 3
+part "M6 washer" {
+  color "#b9bcc0"
+  material "1018 steel"
+  bought
+  designation "ISO 7089 M6, 12 x 1.6 mm"
+  sketch plan on xy { disc = circle(d: 12 mm) - circle(d: 6.4 mm) }
+  body = extrude(plan, 1.6 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

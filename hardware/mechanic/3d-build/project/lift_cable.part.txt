@@ -1,0 +1,10 @@
+partdown 3
+part "Lift servo cable" {
+  color "#33363a"
+  mass 5 g
+  bought
+  designation "Cable of the lift servo with a 15 cm extension"
+  // rough: flat ribbon drawn as a round lead, the slack in front of the board is not drawn
+  lead = tube(along: [[28 mm, -82 mm, 32 mm], [28 mm, -86 mm, 32 mm], [36 mm, -86 mm, 30 mm], [36 mm, -60 mm, 26 mm], [25.2 mm, -54 mm, 25.8 mm], [25.2 mm, -22.8 mm, 25.8 mm], [28 mm, -22.8 mm, 12 mm], [32 mm, -23.4 mm, 6.8 mm], [37.072 mm, -22 mm, -5.725 mm], [39.511 mm, -22 mm, -10.409 mm], [41.36 mm, -22 mm, -15.355 mm], [42.593 mm, -22 mm, -20.49 mm], [43.191 mm, -22 mm, -25.736 mm], [43.145 mm, -22 mm, -31.017 mm], [50 mm, -18.5 mm, -37 mm], [57.57 mm, -18.5 mm, -36.95 mm], [52.4 mm, -18.5 mm, -51.05 mm], [51.2 mm, -18.5 mm, -60 mm], [47.6 mm, -23.4 mm, -76 mm], [46.4 mm, -23.4 mm, -90 mm], [48 mm, -23.4 mm, -96 mm], [48 mm, -23.4 mm, -106 mm], [37.9 mm, -23 mm, -120.8 mm], [37.9 mm, -18.2 mm, -120.8 mm]], d: 1.8 mm, bend: 1 mm)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

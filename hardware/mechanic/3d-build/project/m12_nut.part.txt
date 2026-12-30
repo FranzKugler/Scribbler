@@ -1,0 +1,13 @@
+partdown 3
+part "M12 nut" {
+  color "#8d9196"
+  material "1018 steel"
+  bought
+  param af: length = 19 mm in 18..19 mm "Width across flats, 19 for DIN 934, 18 for ISO 4032"
+  param t: length = 10 mm in 10..10.8 mm "Thickness"
+  designation "Hex nut M12, {af:mm} mm across flats, in stock, used as ballast"
+  let r = af / 2 / cos(30 deg)
+  sketch plan on xy { nut = polygon(plot(i, from: 0, to: 5, count: 6, at: [r * sin(60 deg * i), r * cos(60 deg * i)])) - circle(d: 10.5 mm) }
+  nut = extrude(plan, t)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

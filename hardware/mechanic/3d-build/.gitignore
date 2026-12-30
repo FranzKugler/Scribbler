@@ -1,0 +1,5 @@
+# Rebuilt by the 3D Builds tools from the sources beside them
+*.mesh.txt
+*.stress.txt
+*.result.txt
+sketch-*

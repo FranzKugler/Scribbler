@@ -1,0 +1,21 @@
+partdown 3
+part "Station numbers" {
+  material "ABS"
+  color "#d62828"
+  made by print(walls: 2, infill: 100)
+  or made by print(walls: 2, infill: 100), material "PETG"
+  use drum = part("drum.part")
+  // Second colour, printed together with the drum, fills its recessed numbers flush
+  // why: same shapes as in drum.part, change both together
+  sketch number_plan on xz(50 mm) {
+    n1 = turn(text("1", height: 5 mm, font: bold, at: [0.6 mm, 11 mm], align: center) + polygon([[-2.2 mm, 12 mm], [-2.2 mm, 15 mm], [-4 mm, 13.5 mm]]), -30 deg)
+    n2 = turn(text("2", height: 5 mm, font: bold, at: [0.6 mm, 11 mm], align: center) + polygon([[-2.2 mm, 12 mm], [-2.2 mm, 15 mm], [-4 mm, 13.5 mm]]), -90 deg)
+    n3 = turn(text("3", height: 5 mm, font: bold, at: [0.6 mm, 11 mm], align: center) + polygon([[-2.2 mm, 12 mm], [-2.2 mm, 15 mm], [-4 mm, 13.5 mm]]), -150 deg)
+    n4 = turn(text("4", height: 5 mm, font: bold, at: [0.6 mm, 11 mm], align: center) + polygon([[-2.2 mm, 12 mm], [-2.2 mm, 15 mm], [-4 mm, 13.5 mm]]), -210 deg)
+    n5 = turn(text("5", height: 5 mm, font: bold, at: [0.6 mm, 11 mm], align: center) + polygon([[-2.2 mm, 12 mm], [-2.2 mm, 15 mm], [-4 mm, 13.5 mm]]), -270 deg)
+    n6 = turn(text("6", height: 5 mm, font: bold, at: [0.6 mm, 11 mm], align: center) + polygon([[-2.2 mm, 12 mm], [-2.2 mm, 15 mm], [-4 mm, 13.5 mm]]), -330 deg)
+  }
+  numbers = extrude(number_plan, drum.number_depth, down: true)
+  frame axle = place(origin: [0, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
+  frame print_bed = place(numbers.start, at: [0, 0])
+}

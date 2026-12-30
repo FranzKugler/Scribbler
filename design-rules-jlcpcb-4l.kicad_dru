@@ -1,0 +1,76 @@
+# KiCad-Custom-Rules für Scribbler — JLCPCB, 4 Lagen, bestellt (kein Fräsen)
+
+Stand der Werte: 24.11.2026, Quelle https://jlcpcb.com/capabilities/pcb-capabilities (Abschnitte
+„Traces", „Holes"/„Via", „Silkscreen"). Beim Bestellen nochmal gegenprüfen — Fab-Capabilities
+ändern sich, und die Bestellseite meldet Abweichungen erst beim Upload.
+
+## Wie die Datei ins Projekt kommt
+
+Nicht händisch als Datei anlegen. In KiCad: **Board Setup → Design Rules → Custom Rules**, den
+Regelblock unten einfügen, speichern. KiCad legt dann selbst `<Projektname>.kicad_dru` im
+Projektverzeichnis an und meldet Syntaxfehler mit Datei und Zeile. Nur so ist garantiert, dass die
+Datei im richtigen Format und am richtigen Ort liegt.
+
+Danach läuft `pcb drc` mit diesen Regeln — die Fab-Grenzen werden also maschinell geprüft, statt in
+Prosa zu stehen und im Review unterzugehen.
+
+## Regelblock (harte Fab-Grenzen)
+
+```
+# --- JLCPCB 4-Lagen, 1 oz, harte Grenzen (verifiziert 2026-11-24) ---
+# min Bahn/Bahnabstand multilayer ......... 0.09 / 0.09 mm (3.5 mil); 3 mil nur BGA-Fanout
+# min Via-Bohrung / Via-Durchmesser ....... 0.15 / 0.25 mm (0.10/0.20 nur <=1 mm Dicke + ENIG/OSP)
+# Bohrungs-Positionstoleranz ............. +/- 0.075 mm
+# Durchbohrungs-Toleranz ................. +0.13 / -0.08 mm
+# Siebdruck min Linienbreite / Texthöhe .. 0.15 mm / 1.0 mm
+# Oberflächen ............................ HASL (verbleit/bleifrei), ENIG, OSP
+# Dielektrika (4-Lagen-Stackup) .......... 7628 / 3313 / 2116 Prepregs
+
+(rule "JLC4L min track width 0.09mm"
+  (constraint track_width (min 0.09mm)))
+
+(rule "JLC4L min clearance between nets 0.09mm"
+  (constraint clearance (min 0.09mm)))
+
+(rule "JLC4L min via diameter 0.25mm"
+  (constraint via_diameter (min 0.25mm))
+  (condition "A.Type == 'Via'"))
+
+(rule "JLC4L min hole size 0.15mm"
+  (constraint hole_size (min 0.15mm)))
+
+# Sicherheitsmarge, NICHT aus der Capability-Tabelle verifiziert: Abstand Kupfer zu Boardkante.
+# 0.3 mm ist bewusst konservativ; wenn es eng wird, gegenprüfen statt die Regel aufzuweichen.
+(rule "Copper to board edge 0.3mm (safety margin)"
+  (constraint edge_clearance (min 0.3mm)))
+
+(rule "JLC4L silk min line width 0.15mm"
+  (constraint silk_clearance (min 0.15mm)))
+```
+
+## Optionaler Komfort-Block (billiger und besser ausbeutbar)
+
+Diese Werte liegen deutlich über den Fab-Grenzen und halten das Board in der einfachen
+Prozessklasse. **Nicht gleichzeitig mit dem Block oben aktivieren** — stattdessen die harten Werte
+der gleichen Constraint ersetzen, sonst hast du zwei widersprechende Regeln pro Constraint.
+
+```
+(rule "Target min track width 0.15mm"
+  (constraint track_width (min 0.15mm)))
+(rule "Target min clearance 0.15mm"
+  (constraint clearance (min 0.15mm)))
+(rule "Target via 0.6 / 0.3 mm"
+  (constraint via_diameter (min 0.6mm))
+  (condition "A.Type == 'Via'"))
+```
+
+## Was zusätzlich in die DRC-Strategie gehört
+
+- **Via-in-Pad / Tenting / Plugged Vias:** vor der Bestellung klären. Standard-PCBA ohne
+  Vakuumverfüllung heißt: Via-in-Pad ist unbestückbar (Lot zieht in den Kanal) — also entweder
+  verboten oder als Fab-Option bezahlen. Als `disallow`-Regel formulierbar.
+- **Impedanz:** falls geführt (USB, Antenne, schnelle Differenzpaare) → Stackup-Recipe von JLCPCB
+  ziehen und Net-Klassen mit `diff_pair_gap`/`length`-Constraints belegen. Sonst: nicht anfangen,
+  Impedanz „nach Gefühl" zu routen.
+- **Bestellfertig prüfen:** `pcb drc --schematic-parity` **und** die Statistiken
+  (`pcb export statistics`) gegen die letzte bestellte Revision.

@@ -1,0 +1,57 @@
+{
+ "title": "Fitting the ring",
+ "format": "4.156",
+ "target": 1.5,
+ "body": "active_ring",
+ "inputs": [
+  "active_ring.inner_r * 1",
+  "active_ring.outer_r * 1",
+  "active_ring.mouth * 1"
+ ],
+ "partMaterial": "ABS",
+ "madeFor": {
+  "loads": "source=d1y83bf2166136261;axis=z;parts=2blx4,1,0 2exv5,2,0 2u1sw,1,0 3ac2k,1,0 3iv3f,1,0 3uvj5,1,0 49k5b,6,0 4h9r5,2,0 4raky,1,0 57yau,4,0 5rywu,14,0 7f6ol,1,0 7w6pl,2,0 a0ruf,1,0 ac20g,1,1 aqm3m,2,0 cie9w,4,0 czyni,12,0 d2b8b,1,0 dp943,1,0 dx7hp,1,0 er91w,1,0 f0rti,1,0 fmxh4,2,0 g8zm5,4,0 g9i7r,1,1 gzcab,6,0 h2o4h,1,0 h5nlc,2,0 i2ujw,1,0 jm9nq,4,0 kp6z4,6,3 lppa0,2,0 mai5l,1,0 mfo5i,5,0 modrc,22,0 nd8a2,1,0 nhply,2,0 nkvge,1,0 okr81,2,0 pxbmj,6,0 qusya,1,0 rf79r,1,0 rvfg0,1,1 smjqv,1,0 svfnu,1,0 t58sj,1,0 t8zu4,2,0 tp2r7,1,1 tpyow,4,0 ttr48,1,0 usdvw,1,0 vj2jf,1,0 we3ox,1,0 wi3sj,6,0 wiyr7,2,0 x9e7b,2,0 xl76m,1,0;ac20g:contact=-10.491,10.5,-10.491,10.5 -5.244,10.498,-5.244,10.498 0,1.8,1.8,1.8;g9i7r:contact=-10.491,10.5,-5.705,5.75 -5.244,10.498,-5.244,5.739 0,1.8,0,1.8;kp6z4:contact=-10.491,10.5,-10.491,-10.491,2.616,-2.604,10.5,10.5 -5.244,10.498,-5.244,-5.244,-5.244,3.052,3.072,10.498 0,1.8,0,0,0,1.8,1.8,1.8;rvfg0:contact=-10.491,10.5,-10.491,10.5 -5.244,10.498,-5.244,10.498 0,1.8,0,1.8;tp2r7:contact=-10.491,10.5,-10.491,10.5 -5.244,10.498,-5.244,10.498 0,1.8,1.2,1.8;rvfg0:material=ABS;tp2r7:material=ABS;ac20g:material=ABS;kp6z4:material=ABS;active_ring.inner_r * 1 @ active_ring.inner_r:mm1:7.7 @ active_ring.inner_r*1=7.7;active_ring.outer_r * 1 @ active_ring.outer_r:mm1:10.5 @ active_ring.outer_r*1=10.5;active_ring.mouth * 1 @ active_ring.mouth:deg1:130 @ active_ring.mouth*1=130;rvfg0:layout=35800,0,0,-51.5,-1.1,21,15.7,1.8;tp2r7:layout=38300,0,0,-44.5,8.7,21,15.7,1.8;kp6z4:layout=11000,25.4,0,-28,27.9,21,15.7,1.8;#=1qt7ixf",
+  "touches": "0=1;0:rvfg0=1;0:tp2r7=0.89;0:ac20g=0.34;0:kp6z4=1;1=1;1:rvfg0=1;1:tp2r7=1;1:kp6z4=1;2=1;2:rvfg0=1;2:tp2r7=1;2:kp6z4=1",
+  "strength": "formed=",
+  "answer": "source=d1y83bf2166136261;axis=z;solid=3509172379;strength=2580914265;up=[0,1,0];asked=2351657700;seconds=3",
+  "edges": "mo858e=x -1.5~1.5 -10.5~10.5 middle max0:-6.85 min1:6.85|body convex [0,0,1] from [-9.52,-5.24,0] to [-6.85,-3.25,1.8] 0t7z-kx01-149-kp1l-kuid-@bcgc|body convex [0,0,1] from [6.85,-5.24,0] to [9.52,-3.25,1.8] 0t7z-e7qj-149-kp1l-t2cm-@cegz;1hli1bc=x 6.85~6.85 6.85~9.52 near min:6.85 min:6.85,y -3.85~-3.85 -5.24~-3.25 near max:-3.25 min:-5.24,z 0.9~0.9 0~1.8 middle min:0 max:1.8;fe9yxp=x -6.85~-6.85 -9.52~-6.85 near max:-6.85 max:-6.85,y -3.85~-3.85 -5.24~-3.25 near max:-3.25 min:-5.24,z 0.9~0.9 0~1.8 middle min:0 max:1.8"
+ },
+ "partBox": [
+  [-10.5,-5.24,0],
+  [10.5,10.5,1.8]
+ ],
+ "partUp": [0,1,0],
+ "down": [0,0,0],
+ "duration": 0,
+ "clamps": [
+  {
+   "name": "Ring back",
+   "faces": [
+    "body convex [0,0,1] from [-10.5,-4.44,0] to [10.5,10.5,1.8] 0t7z-eww0-24-t2cm-kuid-@wdo4"
+   ],
+   "between": {
+    "x": ["-1.5 mm","1.5 mm"]
+   }
+  }
+ ],
+ "forces": [
+  {
+   "name": "Right arm",
+   "faces": [
+    "body convex [0,0,1] from [6.85,-5.24,0] to [9.52,-3.25,1.8] 0t7z-e7qj-149-kp1l-t2cm-@cegz"
+   ],
+   "spot": ["6.85 mm","-3.85 mm","0.9 mm"],
+   "force": ["3.5 N",0,0],
+   "supports": false
+  },
+  {
+   "name": "Left arm",
+   "faces": [
+    "body convex [0,0,1] from [-9.52,-5.24,0] to [-6.85,-3.25,1.8] 0t7z-kx01-149-kp1l-kuid-@bcgc"
+   ],
+   "spot": ["-6.85 mm","-3.85 mm","0.9 mm"],
+   "force": ["-3.5 N",0,0],
+   "supports": false
+  }
+ ]
+}

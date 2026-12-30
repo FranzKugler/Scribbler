@@ -1,0 +1,41 @@
+partdown 3
+part "Pen sleeve with clamping seat" {
+  material "ABS"
+  color "#e6e2d8"
+  made by print(walls: 4, infill: 100)
+  or made by print(process: "SLS"), material "PA12"
+  param shaft_d: length = 17 mm in 16.8..17.1 mm "Guide diameter"
+  param tip_d: length = 12.4 mm in 12.2..12.6 mm "Passage for the pen"
+  param cone_out: length = 8.8 mm in 8.6..9 mm "Radius of the front clamping cone"
+  // Slides in the drum
+  // why: 1 mm longer at the rear, so enough material remains behind the groove for the printed ring
+  sketch shaft_plan on xz(13.5 mm) { shaft = circle(d: shaft_d) }
+  shaft = extrude(shaft_plan, 51.5 mm)
+  // Key against rotation, ends before the crank arm
+  sketch key_plan on xz(19 mm) { key = rect(3 mm, 3 mm, center: [-shaft_d / 2 - 0.1 mm, 0]) }
+  key = extrude(key_plan, 29.5 mm)
+  // Flange with a tongue towards the axle, where the return spring pushes
+  sketch flange_plan on xz(62 mm) { flange = circle(d: 25 mm) + slot(from: [0, 0], to: [0, -13.5 mm], width: 8.6 mm) }
+  flange = extrude(flange_plan, 4 mm)
+  sketch spring_plan on xz(64.7 mm) { seat = circle(d: 6 mm, center: [0, -13.5 mm]) }
+  spring_pocket = cut(spring_plan, depth: 3.5 mm)
+  // External thread for the union nut
+  sketch neck_plan on xz(66 mm) { neck = circle(d: 22 mm) }
+  neck = extrude(neck_plan, 8 mm)
+  neck_thread = thread(neck.sides, pitch: 2 mm, depth: 1 mm, length: 7.6 mm, from: neck.end)
+  // Relief so that the nut runs up to the flange
+  sketch relief_plan on xz(67.8 mm) { ring_shape = circle(d: 26 mm) - circle(d: 19.8 mm) }
+  thread_relief = cut(relief_plan, depth: 1.8 mm)
+  // A cone at the rear and one at the front press the TPU insert inwards
+  sketch bore_plan on yz {
+    bore = polygon([[-13 mm, 0], [-13 mm, tip_d / 2], [-37 mm, tip_d / 2], [-38.6 mm, 7.3 mm], [-69 mm, 7.3 mm], [-74.1 mm, cone_out], [-75 mm, cone_out], [-75 mm, 0]])
+  }
+  bore = cut(bore_plan, axis: x)
+  // Groove for the printed retaining ring
+  sketch ring_plan on xz(17.65 mm) { groove = circle(d: 24 mm) - circle(d: 15.2 mm) }
+  ring_groove = cut(ring_plan, depth: 1.95 mm)
+  frame slide = place(origin: [0, 0, 0], z: [0, 1, 0], x: [0, 0, 1])
+  frame ring_seat = place(origin: [0, -15.8 mm, 0], z: [0, -1, 0], x: [1, 0, 0])
+  frame insert_seat = place(origin: [0, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
+  frame print_bed = place(neck.end, at: [0, 0])
+}

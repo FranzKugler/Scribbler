@@ -1,0 +1,11 @@
+partdown 3
+part "Heat-set insert M3 x 4" {
+  color "#c9a24a"
+  material "brass"
+  bought
+  designation "M3 x 4 mm, for a 4 mm hole, about 4.6 mm over the knurl"
+  // Drawn at the size of the hole, the knurl melts into the plastic
+  sketch plan on xy { ring_shape = circle(d: 4 mm) - circle(d: 3 mm) }
+  body = extrude(plan, 4 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,24 @@
+partdown 3
+part "Retaining ring" {
+  material "ABS"
+  color "#e4572e"
+  made by print(walls: 4, infill: 100)
+  or made by print(walls: 4, infill: 100), material "PETG"
+  param inner_r: length = 7.7 mm in 7.6..7.9 mm "Inner radius, the groove bottom of the sleeve is 7.6"
+  param outer_r: length = 10.5 mm in 10..10.6 mm "Outer radius"
+  param mouth: angle = 130 deg in 110..140 deg "Mouth angle, larger is easier to push on"
+  // Wide open ring, pushed into the groove from the side
+  // why: each arm bends only about 0.8 mm when fitted, roughly 1 % strain
+  let far = 24 mm
+  let mid = (inner_r + outer_r) / 2
+  sketch plan on xy {
+    disc = circle(r: outer_r) - circle(r: inner_r)
+    opening = polygon([[0, 0], [-far * sin(mouth / 2), -far * cos(mouth / 2)], [-far, -far], [far, -far], [far * sin(mouth / 2), -far * cos(mouth / 2)]])
+    // Round ends slide over the groove bottom
+    tips = repeat(circle(d: outer_r - inner_r), at: [[mid * sin(mouth / 2), -mid * cos(mouth / 2)], [-mid * sin(mouth / 2), -mid * cos(mouth / 2)]])
+    ring_shape = disc - opening + tips
+  }
+  body = extrude(plan, 1.8 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(body.start, at: [0, 0])
+}

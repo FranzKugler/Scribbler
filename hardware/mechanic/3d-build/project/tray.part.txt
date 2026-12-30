@@ -1,0 +1,162 @@
+partdown 3
+part "Tray" {
+  material "ABS"
+  color "#e6e2d8"
+  made by print(walls: 3, infill: 20)
+  or made by print(walls: 3, infill: 20), material "PETG"
+  use shaft = part("shaft.part")
+  use foot = part("foot.part")
+  param floor_t: length = 3 mm in 3..5 mm "Floor thickness"
+  param wall_t: length = 2.6 mm in 2..4 mm "Wall thickness"
+  param pen_hole_d: length = 19 mm in 17..22 mm "Opening for the active pen"
+  let outer = formula(is: polygon([[-89 mm, 25 mm], [-32 mm, 25 mm], [-24 mm, 44 mm], [24 mm, 44 mm], [32 mm, 25 mm], [89 mm, 25 mm], [89 mm, -30 mm], [50 mm, -152 mm], [-50 mm, -152 mm], [-89 mm, -30 mm]], corner: 7 mm))
+  let posts = [[-34 mm, 18 mm], [34 mm, 18 mm], [-80 mm, -31 mm], [80 mm, -31 mm], [-62 mm, -78 mm], [62 mm, -78 mm], [-49.2 mm, -133 mm], [49.2 mm, -133 mm]]
+
+  // Carries the drum axle and rests on the wall with glides
+  // why: same outline as the deck, whose two shoulders close the cover at the rear. Below the safety eye the tray steps back to leave room for the 6 mm cord
+  sketch floor_plan on xz(1.5 mm) {
+    f_shoulders = offset(polygon([[-52 mm, 16 mm], [-37 mm, 47 mm], [37 mm, 47 mm], [52 mm, 16 mm], [52 mm, -114 mm], [-52 mm, -114 mm]], corner: 6 mm), 2 mm) & rect(140 mm, 100 mm, center: [0, 60 mm])
+    f_sum = outer() + f_shoulders
+    f_body = offset(offset(f_sum, 3 mm), -3 mm)
+    f_dip = polygon([[-21 mm, 50 mm], [-15 mm, 44 mm], [15 mm, 44 mm], [21 mm, 50 mm]])
+    f_cut = f_body - f_dip
+    f_soft = offset(offset(f_cut, -2 mm), 2 mm)
+    f_outline = offset(offset(f_soft, 3 mm), -3 mm)
+  }
+  floor_plate = extrude(floor_plan, floor_t)
+  // Frame up to the deck
+  sketch rim_plan on xz(1.5 mm) {
+    r_shoulders = offset(polygon([[-52 mm, 16 mm], [-37 mm, 47 mm], [37 mm, 47 mm], [52 mm, 16 mm], [52 mm, -114 mm], [-52 mm, -114 mm]], corner: 6 mm), 2 mm) & rect(140 mm, 100 mm, center: [0, 60 mm])
+    r_sum = outer() + r_shoulders
+    r_body = offset(offset(r_sum, 3 mm), -3 mm)
+    r_dip = polygon([[-21 mm, 50 mm], [-15 mm, 44 mm], [15 mm, 44 mm], [21 mm, 50 mm]])
+    r_cut = r_body - r_dip
+    r_soft = offset(offset(r_cut, -2 mm), 2 mm)
+    r_outline = offset(offset(r_soft, 3 mm), -3 mm)
+    ring_shape = r_outline - offset(r_outline, -wall_t)
+  }
+  rim = extrude(rim_plan, 26.5 mm)
+  // Screw posts for the deck
+  sketch post_plan on xz(1.5 mm) { dots = repeat(circle(d: 9 mm), at: posts) }
+  post_set = extrude(post_plan, 26.5 mm)
+  // The upper two posts stand free, a cone stiffens them
+  sketch cone_l_plan on yz(-34 mm) { cone_l = polygon([[-4.4 mm, 18 mm], [-4.4 mm, 26 mm], [-12.5 mm, 22.5 mm], [-12.5 mm, 18 mm]]) }
+  post_cone_l = revolve(cone_l_plan, axis: x, at: 18 mm)
+  sketch cone_r_plan on yz(34 mm) { cone_r = polygon([[-4.4 mm, 18 mm], [-4.4 mm, 26 mm], [-12.5 mm, 22.5 mm], [-12.5 mm, 18 mm]]) }
+  post_cone_r = revolve(cone_r_plan, axis: x, at: 18 mm)
+  // Step for the lip of the deck
+  // why: the user wants deck and tray to overlap instead of meeting flat
+  sketch step_plan on xz(28 mm) {
+    s_shoulders = offset(polygon([[-52 mm, 16 mm], [-37 mm, 47 mm], [37 mm, 47 mm], [52 mm, 16 mm], [52 mm, -114 mm], [-52 mm, -114 mm]], corner: 6 mm), 2 mm) & rect(140 mm, 100 mm, center: [0, 60 mm])
+    s_sum = outer() + s_shoulders
+    s_body = offset(offset(s_sum, 3 mm), -3 mm)
+    s_dip = polygon([[-21 mm, 50 mm], [-15 mm, 44 mm], [15 mm, 44 mm], [21 mm, 50 mm]])
+    s_cut = s_body - s_dip
+    s_soft = offset(offset(s_cut, -2 mm), 2 mm)
+    s_outline = offset(offset(s_soft, 3 mm), -3 mm)
+    step_shape = offset(s_outline, 1 mm) - offset(s_outline, -1.4 mm)
+  }
+  lap_step = cut(step_plan, depth: 2 mm)
+  // M3 x 4 heat-set inserts
+  insert_holes = hole(post_set.end.near([-34 mm, -28 mm, 18 mm]), at: posts, d: 4 mm, depth: 7 mm)
+  // Socket for the axle, its front reaches into the drum
+  param shaft_gap: length = 0 in 0..0.2 mm "Allowance of the bore, a tight fit when printed"
+  sketch axle_plan on yz { cone = polygon([[-1.5 mm, -28 mm], [-1.5 mm, -11 mm], [-4.5 mm, -11 mm], [-7 mm, -14 mm], [-16.2 mm, -18.4 mm], [-16.2 mm, -20.4 mm], [-20.8 mm, -20.4 mm], [-20.8 mm, -28 mm]]) }
+  axle_post = revolve(axle_plan, axis: x, at: -28 mm)
+  sketch axle_bore on xz(20.8 mm) { bore = circle(d: shaft.d + shaft_gap, center: [0, -28 mm]) }
+  axle_hole = cut(axle_bore, depth: 15.6 mm)
+  // Relief at the bottom so that the drill does not touch the shoulder when reaming
+  sketch relief_plan on xz(7.2 mm) { relief = circle(d: shaft.d + 0.5 mm, center: [0, -28 mm]) }
+  axle_relief = cut(relief_plan, depth: 2 mm)
+  // Shoulder of just under 1 mm: the axle seats on its front, the countersunk head pulls from behind
+  // why: axle and screw clamp the shoulder, so the axle cannot slip either way
+  sketch screw_plan on xz(6 mm) { through_bore = circle(d: (shaft.thread + 0.2) * 1 mm, center: [0, -28 mm]) }
+  axle_screw_hole = cut(screw_plan, depth: 6 mm)
+  // 90 degree countersink, the head sits below the wall face
+  sketch sink_plan on yz { sink = polygon([[0, -28 mm], [0, -23.15 mm], [-1.5 mm, -23.15 mm], [-4.25 mm, -25.9 mm], [-4.25 mm, -28 mm]]) }
+  axle_sink = cut(sink_plan, axis: x, at: -28 mm)
+  // Reinforced floor and ribs carry the tilting moment to the screw posts
+  // why: pen tips orbit 1 mm above, so it cannot be higher here
+  sketch plate_plan on xz(1.5 mm) {
+    plate = circle(d: 54 mm, center: [0, -28 mm]) - circle(d: 22 mm) - circle(d: 20 mm, center: [0, -28 mm])
+    arm = slot(from: [20 mm, -28 mm], to: [86 mm, -28 mm], width: 3 mm)
+    brace = slot(from: [16 mm, -46 mm], to: [62 mm, -78 mm], width: 3 mm)
+    top_arm = slot(from: [17 mm, -10 mm], to: [34 mm, 18 mm], width: 3 mm)
+    floor_ribs = plate + arm + mirror(arm, across: y) + brace + mirror(brace, across: y) + top_arm + mirror(top_arm, across: y)
+  }
+  axle_ribs = extrude(plate_plan, 5.5 mm)
+  // Opening for the active pen
+  sketch pen_plan on xz(0) { opening = circle(d: pen_hole_d) }
+  pen_opening = cut(pen_plan)
+  // Holder for the Hall sensor that detects every station and pen 1
+  sketch sensor_plan on xz(1.5 mm) { block = rect(8 mm, 5 mm, center: [0, -42 mm]) }
+  sensor_post = extrude(sensor_plan, 14.3 mm)
+  sketch sensor_pocket on xz(15.8 mm) { pocket = rect(4.4 mm, 6 mm, center: [0, -42 mm]) }
+  sensor_seat = cut(sensor_pocket, depth: 1.8 mm)
+  // Hall sensor cable: guided down the sensor post, then in a groove up to the edge of the drum, then clips
+  // why: the pen tips pass 1 mm above the floor plate, a wire lying on it would get caught
+  sketch hall_fence_plan on xz(1.5 mm) { hall_fence = stroke([[0, -44.5 mm], [0, -57 mm], [-15 mm, -70 mm]], width: 8 mm) }
+  hall_fences = extrude(hall_fence_plan, 5.5 mm)
+  sketch hall_groove_plan on xz(7 mm) { hall_groove_shape = stroke([[0, -44.5 mm], [0, -57 mm], [-15 mm, -70 mm]], width: 5 mm) }
+  hall_groove = cut(hall_groove_plan, depth: 2.5 mm)
+  sketch hall_rib_plan on xz(1.5 mm) { hall_rib_shapes = rect(1.5 mm, 2.6 mm, center: [3.25 mm, -45.7 mm]) + rect(1.5 mm, 2.6 mm, center: [-3.25 mm, -45.7 mm]) }
+  hall_ribs = extrude(hall_rib_plan, 10.5 mm)
+  // Small lips on alternating sides keep the wires down, 45 degrees below so that they print without supports
+  sketch lip_0_plan on place(origin: [-0.0000 mm, 0, -47.0000 mm], z: [0.0000, 0, -1.0000], x: [1.0000, 0, 0.0000]) { lip_0_shape = polygon([[2.9 mm, 5.1 mm], [2.5 mm, 5.5 mm], [1.1 mm, 6.9 mm], [1.1 mm, 7 mm], [2.9 mm, 7 mm]]) }
+  lip_0 = extrude(lip_0_plan, 3 mm)
+  sketch lip_1_plan on place(origin: [0.0000 mm, 0, -54.5000 mm], z: [-0.0000, 0, 1.0000], x: [-1.0000, 0, -0.0000]) { lip_1_shape = polygon([[2.9 mm, 5.1 mm], [2.5 mm, 5.5 mm], [1.1 mm, 6.9 mm], [1.1 mm, 7 mm], [2.9 mm, 7 mm]]) }
+  lip_1 = extrude(lip_1_plan, 3 mm)
+  sketch lip_2_plan on place(origin: [-4.8679 mm, 0, -61.2159 mm], z: [-0.7547, 0, -0.6561], x: [0.6561, 0, -0.7547]) { lip_2_shape = polygon([[2.9 mm, 5.1 mm], [2.5 mm, 5.5 mm], [1.1 mm, 6.9 mm], [1.1 mm, 7 mm], [2.9 mm, 7 mm]]) }
+  lip_2 = extrude(lip_2_plan, 3 mm)
+  sketch lip_3_plan on place(origin: [-12.1321 mm, 0, -67.5141 mm], z: [0.7547, 0, 0.6561], x: [-0.6561, 0, 0.7547]) { lip_3_shape = polygon([[2.9 mm, 5.1 mm], [2.5 mm, 5.5 mm], [1.1 mm, 6.9 mm], [1.1 mm, 7 mm], [2.9 mm, 7 mm]]) }
+  lip_3 = extrude(lip_3_plan, 3 mm)
+  sketch clip_hall_1_plan on place(origin: [-29.0784 mm, -4.5 mm, -77.9018 mm], z: [0.9063, 0, 0.4226], x: [-0.4226, 0, 0.9063]) {
+    clip_hall_1_shape = (circle(r: 4 mm, center: [0, 1 mm]) & rect(8 mm, 4.5 mm, center: [0, 2.25 mm])) + rect(8 mm, 1.2 mm, center: [0, 0.4 mm]) - circle(r: 2.4 mm, center: [0, 5.8 mm])
+  }
+  clip_hall_1 = extrude(clip_hall_1_plan, 9 mm)
+  sketch clip_hall_2_plan on place(origin: [-48.0111 mm, -4.5 mm, -88.3442 mm], z: [0.6691, 0, 0.7431], x: [-0.7431, 0, 0.6691]) {
+    clip_hall_2_shape = (circle(r: 4 mm, center: [0, 1 mm]) & rect(8 mm, 4.5 mm, center: [0, 2.25 mm])) + rect(8 mm, 1.2 mm, center: [0, 0.4 mm]) - circle(r: 2.4 mm, center: [0, 5.8 mm])
+  }
+  clip_hall_2 = extrude(clip_hall_2_plan, 9 mm)
+  sketch clip_hall_3_plan on place(origin: [-50 mm, -4.5 mm, -109.5 mm], z: [0, 0, 1], x: [-1, 0, 0]) {
+    clip_hall_3_shape = (circle(r: 4 mm, center: [0, 1 mm]) & rect(8 mm, 4.5 mm, center: [0, 2.25 mm])) + rect(8 mm, 1.2 mm, center: [0, 0.4 mm]) - circle(r: 2.4 mm, center: [0, 5.8 mm])
+  }
+  clip_hall_3 = extrude(clip_hall_3_plan, 9 mm)
+  sketch hall_tie_plan on xz(6.5 mm) { hall_ties = rect(4 mm, 10 mm, center: [-25 mm, -76 mm], turn: 25 deg) + rect(4 mm, 10 mm, center: [-45 mm, -85 mm], turn: 48 deg) + rect(4 mm, 10 mm, center: [-50 mm, -105 mm], turn: 90 deg) }
+  hall_tie_tunnels = cut(hall_tie_plan, depth: 2 mm)
+  // Board standoffs, M2 cuts its own thread in the plastic
+  // why: the board sits below the turret servo, any higher and the XIAO hits it
+  let board_holes = grid(center: [0 mm, -118.4 mm], count: [2, 2], step: [78 mm, 53 mm])
+  sketch standoff_plan on xz(1.5 mm) { dots = repeat(circle(d: 6 mm), at: board_holes) }
+  standoffs = extrude(standoff_plan, 6.5 mm)
+  board_screws = hole(standoffs.end.near([-39 mm, -8 mm, -144.9 mm]), at: board_holes, d: 1.7 mm, depth: 5.5 mm)
+  // Recesses for the glides, they stand 1.5 mm proud whatever their thickness
+  // why: the lower pair sits below the air slots, a 20 mm recess would cut into them any higher
+  let feet_at = mirrored([[-74 mm, 11 mm], [-22 mm, -128 mm]], across: y)
+  // Glides thicker than the floor get a pad inside, so that 1.2 mm of floor remains
+  // why: 0.8 mm of air stays below the motors and the control board
+  sketch pad_plan on xz(1.5 mm) { pads = repeat(circle(d: foot.glide_d + 3.4 mm), at: feet_at) }
+  foot_pads = extrude(pad_plan, max(floor_t, foot.glide_t - 0.3 mm))
+  sketch feet_plan on xz(foot.glide_t) { dots = repeat(circle(d: foot.glide_d + 0.4 mm), at: feet_at) }
+  feet_recess = cut(feet_plan, depth: foot.glide_t - 1.5 mm)
+  frame foot_0 = place(origin: [-74 mm, -foot.glide_t, 11 mm], z: [0, 1, 0], x: [1, 0, 0])
+  frame foot_1 = place(origin: [74 mm, -foot.glide_t, 11 mm], z: [0, 1, 0], x: [1, 0, 0])
+  frame foot_2 = place(origin: [-22 mm, -foot.glide_t, -128 mm], z: [0, 1, 0], x: [1, 0, 0])
+  frame foot_3 = place(origin: [22 mm, -foot.glide_t, -128 mm], z: [0, 1, 0], x: [1, 0, 0])
+  // USB-C in the middle, the slot for the SD card to its left
+  // why: the slot is tall enough for a finger to push the card in to eject it
+  sketch port_plan on xy(-149 mm) { ports = rect(13 mm, 8.5 mm, center: [0, -11.55 mm], corner: 2 mm) + rect(13 mm, 11 mm, center: [-14.5 mm, -10.5 mm], corner: 2 mm) }
+  ports = cut(port_plan, depth: 4 mm)
+  // Air below the two stepper drivers
+  sketch vent_plan on xz(0) { slots = repeat(slot(from: [0, -114 mm], to: [0, -99 mm], width: 3 mm), at: mirrored([[17 mm, 0], [23 mm, 0], [29 mm, 0]], across: y)) }
+  vents = cut(vent_plan)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame shaft_seat = place(origin: [0, -5.2 mm, -28 mm], z: [0, -1, 0], x: [0, 0, -1])
+  frame rear_screw_seat = place(origin: [0, -1.75 mm, -28 mm], z: [0, 1, 0], x: [1, 0, 0])
+  frame hall_seat = place(origin: [0, -14 mm, -42 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame board_seat_0 = place(origin: [-39 mm, -9.6 mm, -144.9 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame board_seat_1 = place(origin: [39 mm, -9.6 mm, -144.9 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame board_seat_2 = place(origin: [-39 mm, -9.6 mm, -91.9 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame board_seat_3 = place(origin: [39 mm, -9.6 mm, -91.9 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame print_bed = place(floor_plate.start, at: [0, 0])
+}

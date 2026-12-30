@@ -1,0 +1,10 @@
+partdown 3
+part "Magnet 6 x 3" {
+  color "#c4c7cb"
+  material "Neodymium" (density: 0.0075 g/mm3)
+  bought
+  designation "Neodymium disc magnet 6 x 3 mm, glued in"
+  sketch plan on xy { disc = circle(d: 6 mm) }
+  body = extrude(plan, 3 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

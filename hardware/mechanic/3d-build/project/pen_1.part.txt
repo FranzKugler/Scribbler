@@ -1,0 +1,12 @@
+partdown 3
+part "Felt-tip pen black" {
+  color "#26272b"
+  mass 9 g
+  bought
+  designation "Felt-tip pen black, barrel {pen_d:mm} mm"
+  // rough: typical felt-tip pen, tip 8 mm from the wall
+  param pen_d: length = 11.5 mm in 8..12 mm "Barrel diameter"
+  sketch profile on yz { half = polygon([[-8 mm, 0], [-8 mm, 1 mm], [-11 mm, 1.4 mm], [-13 mm, 2.6 mm], [-22 mm, 3.4 mm], [-26 mm, pen_d / 2 - 0.9 mm], [-36 mm, pen_d / 2 - 0.6 mm], [-38 mm, pen_d / 2], [-140 mm, pen_d / 2], [-141 mm, pen_d / 2 - 0.5 mm], [-153 mm, pen_d / 2 - 0.9 mm], [-153 mm, 0]]) }
+  body = revolve(profile, axis: x)
+  frame grip = place(origin: [0, 0, 0], z: [0, 1, 0], x: [0, 0, 1])
+}

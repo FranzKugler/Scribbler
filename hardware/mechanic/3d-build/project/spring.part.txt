@@ -1,0 +1,13 @@
+partdown 3
+part "Return spring" {
+  color "#c4c7cb"
+  material "1018 steel"
+  bought
+  // why: stock item; 0.9 N at 42.5 mm installed length, 1.7 N at full stroke
+  param free: length = 53 mm in 50..55 mm "Free length"
+  param installed: length = 42.5 mm in 41..46 mm "Installed length at rest"
+  designation "Compression spring 0.4 x 5.4 x {free:mm} mm, 0.09 N/mm (RS PRO 821-318)"
+  // rough: number of coils calculated from the spring rate, drawn as installed
+  coil = tube(along: helix(d: 5 mm, pitch: (installed - 0.6 mm) / 20, turns: 20), d: 0.4 mm)
+  frame seat = place(origin: [0, 0, -0.3 mm], z: [0, 0, 1], x: [1, 0, 0])
+}

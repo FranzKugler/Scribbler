@@ -1,0 +1,47 @@
+partdown 3
+part "Custom control board" {
+  color "#1f6b4a"
+  // rough: mass estimated
+  mass 32 g
+  bought
+  designation "Custom Scribbler board 85 x 60 mm: XIAO ESP32S3 Plus, 2 x TMC2209, USB-C, microSD"
+  // Outline, holes and components from the board's STEP file, simplified
+  param board_t: length = 1.6 mm in 1..2.6 mm "Board thickness"
+  sketch plan on xz(8 mm) { board = rect(85 mm, 60 mm, center: [0, -118.4 mm], corner: 5 mm) - repeat(circle(d: 2.2 mm), at: grid(center: [0, -118.4 mm], count: [2, 2], step: [78 mm, 53 mm])) }
+  board = extrude(plan, board_t)
+  // Pin headers, the plugs go in from the front
+  sketch header_plan on xz(8 mm + board_t) { headers = rect(8.20 mm, 14.95 mm, center: [-37.00 mm, -116.81 mm]) + rect(8.30 mm, 12.50 mm, center: [-37.00 mm, -130.80 mm]) + rect(14.95 mm, 8.20 mm, center: [-23.00 mm, -93.90 mm]) + rect(14.96 mm, 8.20 mm, center: [23.00 mm, -93.90 mm]) + rect(8.30 mm, 12.50 mm, center: [37.90 mm, -120.80 mm]) + rect(8.30 mm, 12.50 mm, center: [28.00 mm, -120.80 mm]) + rect(8.30 mm, 12.50 mm, center: [37.90 mm, -134.60 mm]) + rect(8.30 mm, 12.50 mm, center: [28.00 mm, -134.60 mm]) }
+  headers = extrude(header_plan, 8 mm)
+  sketch cap_plan on xz(8 mm + board_t) { caps = circle(d: 8 mm, center: [-37.00 mm, -102.00 mm]) + circle(d: 8 mm, center: [37.00 mm, -102.00 mm]) }
+  caps = extrude(cap_plan, 10.6 mm)
+  sketch cap_small_plan on xz(8 mm + board_t) { cap = circle(d: 6.3 mm, center: [19.45 mm, -120.10 mm]) }
+  cap_small = extrude(cap_small_plan, 7.8 mm)
+  sketch chip_plan on xz(8 mm + board_t) { chips = rect(4.90 mm, 6.00 mm, center: [-26.00 mm, -120.70 mm]) + rect(6.00 mm, 4.90 mm, center: [-16.00 mm, -120.90 mm]) + rect(7.00 mm, 6.50 mm, center: [10.50 mm, -125.40 mm]) + rect(9.70 mm, 6.40 mm, center: [17.45 mm, -133.00 mm]) + rect(4.88 mm, 5.20 mm, center: [19.00 mm, -141.10 mm]) + rect(3.56 mm, 5.30 mm, center: [-26.75 mm, -129.00 mm]) + rect(2.70 mm, 5.00 mm, center: [14.00 mm, -118.20 mm]) }
+  chips = extrude(chip_plan, 1.7 mm)
+  // TMC2209 stepper drivers, cooled through the board
+  sketch driver_plan on xz(8 mm + board_t) { drivers = rect(5.00 mm, 5.00 mm, center: [-23.00 mm, -107.90 mm]) + rect(5.00 mm, 5.00 mm, center: [23.00 mm, -107.90 mm]) }
+  drivers = extrude(driver_plan, 0.9 mm)
+  // XIAO at the top centre, its own USB socket stays inside
+  sketch xiao_plan on xz(8 mm + board_t) { xiao = rect(17.78 mm, 21.01 mm, center: [-0.03 mm, -99.50 mm]) }
+  xiao = extrude(xiao_plan, 1.5 mm)
+  sketch shield_plan on xz(9.5 mm + board_t) { shield = rect(12.60 mm, 10.40 mm, center: [0.00 mm, -100.90 mm]) }
+  shield = extrude(shield_plan, 2 mm)
+  sketch xiao_usb_plan on xz(9.5 mm + board_t) { xiao_usb = rect(8.95 mm, 7.13 mm, center: [-0.02 mm, -90.94 mm]) }
+  xiao_usb = extrude(xiao_usb_plan, 3.2 mm)
+  // USB-C at the bottom centre, the microSD holder to its left
+  sketch usb_plan on xz(8 mm + board_t) { usb = rect(8.94 mm, 7.35 mm, center: [-0.03 mm, -145.38 mm]) }
+  usb = extrude(usb_plan, 3.3 mm)
+  sketch sd_plan on xz(8 mm + board_t) { sd = rect(13.86 mm, 16.16 mm, center: [-14.00 mm, -139.65 mm]) }
+  sd_socket = extrude(sd_plan, 1.7 mm)
+  color headers "#e6e2d8"
+  color caps "#c4c7cb"
+  color cap_small "#c4c7cb"
+  color chips "#2a2c2f"
+  color drivers "#22314f"
+  color xiao "#2a2c2f"
+  color shield "#c4c7cb"
+  color xiao_usb "#c4c7cb"
+  color usb "#c4c7cb"
+  color sd_socket "#c4c7cb"
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,13 @@
+partdown 3
+part "Horn screw 1.7 x 6" {
+  color "#8d9196"
+  material "1018 steel"
+  bought
+  designation "Self-tapping screw for plastic, 1.7 x 6 mm, pan head"
+  sketch plan on xy { shank = circle(d: 1.7 mm) }
+  shank = extrude(plan, 6 mm, down: true)
+  sketch head_plan on xy { head = circle(d: 3.2 mm) }
+  head = extrude(head_plan, 1.2 mm)
+  dome = fillet(edges(head.end, head.sides), 0.4 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,16 @@
+{
+ "views": [
+  {
+   "name": "Axle section",
+   "look": "right",
+   "section": {
+    "axis": "x",
+    "at": 0.5
+   }
+  },
+  {
+   "name": "Exploded",
+   "explode": 0.6
+  }
+ ]
+}

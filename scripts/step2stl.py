@@ -7,7 +7,7 @@ Vendors ship STEP; OpenSCAD reads STL and nothing else. This runs inside
 FreeCAD, which is the only thing on this machine that speaks both.
 
     "C:\\Program Files\\FreeCAD 1.0\\bin\\freecadcmd.exe" scripts/step2stl.py -- \\
-        hardware/stl/servo_fs90r.STEP hardware/stl/servo_fs90r.stl [deflection]
+        servo_mg90s.STEP servo_mg90s.stl [deflection]
 
 Deflection is the chord tolerance in millimetres, 0.2 by default. These meshes
 are collision bodies, not parts - coarse is fine and keeps the file small. A

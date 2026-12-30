@@ -1,0 +1,36 @@
+partdown 3
+part "OLED 1.5 inch SH1107" {
+  color "#2a2c2f"
+  // rough: mass estimated
+  mass 9 g
+  bought
+  designation "OLED module 1.5 inch, 128 x 128, SH1107, I2C, 4-pin, about 34 x 46 mm"
+  // Board size from a seller, the position of the image differs between makers
+  param module_l: length = 45.5 mm in 43..48 mm "Board length"
+  param module_w: length = 34.3 mm in 33..36 mm "Board width"
+  // rough: assumed, measure your own module
+  param view_off: length = 2.5 mm in 0..6 mm "Image centre offset from the board centre"
+  // The origin is the image centre on the glass, the glass faces up
+  sketch glass_plan on xy(-1.4 mm) { glass = rect(37.3 mm, 33.9 mm, center: [-1.5 mm, 0]) }
+  glass = extrude(glass_plan, 1.4 mm)
+  sketch board_plan on xy(-3 mm) { board = rect(module_l, module_w, center: [-view_off, 0], corner: 1.5 mm) }
+  board = extrude(board_plan, 1.6 mm)
+  // JST socket at the left edge
+  sketch plug_plan on xy(-3 mm) { plug = rect(6 mm, 12.4 mm, center: [-view_off - module_l / 2 + 3.2 mm, 0]) }
+  plug = extrude(plug_plan, 6 mm, down: true)
+  // Lit image area with a sample screen
+  sketch image_plan on xy(-0.1 mm) { image = rect(26.86 mm, 26.86 mm) }
+  image = extrude(image_plan, 0.15 mm)
+  sketch text_plan on xy {
+    line_1 = text("Pen 1", height: 4.4 mm, at: [0, 5 mm], align: center)
+    line_2 = text("42 %", height: 5.6 mm, at: [0, -4.5 mm], align: center)
+    bar = rect(22 mm, 2.4 mm, center: [0, -9.5 mm]) - rect(12 mm, 1.2 mm, center: [4.4 mm, -9.5 mm])
+  }
+  lit = extrude(text_plan, 0.1 mm)
+  color glass "#15171a"
+  color board "#1c3f6e"
+  color plug "#e6e2d8"
+  color image "#0c0d0f"
+  color lit "#eaf6ff"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

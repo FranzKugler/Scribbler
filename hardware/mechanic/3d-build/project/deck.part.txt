@@ -1,0 +1,176 @@
+partdown 3
+part "Deck" {
+  material "ABS"
+  color "#e6e2d8"
+  made by print(walls: 4, infill: 30)
+  or made by print(walls: 4, infill: 30), material "PETG"
+  param motor_x: length = 64 mm in 62..66 mm "Distance from motor axis to centre"
+  param eye_d: length = 6.5 mm in 5..8 mm "Eye for the safety cord"
+  param window_d: length = 82 mm in 80..84 mm "Opening for the drum"
+  let outer = formula(is: polygon([[-89 mm, 25 mm], [-32 mm, 25 mm], [-24 mm, 44 mm], [24 mm, 44 mm], [32 mm, 25 mm], [89 mm, 25 mm], [89 mm, -30 mm], [50 mm, -152 mm], [-50 mm, -152 mm], [-89 mm, -30 mm]], corner: 7 mm))
+  let posts = [[-34 mm, 18 mm], [34 mm, 18 mm], [-80 mm, -31 mm], [80 mm, -31 mm], [-62 mm, -78 mm], [62 mm, -78 mm], [-49.2 mm, -133 mm], [49.2 mm, -133 mm]]
+
+  // Carries motors, idler rollers, Geneva servo and lift tower
+  // why: the safety eye is part of the plate, so the pull runs along the print lines into the part with the most mass
+  sketch deck_plan on xz(28 mm) {
+    lug = slot(from: [0, 34 mm], to: [0, 53 mm], width: 42 mm, end_width: 20 mm)
+    // why: these shoulders close the cover at the rear, and as part of the deck they print flat on the bed without supports
+    shoulders = offset(polygon([[-52 mm, 16 mm], [-37 mm, 47 mm], [37 mm, 47 mm], [52 mm, 16 mm], [52 mm, -114 mm], [-52 mm, -114 mm]], corner: 6 mm), 2 mm) & rect(140 mm, 100 mm, center: [0, 60 mm])
+    plate_raw = outer() + lug + shoulders
+    outline = offset(offset(plate_raw, 3 mm), -3 mm)
+  }
+  deck = extrude(deck_plan, 4 mm)
+  // why: 45 degrees prints cleanly on the bed, a rounding would sag
+  front_edge = chamfer(edges(deck.end, deck.sides), 1.2 mm)
+  // Eye for the safety cord, the lift tower sits in front and doubles it
+  sketch eye_plan on xz(28 mm) { eye = circle(d: eye_d, center: [0, 53 mm]) }
+  eye_hole = cut(eye_plan)
+  eye_back = chamfer(edges(deck.back, eye_hole.walls), 0.8 mm)
+  // The drum passes through the deck
+  sketch window_plan on xz(28 mm) { opening = circle(d: window_d, center: [0, -28 mm]) }
+  window = cut(window_plan)
+  // Holes above the screw posts
+  // why: countersunk heads centre the deck and sit flush in the visible side
+  deck_screws = hole(deck.front, at: posts, d: 3.4 mm, countersink_d: 6.4 mm)
+  // Motor pilot recesses
+  let motors = [[-motor_x, 0 mm], [motor_x, 0 mm]]
+  sketch pilot_plan on xz(30.2 mm) { pilots = repeat(circle(d: 22.4 mm), at: motors) }
+  pilots = cut(pilot_plan, depth: 2.2 mm)
+  sketch shaft_plan on xz(28 mm) { shafts = repeat(circle(d: 14.2 mm), at: motors) }
+  shaft_holes = cut(shaft_plan)
+  motor_left = hole(deck.front, at: grid(center: [-motor_x, 0], count: [2, 2], step: [31 mm, 31 mm]), d: 3.4 mm, countersink_d: 6.4 mm)
+  motor_right = hole(deck.front, at: grid(center: [motor_x, 0], count: [2, 2], step: [31 mm, 31 mm]), d: 3.4 mm, countersink_d: 6.4 mm)
+  // Idler rollers press the belt onto the pulley
+  let idlers = [[-motor_x + 3.7 mm, -10.3 mm], [motor_x - 3.7 mm, -10.3 mm]]
+  // why: screwed from behind, so the front face stays flat and prints face down
+  sketch idler_pocket on xz(30.2 mm) { pockets = repeat(circle(d: 6.6 mm), at: idlers) }
+  idler_access = cut(idler_pocket, depth: 2.2 mm)
+  sketch idler_bore on xz(28 mm) { bores = repeat(circle(d: 3.4 mm), at: idlers) }
+  idler_holes = cut(idler_bore)
+  // 90 degree countersinks, the heads sit flush with the motor pilot recess
+  // why: the motor sits right behind and keeps the screws from falling out
+  sketch sink_l on yz(-motor_x + 3.7 mm) { sink = polygon([[-30.2 mm, -10.3 mm], [-30.2 mm, -7.1 mm], [-31.7 mm, -8.6 mm], [-31.7 mm, -10.3 mm]]) }
+  idler_sink_l = cut(sink_l, axis: x, at: -10.3 mm)
+  sketch sink_r on yz(motor_x - 3.7 mm) { sink = polygon([[-30.2 mm, -10.3 mm], [-30.2 mm, -7.1 mm], [-31.7 mm, -8.6 mm], [-31.7 mm, -10.3 mm]]) }
+  idler_sink_r = cut(sink_r, axis: x, at: -10.3 mm)
+  // Cutout for the continuous-rotation servo, its flange rests on the rear face
+  sketch servo_plan on xz(28 mm) { case = rect(23.4 mm, 12.8 mm, center: [5.4 mm, -80 mm]) }
+  servo_opening = cut(servo_plan)
+  // why: M2 countersunk heads flush with the front, the Geneva driver turns right above
+  servo_screws = hole(deck.front, at: [[-8.5 mm, -80 mm], [19.3 mm, -80 mm]], d: 2.4 mm, countersink_d: 4.3 mm)
+  // The lift tower is screwed on from behind, seen from there x is mirrored
+  let tower = [[16 mm, 23 mm], [-18 mm, 23 mm], [16 mm, 36.5 mm], [-18 mm, 36.5 mm]]
+  tower_holes = hole(deck.back, at: tower, d: 3.4 mm, countersink_d: 6.4 mm)
+  // Shaft for the lift servo cable, a 3-pin plug (7.7 x 2.6 mm) fits through
+  // why: the user wants the cable to pass right of the tower
+  sketch duct_plan on xz(28 mm) { duct = rect(4 mm, 9 mm, center: [25.2 mm, 25.8 mm], corner: 0.8 mm) }
+  lift_duct = cut(duct_plan)
+  duct_soft = chamfer(edges(deck.back, lift_duct.walls), 0.6 mm)
+  // Ventilation above the stepper drivers
+  sketch vent_plan on xz(28 mm) { slots = repeat(slot(from: [0, -128 mm], to: [0, -108 mm], width: 3 mm), at: mirrored([[12 mm, 0], [18 mm, 0], [24 mm, 0], [30 mm, 0]], across: y)) }
+  vents = cut(vent_plan)
+  // Passage for the four-pin display cable with JST plug
+  sketch display_plan on xz(28 mm) { plug = rect(14 mm, 8 mm, center: [-41 mm, -86 mm], corner: 2 mm) }
+  display_slot = cut(display_plan)
+  display_soft = chamfer(edges(deck.back, display_slot.walls), 0.6 mm)
+  // Magnets and locating holes for the cover
+  let cover_magnets = [[-44.5 mm, 7 mm], [44.5 mm, 7 mm], [-44.5 mm, -107 mm], [44.5 mm, -107 mm]]
+  cover_pockets = hole(deck.front, at: cover_magnets, d: 6.1 mm, depth: 3.1 mm)
+  cover_pins = hole(deck.front, at: [[-44.5 mm, -3 mm], [44.5 mm, -3 mm], [-44.5 mm, -97 mm], [44.5 mm, -97 mm]], d: 4.5 mm, depth: 3 mm)
+  // Cable clips on the rear face: half cylinders with a groove for the cable and a tunnel for a tie up to 3.6 mm wide
+  // why: the user wires the deck completely on the bench, plugs in at the board and only then closes the housing. No clip right below the lift servo shaft, there it would halve the strength at the safety eye
+  sketch clip_motor_l_1_plan on place(origin: [-53.4609 mm, -28 mm, -48.2286 mm], z: [-0.342, 0, 0.9397], x: [0.9397, 0, 0.342]) {
+    clip_motor_l_1_shape = (circle(r: 5 mm, center: [0, 1 mm]) & rect(10 mm, 5.5 mm, center: [0, 2.75 mm])) + rect(10 mm, 1.2 mm, center: [0, 0.4 mm]) - circle(r: 3 mm, center: [0, 6.4 mm])
+  }
+  clip_motor_l_1 = extrude(clip_motor_l_1_plan, 9 mm)
+  sketch clip_motor_l_2_plan on place(origin: [-46.6154 mm, -28 mm, -67.8162 mm], z: [-0.5299, 0, 0.848], x: [0.848, 0, 0.5299]) {
+    clip_motor_l_2_shape = (circle(r: 5 mm, center: [0, 1 mm]) & rect(10 mm, 5.5 mm, center: [0, 2.75 mm])) + rect(10 mm, 1.2 mm, center: [0, 0.4 mm]) - circle(r: 3 mm, center: [0, 6.4 mm])
+  }
+  clip_motor_l_2 = extrude(clip_motor_l_2_plan, 9 mm)
+  sketch clip_motor_l_3_plan on place(origin: [-25.818 mm, -28 mm, -80.182 mm], z: [-0.7071, 0, 0.7071], x: [0.7071, 0, 0.7071]) {
+    clip_motor_l_3_shape = (circle(r: 5 mm, center: [0, 1 mm]) & rect(10 mm, 5.5 mm, center: [0, 2.75 mm])) + rect(10 mm, 1.2 mm, center: [0, 0.4 mm]) - circle(r: 3 mm, center: [0, 6.4 mm])
+  }
+  clip_motor_l_3 = extrude(clip_motor_l_3_plan, 9 mm)
+  sketch clip_motor_r_1_plan on place(origin: [53.4609 mm, -28 mm, -48.2286 mm], z: [0.342, 0, 0.9397], x: [0.9397, 0, -0.342]) {
+    clip_motor_r_1_shape = (circle(r: 5 mm, center: [0, 1 mm]) & rect(10 mm, 5.5 mm, center: [0, 2.75 mm])) + rect(10 mm, 1.2 mm, center: [0, 0.4 mm]) - circle(r: 3 mm, center: [0, 6.4 mm])
+  }
+  clip_motor_r_1 = extrude(clip_motor_r_1_plan, 9 mm)
+  sketch clip_motor_r_2_plan on place(origin: [46.6154 mm, -28 mm, -67.8162 mm], z: [0.5299, 0, 0.848], x: [0.848, 0, -0.5299]) {
+    clip_motor_r_2_shape = (circle(r: 5 mm, center: [0, 1 mm]) & rect(10 mm, 5.5 mm, center: [0, 2.75 mm])) + rect(10 mm, 1.2 mm, center: [0, 0.4 mm]) - circle(r: 3 mm, center: [0, 6.4 mm])
+  }
+  clip_motor_r_2 = extrude(clip_motor_r_2_plan, 9 mm)
+  sketch clip_motor_r_3_plan on place(origin: [25.818 mm, -28 mm, -80.182 mm], z: [0.7071, 0, 0.7071], x: [0.7071, 0, -0.7071]) {
+    clip_motor_r_3_shape = (circle(r: 5 mm, center: [0, 1 mm]) & rect(10 mm, 5.5 mm, center: [0, 2.75 mm])) + rect(10 mm, 1.2 mm, center: [0, 0.4 mm]) - circle(r: 3 mm, center: [0, 6.4 mm])
+  }
+  clip_motor_r_3 = extrude(clip_motor_r_3_plan, 9 mm)
+  sketch clip_lift_1_plan on place(origin: [33.1075 mm, -28 mm, 5.4472 mm], z: [0.6428, 0, -0.766], x: [-0.766, 0, -0.6428]) {
+    clip_lift_1_shape = (circle(r: 4 mm, center: [0, 1 mm]) & rect(8 mm, 4.5 mm, center: [0, 2.25 mm])) + rect(8 mm, 1.2 mm, center: [0, 0.4 mm]) - circle(r: 2.4 mm, center: [0, 5.8 mm])
+  }
+  clip_lift_1 = extrude(clip_lift_1_plan, 9 mm)
+  sketch clip_lift_2_plan on place(origin: [46.6078 mm, -28 mm, -87.4829 mm], z: [0.0872, 0, 0.9962], x: [0.9962, 0, -0.0872]) {
+    clip_lift_2_shape = (circle(r: 4 mm, center: [0, 1 mm]) & rect(8 mm, 4.5 mm, center: [0, 2.25 mm])) + rect(8 mm, 1.2 mm, center: [0, 0.4 mm]) - circle(r: 2.4 mm, center: [0, 5.8 mm])
+  }
+  clip_lift_2 = extrude(clip_lift_2_plan, 9 mm)
+  sketch clip_lift_3_plan on place(origin: [48 mm, -28 mm, -105.5 mm], z: [0, 0, 1], x: [1, 0, 0]) {
+    clip_lift_3_shape = (circle(r: 4 mm, center: [0, 1 mm]) & rect(8 mm, 4.5 mm, center: [0, 2.25 mm])) + rect(8 mm, 1.2 mm, center: [0, 0.4 mm]) - circle(r: 2.4 mm, center: [0, 5.8 mm])
+  }
+  clip_lift_3 = extrude(clip_lift_3_plan, 9 mm)
+  sketch clip_turret_1_plan on place(origin: [-2.5 mm, -28 mm, -101.5 mm], z: [1, 0, 0], x: [0, 0, -1]) {
+    clip_turret_1_shape = (circle(r: 4 mm, center: [0, 1 mm]) & rect(8 mm, 4.5 mm, center: [0, 2.25 mm])) + rect(8 mm, 1.2 mm, center: [0, 0.4 mm]) - circle(r: 2.4 mm, center: [0, 5.8 mm])
+  }
+  clip_turret_1 = extrude(clip_turret_1_plan, 9 mm)
+  sketch clip_turret_2_plan on place(origin: [18.5 mm, -28 mm, -101.5 mm], z: [1, 0, 0], x: [0, 0, -1]) {
+    clip_turret_2_shape = (circle(r: 4 mm, center: [0, 1 mm]) & rect(8 mm, 4.5 mm, center: [0, 2.25 mm])) + rect(8 mm, 1.2 mm, center: [0, 0.4 mm]) - circle(r: 2.4 mm, center: [0, 5.8 mm])
+  }
+  clip_turret_2 = extrude(clip_turret_2_plan, 9 mm)
+  sketch clip_display_1_plan on place(origin: [-48 mm, -28 mm, -104.5 mm], z: [0, 0, 1], x: [1, 0, 0]) {
+    clip_display_1_shape = (circle(r: 4 mm, center: [0, 1 mm]) & rect(8 mm, 4.5 mm, center: [0, 2.25 mm])) + rect(8 mm, 1.2 mm, center: [0, 0.4 mm]) - circle(r: 2.4 mm, center: [0, 5.8 mm])
+  }
+  clip_display_1 = extrude(clip_display_1_plan, 9 mm)
+  sketch tie_plan on xz(28 mm) { ties = rect(4 mm, 12 mm, center: [-55 mm, -44 mm], turn: 110 deg) + rect(4 mm, 12 mm, center: [-49 mm, -64 mm], turn: 122 deg) + rect(4 mm, 12 mm, center: [-29 mm, -77 mm], turn: 135 deg) + rect(4 mm, 12 mm, center: [55 mm, -44 mm], turn: 70 deg) + rect(4 mm, 12 mm, center: [49 mm, -64 mm], turn: 58 deg) + rect(4 mm, 12 mm, center: [29 mm, -77 mm], turn: 45 deg) + rect(4 mm, 10 mm, center: [36 mm, 2 mm], turn: -50 deg) + rect(4 mm, 10 mm, center: [47 mm, -83 mm], turn: 85 deg) + rect(4 mm, 10 mm, center: [48 mm, -101 mm], turn: 90 deg) + rect(4 mm, 10 mm, center: [2 mm, -101.5 mm], turn: 0 deg) + rect(4 mm, 10 mm, center: [23 mm, -101.5 mm], turn: 0 deg) + rect(4 mm, 10 mm, center: [-48 mm, -100 mm], turn: 90 deg) }
+  tie_tunnels = cut(tie_plan, depth: 2 mm)
+  // Lip that reaches over the step of the tray and hides the joint, 0.2 mm clearance
+  sketch lip_plan on xz(26.2 mm) {
+    l_shoulders = offset(polygon([[-52 mm, 16 mm], [-37 mm, 47 mm], [37 mm, 47 mm], [52 mm, 16 mm], [52 mm, -114 mm], [-52 mm, -114 mm]], corner: 6 mm), 2 mm) & rect(140 mm, 100 mm, center: [0, 60 mm])
+    l_sum = outer() + l_shoulders
+    l_body = offset(offset(l_sum, 3 mm), -3 mm)
+    l_dip = polygon([[-21 mm, 50 mm], [-15 mm, 44 mm], [15 mm, 44 mm], [21 mm, 50 mm]])
+    l_cut = l_body - l_dip
+    l_soft = offset(offset(l_cut, -2 mm), 2 mm)
+    l_outline = offset(offset(l_soft, 3 mm), -3 mm)
+    lip_shape = l_outline - offset(l_outline, -1.2 mm)
+  }
+  lap_lip = extrude(lip_plan, 1.8 mm)
+  // Guard keeps the lift servo cable off the drum
+  // why: only 3.3 mm are left here between the opening and the corner of the right motor
+  sketch guard_plan on xz(17 mm) { guard_shape = (circle(d: window_d + 2.4 mm, center: [0, -28 mm]) - circle(d: window_d, center: [0, -28 mm])) & polygon([[0, -28 mm], [59.416 mm, -36.350 mm], [59.854 mm, -32.185 mm], [60.000 mm, -28.000 mm], [59.854 mm, -23.815 mm], [59.416 mm, -19.650 mm], [58.689 mm, -15.525 mm], [57.676 mm, -11.462 mm], [56.382 mm, -7.479 mm], [54.813 mm, -3.596 mm], [52.977 mm, 0.168 mm], [50.883 mm, 3.795 mm]]) }
+  guard = extrude(guard_plan, 11 mm)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame motor_seat_l = place(origin: [-motor_x, -28 mm, 0], z: [0, -1, 0], x: [1, 0, 0])
+  frame motor_seat_r = place(origin: [motor_x, -28 mm, 0], z: [0, -1, 0], x: [1, 0, 0])
+  frame drive_seat = place(origin: [0, 0, -80 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame deck_heads = axis(deck_screws, at: deck.front)
+  frame motor_heads_l = axis(motor_left, at: deck.front)
+  frame motor_heads_r = axis(motor_right, at: deck.front)
+  frame idler_l = place(origin: [-motor_x + 3.7 mm, -32 mm, -10.3 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame idler_r = place(origin: [motor_x - 3.7 mm, -32 mm, -10.3 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame tower_head_0 = place(origin: [-16 mm, -28 mm, 23 mm], z: [0, 1, 0], x: [1, 0, 0])
+  frame tower_head_1 = place(origin: [18 mm, -28 mm, 23 mm], z: [0, 1, 0], x: [1, 0, 0])
+  frame tower_head_2 = place(origin: [-16 mm, -28 mm, 36.5 mm], z: [0, 1, 0], x: [1, 0, 0])
+  frame tower_head_3 = place(origin: [18 mm, -28 mm, 36.5 mm], z: [0, 1, 0], x: [1, 0, 0])
+  // The belt drops down here on the outside of the idler roller
+  frame stop_l = place(origin: [-motor_x - 1.3 mm, -36 mm, -50 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame stop_r = place(origin: [motor_x + 1.3 mm, -36 mm, -50 mm], z: [0, -1, 0], x: [-1, 0, 0])
+  frame tail_l = place(origin: [-motor_x - 1.3 mm, -36 mm, -44.3 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame tail_r = place(origin: [motor_x + 1.3 mm, -36 mm, -44.3 mm], z: [0, -1, 0], x: [-1, 0, 0])
+  frame servo_nut_0 = place(origin: [-8.5 mm, -25.5 mm, -80 mm], z: [0, 1, 0], x: [0, 0, 1])
+  frame servo_nut_1 = place(origin: [19.3 mm, -25.5 mm, -80 mm], z: [0, 1, 0], x: [0, 0, 1])
+  frame servo_heads = axis(servo_screws, at: deck.front)
+  frame cover_magnet_0 = place(origin: [-44.5 mm, -29 mm, 7 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame cover_magnet_1 = place(origin: [44.5 mm, -29 mm, 7 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame cover_magnet_2 = place(origin: [-44.5 mm, -29 mm, -107 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame cover_magnet_3 = place(origin: [44.5 mm, -29 mm, -107 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame idler_head_l = place(origin: [-motor_x + 3.7 mm, -30.2 mm, -10.3 mm], z: [0, 1, 0], x: [1, 0, 0])
+  frame idler_head_r = place(origin: [motor_x - 3.7 mm, -30.2 mm, -10.3 mm], z: [0, 1, 0], x: [1, 0, 0])
+  frame print_bed = place(deck.front, at: [0, 0])
+}

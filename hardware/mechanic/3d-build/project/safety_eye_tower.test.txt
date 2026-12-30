@@ -1,0 +1,43 @@
+{
+ "title": "Safety eye tower",
+ "format": "4.156",
+ "target": 2,
+ "body": "tower",
+ "inputs": [
+  "tower.eye_d * 1"
+ ],
+ "partMaterial": "ABS",
+ "madeFor": {
+  "loads": "source=d1y83bf2166136261;axis=z;parts=2blx4,1,0 2exv5,2,0 2u1sw,1,0 3ac2k,1,0 3iv3f,1,1 49k5b,6,0 4h9r5,2,1 4raky,1,0 57yau,4,2 5rywu,14,0 7f6ol,1,0 7w6pl,2,0 a0ruf,1,1 ac20g,1,0 aqm3m,2,0 cie9w,4,0 czyni,12,0 d2b8b,1,0 dp943,1,0 dx7hp,1,0 er91w,1,0 f0rti,1,0 fmxh4,2,0 g8zm5,4,2 g9i7r,1,0 gzcab,6,0 h2o4h,1,1 h5nlc,2,0 i2ujw,1,0 jm9nq,4,0 kp6z4,6,0 lppa0,2,0 mai5l,1,0 mfo5i,6,0 modrc,22,4 nd8a2,1,1 nhply,2,0 nkvge,1,0 okr81,2,0 pxbmj,6,0 qusya,1,0 rf79r,1,0 rvfg0,1,0 smjqv,1,0 svfnu,1,0 t58sj,1,0 t8zu4,2,0 tp2r7,1,1 tpyow,4,2 ttr48,1,0 usdvw,1,0 vj2jf,1,0 we3ox,1,0 wi3sj,6,0 wiyr7,2,0 x9e7b,2,0 xl76m,1,0;3iv3f:contact=-21,28.8,-21,28.8 -89,-32,-89,-32 17,62.5,17,47;4h9r5:contact=-21,28.8,1.4,28.8 -89,-32,-86.3,-53.9 17,62.5,25.9,38.1;57yau:contact=-21,28.8,-3.6,-3.6,3.6,3.6 -89,-32,-79.1,-71,-75.4,-67.2 17,62.5,21.2,28.9,24.9,32.6;a0ruf:contact=-21,28.8,-0.2,3.4 -89,-32,-82.1,-66.2 17,62.5,19.4,37.3;g8zm5:contact=-21,28.8,16,16,18.8,18.8 -89,-32,-86,-58.2,-82,-54.2 17,62.5,29.7,29.7,34.3,34.3;h2o4h:contact=-21,28.8,24.3,28.8 -89,-32,-86.9,-32 17,62.5,17,32.9;modrc:contact=-21,28.8,-18.8,-18.8,15.2,15.2,-13.2,-13.2,20.8,20.8 -89,-32,-36,-36,-36,-36,-32,-32,-32,-32 17,62.5,20.2,20.2,33.7,33.7,25.8,25.8,39.3,39.3;nd8a2:contact=-21,28.8,-15.4,7 -89,-32,-89,-62 17,62.5,17,40.2;tp2r7:contact=-21,28.8,-21,28.8 -89,-32,-32,-32 17,62.5,17,62.5;tpyow:contact=-21,28.8,9.5,9.5,19.5,19.5 -89,-32,-85.9,-58.1,-82.1,-54.3 17,62.5,30.1,30.1,33.9,33.9;modrc:material=1018 steel;3iv3f:material=ABS;tower.eye_d * 1 @ tower.eye_d:mm1:6.5=6.5;#=1ra9fwt",
+  "touches": "0=1;0:modrc=0.93;0:3iv3f=1;1=0",
+  "strength": "formed=",
+  "answer": "source=d1y83bf2166136261;axis=z;solid=2905715142;strength=244982254;up=[0,0,1];asked=1288263745;seconds=26"
+ },
+ "partBox": [
+  [-21,-89,17],
+  [28.8,-32,62.5]
+ ],
+ "partUp": [0,0,1],
+ "down": [0,0,-1],
+ "duration": 0,
+ "clamps": [
+  {
+   "name": "Screws",
+   "faces": [
+    "foot_inserts hole [0,-1,0] from [-18,-37.4,21] to [-14,-32,25] 0t7z-lbb2-314-3tkd-y7le-@w5og",
+    "foot_inserts hole [0,-1,0] from [-18,-37.4,34.5] to [-14,-32,38.5] 0t7z-c520-314-1wp5-nmwe-@evha",
+    "foot_inserts hole [0,-1,0] from [16,-37.4,21] to [20,-32,25] 0t7z-em1k-314-nmwe-1wp5-@sw2f",
+    "foot_inserts hole [0,-1,0] from [16,-37.4,34.5] to [20,-32,38.5] 0t7z-nsam-314-y7le-3tkd-@gk0l"
+   ]
+  }
+ ],
+ "forces": [
+  {
+   "name": "Catch jerk",
+   "faces": [
+    "eye_hole hole [0,1,0] from [-3.25,-36.5,49.75] to [3.25,-32,56.25] 0t7z-lpm3-217-@osnl"
+   ],
+   "force": [0,"-64 N","320 N"]
+  }
+ ]
+}

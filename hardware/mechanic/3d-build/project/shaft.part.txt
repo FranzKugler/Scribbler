@@ -1,0 +1,23 @@
+partdown 3
+part "Axle 6 mm" {
+  color "#a9adb2"
+  material "1018 steel"
+  made by saw then grind
+  or bought
+  // why: the user has solid shafts, 140 mm long, with M4 at one end only
+  designation "Solid shaft {d:mm} x 140 mm with M{thread} internal thread at one end, in stock, cut to {len:mm} mm"
+  param d: length = 6 mm in 5..8 mm "Axle diameter"
+  param len: length = 57.5 mm in 57..58 mm "Length after cutting"
+  // why: M4 confirmed by the user
+  param thread: count = 4 in 3..4 "Thread at the rear end, towards the wall"
+  sketch plan on xy { disc = circle(d: d) }
+  rod = extrude(plan, len)
+  // rough: thread depth assumed, the screw needs 9 mm
+  thread_hole = hole(rod.start, at: [0, 0], d: thread * 0.825 mm, depth: 12 mm)
+  // Short flat for the set screw of the collar, the end in front of it stays round
+  // why: the round rest retains the collar even if the screw loosens a little
+  sketch flat_plan on xy(55 mm) { flat = rect(8 mm, 4 mm, center: [0, d / 2 + 1.6 mm]) }
+  flat = cut(flat_plan, depth: 5.5 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame front_end = place(origin: [0, 0, len], z: [0, 0, 1], x: [1, 0, 0])
+}

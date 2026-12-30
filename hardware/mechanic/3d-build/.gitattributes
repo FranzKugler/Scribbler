@@ -1,0 +1,2 @@
+# Byte for byte what the artifact holds, so that a plain diff shows a real change.
+project/* text eol=lf

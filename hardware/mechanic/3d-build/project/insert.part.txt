@@ -1,0 +1,28 @@
+partdown 3
+part "Pen insert TPU" {
+  material "TPU 95A" (density: 0.00121 g/mm3, modulus: 60 MPa, yield: 8 MPa)
+  color "#e4572e"
+  made by print(walls: 4, infill: 100)
+  param pen_d: length = 11.5 mm in 8..12 mm "Pen diameter, the thickest pen it is meant for"
+  param play: length = 0.1 mm in 0..0.5 mm "Clearance around the pen, except at the grip pads"
+  param grip: length = 0.3 mm in 0..0.6 mm "How far the grip pads reach into the pen, per side"
+  param press: length = 1.2 mm in 0.5..1.5 mm "Distance the nut compresses it"
+  let r_in = (pen_d + play) / 2
+  let r_pad = pen_d / 2 - grip
+  // Outside behind the pads, leaves a wall of 1.45 mm
+  let r_out = min(6.7 mm, r_in + 1.45 mm)
+  // Long guide so that the pen does not wobble; cone at the front, chamfer at the rear
+  // Grip pads from 60.5 to 63.5 mm hold the pen lightly while the nut is loose
+  // why: the wall is relieved outside behind the pads, so it bends like a leaf spring instead of being squeezed
+  sketch profile on yz {
+    half = polygon([[-38.8 mm, r_in], [-38.8 mm, 6.9 mm], [-39.2 mm, 7.2 mm], [-54.5 mm, 7.2 mm], [-55.5 mm, r_out], [-68 mm, r_out], [-69 mm, 7.2 mm], [-74 mm - press, 7.2 mm + (5 mm + press) * 0.294], [-74 mm - press, r_in + 0.5 mm], [-73 mm - press, r_in], [-66 mm, r_in], [-63.5 mm, r_pad], [-60.5 mm, r_pad], [-58 mm, r_in]])
+  }
+  body = revolve(profile, axis: x)
+  // Slits alternate from front and rear so that it can close
+  sketch slits_front on xz(80 mm) { slit = rect(1.2 mm, 24 mm) + rect(24 mm, 1.2 mm) }
+  front_slits = cut(slits_front, depth: 32 mm)
+  sketch slits_back on xz(54 mm) { slit = turn(rect(1.2 mm, 24 mm) + rect(24 mm, 1.2 mm), 45 deg) }
+  back_slits = cut(slits_back, depth: 18 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, -38.8 mm, 0], z: [0, 1, 0], x: [1, 0, 0])
+}

@@ -1,0 +1,11 @@
+partdown 3
+part "Free GT2 belt end" {
+  color "#2b2d31"
+  mass 1 g
+  bought
+  designation "GT2, 6 mm wide, open"
+  // rough: straight piece without teeth, the real end is longer
+  sketch strip_plan on xz(-3 mm) { strip = rect(0.7 mm, 68 mm, center: [-0.35 mm, 0]) }
+  strip = extrude(strip_plan, 6 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
+}

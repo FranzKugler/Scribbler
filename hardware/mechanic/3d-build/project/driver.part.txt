@@ -1,0 +1,70 @@
+partdown 3
+part "Geneva driver" {
+  material "ABS"
+  color "#e6e2d8"
+  made by print(walls: 4, infill: 60)
+  or made by machine, material "6061-T6"
+  param centre: length = 52 mm in 52..54 mm "Centre distance to the drum"
+  param lock_r: length = 13.05 mm in 13..13.5 mm "Radius of the locking disc"
+  param rim_gap: length = 1.6 mm in 0.9..2 mm "Clearance between wheel rim and locking disc"
+  param lock_taper: length = 0.3 mm in 0..0.6 mm "Taper of the locking disc towards the horns"
+  param horn_face: length = 12.9 mm in 10.5..16 mm "Servo flange to outer face of the horn arms, measure it"
+  param horn_hole_r: length = 7.5 mm in 6..8 mm "Shaft centre to the screw hole in the horn arm"
+  param horn_hub_d: length = 8 mm in 6..9 mm "Diameter of the hub of the horn"
+  param horn_hub_l: length = 10 mm in 6..14 mm "Length of the raised part along the long arms"
+  param horn_bore: length = 5.4 mm in 4..6 mm "Bore for the centre screw, its 3.2 mm head sits on the horn"
+  param horn_hub_h: length = 1 mm in 0..2 mm "Height of the hub above the outer face of the arms"
+  param horn_arm_w: length = 3.8 mm in 3..6 mm "Width of the short arms of the horn"
+  param horn_long_w: length = 6.3 mm in 4..8 mm "Width of the long arms 4 mm from the centre"
+  param horn_long_w3: length = 5.3 mm in 3..8 mm "Width of the long arms at the third hole, 11.2 mm from the centre"
+  param horn_fit: length = 0.3 mm in 0.1..0.6 mm "Clearance of the arms in the pocket, both sides together"
+  param pilot: length = 1.4 mm in 1.2..1.6 mm "Pilot hole for a 1.7 mm self-tapping screw"
+  let crank = centre / 2
+  // The servo flange sits 28 mm from the wall, the horn rests on the floor of the pocket
+  let floor = 28 mm + horn_face
+  let hub_back = floor - 2.5 mm
+  // Hub on the servo horn
+  // why: flattened at the top, otherwise it does not pass the lower union nut when fitted
+  sketch hub_plan on xz(hub_back) { disc = circle(d: 25 mm) - rect(30 mm, 6 mm, center: [0, -13.5 mm]) }
+  hub = extrude(hub_plan, 43.7 mm - hub_back)
+  // Locking disc holds the wheel at rest
+  // why: tapers off towards the horns, otherwise it wedges when releasing the drum
+  sketch lock_plan on xz(43.7 mm) { crescent = round((circle(r: lock_r) & circle(r: lock_r, center: [0, -lock_taper])) - circle(r: centre * cos(30 deg) + rim_gap, center: [0, centre]), 0.8 mm) }
+  lock_disc = extrude(lock_plan, 6.8 mm)
+  // Crank arm runs in front of the wheel between the springs
+  sketch arm_plan on xz(50.5 mm) { arm = slot(from: [0, 0], to: [0, crank], width: 8 mm) + circle(d: 25 mm) - rect(30 mm, 6 mm, center: [0, -13.5 mm]) }
+  arm = extrude(arm_plan, 4.5 mm)
+  soft_arm = fillet(edges(arm.end, arm.sides), 1 mm)
+  // Dowel pin 4 x 10 h8, press in lightly and secure with super glue
+  // why: a tighter press fit could split the narrow ABS arm
+  sketch pin_plan on xz(50 mm) { pin = circle(d: 4 mm, center: [0, crank]) }
+  pin_hole = cut(pin_plan)
+  // Half width of a long arm, it tapers from the hub outwards
+  let slope = (horn_long_w - horn_long_w3) / 7.2 mm / 2
+  let half = (horn_long_w + horn_fit) / 2
+  // Pocket for the short arms of the cross horn
+  sketch horn_plan on xz(floor) { horn = slot(from: [-horn_hole_r - 0.2 mm, 0], to: [horn_hole_r + 0.2 mm, 0], width: horn_arm_w + horn_fit) }
+  horn_pocket = cut(horn_plan, depth: 2.5 mm)
+  // The long arms fit snugly and carry the torque, cut through their second holes 8.5 mm from the centre
+  // why: 0.3 mm deeper, since the long arms are 0.2 mm thicker and the horn has to rest on its short arms
+  sketch long_plan on xz(floor + 0.3 mm) { long_shape = polygon([[-half - 4 mm * slope, 0], [-half + 5.3 mm * slope, 9.3 mm], [half - 5.3 mm * slope, 9.3 mm], [half + 4 mm * slope, 0], [half - 5.3 mm * slope, -9.3 mm], [-half + 5.3 mm * slope, -9.3 mm]]) }
+  long_pocket = cut(long_plan, depth: 2.8 mm)
+  // Room for the raised part along the long arms, 0.3 mm longer at each end
+  let hub_end = horn_hub_l / 2 + 0.3 mm
+  sketch raised_plan on xz(floor + horn_hub_h + 0.2 mm) { raised_shape = polygon([[-half - 4 mm * slope, 0], [(hub_end - 4 mm) * slope - half, hub_end], [half - (hub_end - 4 mm) * slope, hub_end], [half + 4 mm * slope, 0], [half - (hub_end - 4 mm) * slope, -hub_end], [(hub_end - 4 mm) * slope - half, -hub_end]]) }
+  raised_room = cut(raised_plan, depth: horn_hub_h + 2.7 mm)
+  // Room for the hub, 0.2 mm all round, so that the horn rests on its short arms
+  sketch hub_room_plan on xz(floor + horn_hub_h + 0.2 mm) { hub_room_shape = circle(d: horn_hub_d + 0.4 mm) }
+  hub_room = cut(hub_room_plan, depth: horn_hub_h + 2.7 mm)
+  // Two 1.7 x 6 self-tapping screws hold the short arms, the pocket carries the torque
+  sketch pilot_plan on xz(floor + 5 mm) { pilots = circle(d: pilot, center: [horn_hole_r, 0]) + circle(d: pilot, center: [-horn_hole_r, 0]) }
+  pilot_holes = cut(pilot_plan, depth: 5.5 mm)
+  // Centre screw of the servo, 1.8 x 5
+  // why: open all the way, the short screw only reaches the shaft if its head sits on the horn
+  sketch screw_plan on xz(55 mm) { access = circle(d: horn_bore) }
+  screw_access = cut(screw_plan)
+  frame axle = place(origin: [0, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
+  frame pin_seat = place(origin: [0, -55 mm, crank], z: [0, -1, 0], x: [1, 0, 0])
+  frame horn_seat = place(origin: [0, -floor, 0], z: [0, -1, 0], x: [1, 0, 0])
+  frame print_bed = place(arm.front, at: [0, 0])
+}

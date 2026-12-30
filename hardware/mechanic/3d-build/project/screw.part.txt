@@ -1,0 +1,17 @@
+partdown 3
+part "Button head screw" {
+  color "#8d9196"
+  material "1018 steel"
+  bought
+  param d: length = 3 mm in 2..3 mm "Thread"
+  param len: length = 8 mm in 4..20 mm "Length"
+  designation "ISO 7380-1 M{d:mm} x {len:mm}"
+  sketch plan on xy { shank = circle(d: d) }
+  shank = extrude(plan, len, down: true)
+  sketch head_plan on xy { head = circle(d: 1.9 * d) }
+  head = extrude(head_plan, 0.55 * d)
+  dome = fillet(edges(head.end, head.sides), 0.35 * d)
+  sketch hex_plan on head.end { drive = ngon(6, across: 0.66 * d) }
+  drive = cut(hex_plan, depth: 0.3 * d)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

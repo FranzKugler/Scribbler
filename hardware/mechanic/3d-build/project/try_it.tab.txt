@@ -1,0 +1,1881 @@
+{
+ "title": "Try it",
+ "show": "world",
+ "format": "4.156",
+ "migratedFrom": "l8seej=rksiha",
+ "physics": 7,
+ "result": "simulated",
+ "place": {
+  "like": "living_room",
+  "wall": 0
+ },
+ "design": {
+  "at": [
+   0,
+   0,
+   "1300 mm + all.zmin"
+  ],
+  "flexible": [
+   "springs",
+   "lever",
+   "insert_1",
+   "inserts",
+   "insert_5",
+   "insert_6",
+   "active_nut",
+   "nut_2",
+   "nut_3",
+   "nut_4",
+   "nut_5",
+   "nut_6",
+   "nut_number_1",
+   "nut_number_2",
+   "nut_number_3",
+   "nut_number_4",
+   "nut_number_5",
+   "nut_number_6"
+  ]
+ },
+ "props": {
+  "linie1_0": {
+   "at": [
+    "-180 mm",
+    "-1.2 mm",
+    "1240 mm"
+   ],
+   "turn": [
+    0,
+    "-60.018 deg",
+    0
+   ],
+   "fixed": true,
+   "scale": [
+    0.001,
+    1,
+    1
+   ],
+   "shapes": [
+    {
+     "box": [
+      "152.08 mm",
+      "0.6 mm",
+      "2.6 mm"
+     ],
+     "at": [
+      "75.04 mm",
+      0,
+      0
+     ],
+     "round": "0.2 mm",
+     "color": "#26272b",
+     "finish": "matte",
+     "ghost": true
+    }
+   ]
+  },
+  "linie1_1": {
+   "at": [
+    "-105 mm",
+    "-1.2 mm",
+    "1370 mm"
+   ],
+   "turn": [
+    0,
+    "55.305 deg",
+    0
+   ],
+   "fixed": true,
+   "scale": [
+    0.001,
+    1,
+    1
+   ],
+   "shapes": [
+    {
+     "box": [
+      "81.06 mm",
+      "0.6 mm",
+      "2.6 mm"
+     ],
+     "at": [
+      "39.53 mm",
+      0,
+      0
+     ],
+     "round": "0.2 mm",
+     "color": "#26272b",
+     "finish": "matte",
+     "ghost": true
+    }
+   ]
+  },
+  "linie1_2": {
+   "at": [
+    "-60 mm",
+    "-1.2 mm",
+    "1305 mm"
+   ],
+   "turn": [
+    0,
+    "-55.008 deg",
+    0
+   ],
+   "fixed": true,
+   "scale": [
+    0.001,
+    1,
+    1
+   ],
+   "shapes": [
+    {
+     "box": [
+      "124.07 mm",
+      "0.6 mm",
+      "2.6 mm"
+     ],
+     "at": [
+      "61.03 mm",
+      0,
+      0
+     ],
+     "round": "0.2 mm",
+     "color": "#26272b",
+     "finish": "matte",
+     "ghost": true
+    }
+   ]
+  },
+  "linie1_3": {
+   "at": [
+    "10 mm",
+    "-1.2 mm",
+    "1405 mm"
+   ],
+   "turn": [
+    0,
+    "58.782 deg",
+    0
+   ],
+   "fixed": true,
+   "scale": [
+    0.001,
+    1,
+    1
+   ],
+   "shapes": [
+    {
+     "box": [
+      "194.94 mm",
+      "0.6 mm",
+      "2.6 mm"
+     ],
+     "at": [
+      "96.47 mm",
+      0,
+      0
+     ],
+     "round": "0.2 mm",
+     "color": "#26272b",
+     "finish": "matte",
+     "ghost": true
+    }
+   ]
+  },
+  "linie2_0": {
+   "at": [
+    "115 mm",
+    "-1.2 mm",
+    "1408 mm"
+   ],
+   "turn": [
+    0,
+    "165 deg",
+    0
+   ],
+   "fixed": true,
+   "scale": [
+    0.001,
+    1,
+    1
+   ],
+   "shapes": [
+    {
+     "box": [
+      "21.67 mm",
+      "0.6 mm",
+      "2.6 mm"
+     ],
+     "at": [
+      "9.84 mm",
+      0,
+      0
+     ],
+     "round": "0.2 mm",
+     "color": "#d6293a",
+     "finish": "matte",
+     "ghost": true
+    }
+   ]
+  },
+  "linie2_1": {
+   "at": [
+    "96 mm",
+    "-1.2 mm",
+    "1402.91 mm"
+   ],
+   "turn": [
+    0,
+    "135 deg",
+    0
+   ],
+   "fixed": true,
+   "scale": [
+    0.001,
+    1,
+    1
+   ],
+   "shapes": [
+    {
+     "box": [
+      "21.67 mm",
+      "0.6 mm",
+      "2.6 mm"
+     ],
+     "at": [
+      "9.84 mm",
+      0,
+      0
+     ],
+     "round": "0.2 mm",
+     "color": "#d6293a",
+     "finish": "matte",
+     "ghost": true
+    }
+   ]
+  },
+  "linie2_2": {
+   "at": [
+    "82.09 mm",
+    "-1.2 mm",
+    "1389 mm"
+   ],
+   "turn": [
+    0,
+    "105 deg",
+    0
+   ],
+   "fixed": true,
+   "scale": [
+    0.001,
+    1,
+    1
+   ],
+   "shapes": [
+    {
+     "box": [
+      "21.67 mm",
+      "0.6 mm",
+      "2.6 mm"
+     ],
+     "at": [
+      "9.84 mm",
+      0,
+      0
+     ],
+     "round": "0.2 mm",
+     "color": "#d6293a",
+     "finish": "matte",
+     "ghost": true
+    }
+   ]
+  },
+  "linie2_3": {
+   "at": [
+    "77 mm",
+    "-1.2 mm",
+    "1370 mm"
+   ],
+   "turn": [
+    0,
+    "75 deg",
+    0
+   ],
+   "fixed": true,
+   "scale": [
+    0.001,
+    1,
+    1
+   ],
+   "shapes": [
+    {
+     "box": [
+      "21.67 mm",
+      "0.6 mm",
+      "2.6 mm"
+     ],
+     "at": [
+      "9.84 mm",
+      0,
+      0
+     ],
+     "round": "0.2 mm",
+     "color": "#d6293a",
+     "finish": "matte",
+     "ghost": true
+    }
+   ]
+  },
+  "linie2_4": {
+   "at": [
+    "82.09 mm",
+    "-1.2 mm",
+    "1351 mm"
+   ],
+   "turn": [
+    0,
+    "45 deg",
+    0
+   ],
+   "fixed": true,
+   "scale": [
+    0.001,
+    1,
+    1
+   ],
+   "shapes": [
+    {
+     "box": [
+      "21.67 mm",
+      "0.6 mm",
+      "2.6 mm"
+     ],
+     "at": [
+      "9.84 mm",
+      0,
+      0
+     ],
+     "round": "0.2 mm",
+     "color": "#d6293a",
+     "finish": "matte",
+     "ghost": true
+    }
+   ]
+  },
+  "linie2_5": {
+   "at": [
+    "96 mm",
+    "-1.2 mm",
+    "1337.09 mm"
+   ],
+   "turn": [
+    0,
+    "15 deg",
+    0
+   ],
+   "fixed": true,
+   "scale": [
+    0.001,
+    1,
+    1
+   ],
+   "shapes": [
+    {
+     "box": [
+      "21.67 mm",
+      "0.6 mm",
+      "2.6 mm"
+     ],
+     "at": [
+      "9.84 mm",
+      0,
+      0
+     ],
+     "round": "0.2 mm",
+     "color": "#d6293a",
+     "finish": "matte",
+     "ghost": true
+    }
+   ]
+  },
+  "linie2_6": {
+   "at": [
+    "115 mm",
+    "-1.2 mm",
+    "1332 mm"
+   ],
+   "turn": [
+    0,
+    "-15 deg",
+    0
+   ],
+   "fixed": true,
+   "scale": [
+    0.001,
+    1,
+    1
+   ],
+   "shapes": [
+    {
+     "box": [
+      "21.67 mm",
+      "0.6 mm",
+      "2.6 mm"
+     ],
+     "at": [
+      "9.84 mm",
+      0,
+      0
+     ],
+     "round": "0.2 mm",
+     "color": "#d6293a",
+     "finish": "matte",
+     "ghost": true
+    }
+   ]
+  },
+  "linie2_7": {
+   "at": [
+    "134 mm",
+    "-1.2 mm",
+    "1337.09 mm"
+   ],
+   "turn": [
+    0,
+    "-45 deg",
+    0
+   ],
+   "fixed": true,
+   "scale": [
+    0.001,
+    1,
+    1
+   ],
+   "shapes": [
+    {
+     "box": [
+      "21.67 mm",
+      "0.6 mm",
+      "2.6 mm"
+     ],
+     "at": [
+      "9.84 mm",
+      0,
+      0
+     ],
+     "round": "0.2 mm",
+     "color": "#d6293a",
+     "finish": "matte",
+     "ghost": true
+    }
+   ]
+  },
+  "linie2_8": {
+   "at": [
+    "147.91 mm",
+    "-1.2 mm",
+    "1351 mm"
+   ],
+   "turn": [
+    0,
+    "-75 deg",
+    0
+   ],
+   "fixed": true,
+   "scale": [
+    0.001,
+    1,
+    1
+   ],
+   "shapes": [
+    {
+     "box": [
+      "21.67 mm",
+      "0.6 mm",
+      "2.6 mm"
+     ],
+     "at": [
+      "9.84 mm",
+      0,
+      0
+     ],
+     "round": "0.2 mm",
+     "color": "#d6293a",
+     "finish": "matte",
+     "ghost": true
+    }
+   ]
+  },
+  "linie2_9": {
+   "at": [
+    "153 mm",
+    "-1.2 mm",
+    "1370 mm"
+   ],
+   "turn": [
+    0,
+    "-105 deg",
+    0
+   ],
+   "fixed": true,
+   "scale": [
+    0.001,
+    1,
+    1
+   ],
+   "shapes": [
+    {
+     "box": [
+      "21.67 mm",
+      "0.6 mm",
+      "2.6 mm"
+     ],
+     "at": [
+      "9.84 mm",
+      0,
+      0
+     ],
+     "round": "0.2 mm",
+     "color": "#d6293a",
+     "finish": "matte",
+     "ghost": true
+    }
+   ]
+  },
+  "linie2_10": {
+   "at": [
+    "147.91 mm",
+    "-1.2 mm",
+    "1389 mm"
+   ],
+   "turn": [
+    0,
+    "-135 deg",
+    0
+   ],
+   "fixed": true,
+   "scale": [
+    0.001,
+    1,
+    1
+   ],
+   "shapes": [
+    {
+     "box": [
+      "21.67 mm",
+      "0.6 mm",
+      "2.6 mm"
+     ],
+     "at": [
+      "9.84 mm",
+      0,
+      0
+     ],
+     "round": "0.2 mm",
+     "color": "#d6293a",
+     "finish": "matte",
+     "ghost": true
+    }
+   ]
+  },
+  "linie2_11": {
+   "at": [
+    "134 mm",
+    "-1.2 mm",
+    "1402.91 mm"
+   ],
+   "turn": [
+    0,
+    "-165 deg",
+    0
+   ],
+   "fixed": true,
+   "scale": [
+    0.001,
+    1,
+    1
+   ],
+   "shapes": [
+    {
+     "box": [
+      "21.67 mm",
+      "0.6 mm",
+      "2.6 mm"
+     ],
+     "at": [
+      "9.84 mm",
+      0,
+      0
+     ],
+     "round": "0.2 mm",
+     "color": "#d6293a",
+     "finish": "matte",
+     "ghost": true
+    }
+   ]
+  },
+  "linie3_0": {
+   "at": [
+    "180 mm",
+    "-1.2 mm",
+    "1200 mm"
+   ],
+   "turn": [
+    0,
+    "-166.264 deg",
+    0
+   ],
+   "fixed": true,
+   "scale": [
+    0.001,
+    1,
+    1
+   ],
+   "shapes": [
+    {
+     "box": [
+      "94.65 mm",
+      "0.6 mm",
+      "2.6 mm"
+     ],
+     "at": [
+      "46.32 mm",
+      0,
+      0
+     ],
+     "round": "0.2 mm",
+     "color": "#2563c9",
+     "finish": "matte",
+     "ghost": true
+    }
+   ]
+  },
+  "linie3_1": {
+   "at": [
+    "90 mm",
+    "-1.2 mm",
+    "1222 mm"
+   ],
+   "turn": [
+    0,
+    "163.301 deg",
+    0
+   ],
+   "fixed": true,
+   "scale": [
+    0.001,
+    1,
+    1
+   ],
+   "shapes": [
+    {
+     "box": [
+      "95.96 mm",
+      "0.6 mm",
+      "2.6 mm"
+     ],
+     "at": [
+      "46.98 mm",
+      0,
+      0
+     ],
+     "round": "0.2 mm",
+     "color": "#2563c9",
+     "finish": "matte",
+     "ghost": true
+    }
+   ]
+  },
+  "linie3_2": {
+   "at": [
+    0,
+    "-1.2 mm",
+    "1195 mm"
+   ],
+   "turn": [
+    0,
+    "-165.665 deg",
+    0
+   ],
+   "fixed": true,
+   "scale": [
+    0.001,
+    1,
+    1
+   ],
+   "shapes": [
+    {
+     "box": [
+      "94.89 mm",
+      "0.6 mm",
+      "2.6 mm"
+     ],
+     "at": [
+      "46.45 mm",
+      0,
+      0
+     ],
+     "round": "0.2 mm",
+     "color": "#2563c9",
+     "finish": "matte",
+     "ghost": true
+    }
+   ]
+  },
+  "linie3_3": {
+   "at": [
+    "-90 mm",
+    "-1.2 mm",
+    "1218 mm"
+   ],
+   "turn": [
+    0,
+    "165.665 deg",
+    0
+   ],
+   "fixed": true,
+   "scale": [
+    0.001,
+    1,
+    1
+   ],
+   "shapes": [
+    {
+     "box": [
+      "94.89 mm",
+      "0.6 mm",
+      "2.6 mm"
+     ],
+     "at": [
+      "46.45 mm",
+      0,
+      0
+     ],
+     "round": "0.2 mm",
+     "color": "#2563c9",
+     "finish": "matte",
+     "ghost": true
+    }
+   ]
+  },
+  "papier": {
+   "at": [
+    0,
+    "-0.5 mm",
+    "1300 mm"
+   ],
+   "fixed": true,
+   "shapes": [
+    {
+     "box": [
+      "440 mm",
+      "1 mm",
+      "310 mm"
+     ],
+     "color": "#fbfaf5",
+     "finish": "matte",
+     "ghost": true
+    }
+   ]
+  },
+  "stift_0": {
+   "at": [
+    "-500 mm",
+    "-20 mm",
+    "1790 mm"
+   ],
+   "turn": [
+    "90 deg",
+    0,
+    0
+   ],
+   "fixed": true,
+   "shapes": [
+    {
+     "cylinder": [
+      "12 mm",
+      "40 mm"
+     ],
+     "color": "#c9ccd1",
+     "finish": "metal"
+    }
+   ]
+  },
+  "stift_1": {
+   "at": [
+    "500 mm",
+    "-20 mm",
+    "1790 mm"
+   ],
+   "turn": [
+    "90 deg",
+    0,
+    0
+   ],
+   "fixed": true,
+   "shapes": [
+    {
+     "cylinder": [
+      "12 mm",
+      "40 mm"
+     ],
+     "color": "#c9ccd1",
+     "finish": "metal"
+    }
+   ]
+  }
+ },
+ "ropes": [
+  {
+   "path": [
+    [
+     "-500 mm",
+     "-36 mm",
+     "1790 mm"
+    ],
+    [
+     "design",
+     "-68 mm",
+     "-36 mm",
+     "4 mm"
+    ]
+   ],
+   "color": "#22252a",
+   "d": "4 mm",
+   "length": "150 mm",
+   "stiffness": "0.0005 N/mm"
+  },
+  {
+   "path": [
+    [
+     "500 mm",
+     "-36 mm",
+     "1790 mm"
+    ],
+    [
+     "design",
+     "68 mm",
+     "-36 mm",
+     "4 mm"
+    ]
+   ],
+   "color": "#22252a",
+   "d": "4 mm",
+   "length": "150 mm",
+   "stiffness": "0.0005 N/mm"
+  }
+ ],
+ "camera": {
+  "from": [
+   "-26 deg",
+   "10 deg"
+  ],
+  "at": [
+   0,
+   "-50 mm",
+   "1255 mm"
+  ],
+  "span": "440 mm"
+ },
+ "scenes": [
+  {
+   "title": "Picture in three colours",
+   "duration": "20 s",
+   "expect": [
+    "joint of turret over 119 deg",
+    "design stays upright"
+   ],
+   "inputs": [
+    "drum.pens == 6"
+   ],
+   "steps": [
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "drive": "lift",
+     "to": "11 deg",
+     "hold": "1 s"
+    },
+    {
+     "t": 0,
+     "for": "0.2 s",
+     "carry": "design",
+     "to": [
+      0,
+      0,
+      "1300 mm"
+     ],
+     "lift": 0,
+     "hand": false,
+     "hold": "999 s"
+    },
+    {
+     "t": "0.4 s",
+     "for": "0.825 s",
+     "carry": "design",
+     "to": [
+      "-180 mm",
+      0,
+      "1240 mm"
+     ],
+     "lift": 0,
+     "hand": false,
+     "hold": "999 s",
+     "button": "Draw picture"
+    },
+    {
+     "t": "0.5 s",
+     "for": "1.5 s",
+     "camera": {
+      "from": [
+       "-16 deg",
+       "7 deg"
+      ],
+      "at": [
+       0,
+       "-20 mm",
+       "1360 mm"
+      ],
+      "span": "860 mm"
+     }
+    },
+    {
+     "t": "1.275 s",
+     "for": "0.25 s",
+     "drive": "lift",
+     "to": "-12 deg",
+     "hold": "999 s"
+    },
+    {
+     "t": "1.275 s",
+     "for": "0.25 s",
+     "drive": "pen_stroke",
+     "to": "8 mm",
+     "hold": "999 s"
+    },
+    {
+     "t": "1.545 s",
+     "for": "1.072 s",
+     "carry": "design",
+     "to": [
+      "-105 mm",
+      0,
+      "1370 mm"
+     ],
+     "lift": 0,
+     "hand": false,
+     "hold": "999 s"
+    },
+    {
+     "t": "1.545 s",
+     "for": "1.072 s",
+     "change": "linie1_0",
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "t": "2.617 s",
+     "for": "0.565 s",
+     "carry": "design",
+     "to": [
+      "-60 mm",
+      0,
+      "1305 mm"
+     ],
+     "lift": 0,
+     "hand": false,
+     "hold": "999 s"
+    },
+    {
+     "t": "2.617 s",
+     "for": "0.565 s",
+     "change": "linie1_1",
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "t": "3.182 s",
+     "for": "0.872 s",
+     "carry": "design",
+     "to": [
+      "10 mm",
+      0,
+      "1405 mm"
+     ],
+     "lift": 0,
+     "hand": false,
+     "hold": "999 s"
+    },
+    {
+     "t": "3.182 s",
+     "for": "0.872 s",
+     "change": "linie1_2",
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "t": "4.054 s",
+     "for": "1.378 s",
+     "carry": "design",
+     "to": [
+      "110 mm",
+      0,
+      "1240 mm"
+     ],
+     "lift": 0,
+     "hand": false,
+     "hold": "999 s"
+    },
+    {
+     "t": "4.054 s",
+     "for": "1.378 s",
+     "change": "linie1_3",
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "t": "5.482 s",
+     "for": "0.25 s",
+     "drive": "lift",
+     "to": "11 deg",
+     "hold": "999 s"
+    },
+    {
+     "t": "5.482 s",
+     "for": "0.25 s",
+     "drive": "pen_stroke",
+     "to": 0,
+     "hold": "999 s"
+    },
+    {
+     "t": "5.752 s",
+     "for": "2 s",
+     "drive": "crank",
+     "to": "-180 deg",
+     "hold": "999 s"
+    },
+    {
+     "t": "7.852 s",
+     "for": "0.731 s",
+     "carry": "design",
+     "to": [
+      "115 mm",
+      0,
+      "1408 mm"
+     ],
+     "lift": 0,
+     "hand": false,
+     "hold": "999 s"
+    },
+    {
+     "t": "8.632 s",
+     "for": "0.25 s",
+     "drive": "lift",
+     "to": "-12 deg",
+     "hold": "999 s"
+    },
+    {
+     "t": "8.632 s",
+     "for": "0.25 s",
+     "change": "pen_2",
+     "shift": [
+      0,
+      "8 mm",
+      0
+     ]
+    },
+    {
+     "t": "8.632 s",
+     "for": "0.25 s",
+     "change": "sleeves[0]",
+     "shift": [
+      0,
+      "8 mm",
+      0
+     ]
+    },
+    {
+     "t": "8.632 s",
+     "for": "0.25 s",
+     "change": "nut_2",
+     "shift": [
+      0,
+      "8 mm",
+      0
+     ]
+    },
+    {
+     "t": "8.632 s",
+     "for": "0.25 s",
+     "change": "nut_number_2",
+     "shift": [
+      0,
+      "8 mm",
+      0
+     ]
+    },
+    {
+     "t": "8.632 s",
+     "for": "0.25 s",
+     "change": "inserts[0]",
+     "shift": [
+      0,
+      "8 mm",
+      0
+     ]
+    },
+    {
+     "t": "8.632 s",
+     "for": "0.25 s",
+     "change": "rings[0]",
+     "shift": [
+      0,
+      0,
+      "-8 mm"
+     ]
+    },
+    {
+     "t": "8.902 s",
+     "for": "0.141 s",
+     "carry": "design",
+     "to": [
+      "96 mm",
+      0,
+      "1402.91 mm"
+     ],
+     "lift": 0,
+     "hand": false,
+     "hold": "999 s"
+    },
+    {
+     "t": "8.902 s",
+     "for": "0.141 s",
+     "change": "linie2_0",
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "t": "9.043 s",
+     "for": "0.141 s",
+     "carry": "design",
+     "to": [
+      "82.09 mm",
+      0,
+      "1389 mm"
+     ],
+     "lift": 0,
+     "hand": false,
+     "hold": "999 s"
+    },
+    {
+     "t": "9.043 s",
+     "for": "0.141 s",
+     "change": "linie2_1",
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "t": "9.183 s",
+     "for": "0.141 s",
+     "carry": "design",
+     "to": [
+      "77 mm",
+      0,
+      "1370 mm"
+     ],
+     "lift": 0,
+     "hand": false,
+     "hold": "999 s"
+    },
+    {
+     "t": "9.183 s",
+     "for": "0.141 s",
+     "change": "linie2_2",
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "t": "9.324 s",
+     "for": "0.141 s",
+     "carry": "design",
+     "to": [
+      "82.09 mm",
+      0,
+      "1351 mm"
+     ],
+     "lift": 0,
+     "hand": false,
+     "hold": "999 s"
+    },
+    {
+     "t": "9.324 s",
+     "for": "0.141 s",
+     "change": "linie2_3",
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "t": "9.464 s",
+     "for": "0.141 s",
+     "carry": "design",
+     "to": [
+      "96 mm",
+      0,
+      "1337.09 mm"
+     ],
+     "lift": 0,
+     "hand": false,
+     "hold": "999 s"
+    },
+    {
+     "t": "9.464 s",
+     "for": "0.141 s",
+     "change": "linie2_4",
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "t": "9.605 s",
+     "for": "0.141 s",
+     "carry": "design",
+     "to": [
+      "115 mm",
+      0,
+      "1332 mm"
+     ],
+     "lift": 0,
+     "hand": false,
+     "hold": "999 s"
+    },
+    {
+     "t": "9.605 s",
+     "for": "0.141 s",
+     "change": "linie2_5",
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "t": "9.745 s",
+     "for": "0.141 s",
+     "carry": "design",
+     "to": [
+      "134 mm",
+      0,
+      "1337.09 mm"
+     ],
+     "lift": 0,
+     "hand": false,
+     "hold": "999 s"
+    },
+    {
+     "t": "9.745 s",
+     "for": "0.141 s",
+     "change": "linie2_6",
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "t": "9.886 s",
+     "for": "0.141 s",
+     "carry": "design",
+     "to": [
+      "147.91 mm",
+      0,
+      "1351 mm"
+     ],
+     "lift": 0,
+     "hand": false,
+     "hold": "999 s"
+    },
+    {
+     "t": "9.886 s",
+     "for": "0.141 s",
+     "change": "linie2_7",
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "t": "10.026 s",
+     "for": "0.141 s",
+     "carry": "design",
+     "to": [
+      "153 mm",
+      0,
+      "1370 mm"
+     ],
+     "lift": 0,
+     "hand": false,
+     "hold": "999 s"
+    },
+    {
+     "t": "10.026 s",
+     "for": "0.141 s",
+     "change": "linie2_8",
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "t": "10.167 s",
+     "for": "0.141 s",
+     "carry": "design",
+     "to": [
+      "147.91 mm",
+      0,
+      "1389 mm"
+     ],
+     "lift": 0,
+     "hand": false,
+     "hold": "999 s"
+    },
+    {
+     "t": "10.167 s",
+     "for": "0.141 s",
+     "change": "linie2_9",
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "t": "10.307 s",
+     "for": "0.141 s",
+     "carry": "design",
+     "to": [
+      "134 mm",
+      0,
+      "1402.91 mm"
+     ],
+     "lift": 0,
+     "hand": false,
+     "hold": "999 s"
+    },
+    {
+     "t": "10.307 s",
+     "for": "0.141 s",
+     "change": "linie2_10",
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "t": "10.448 s",
+     "for": "0.141 s",
+     "carry": "design",
+     "to": [
+      "115 mm",
+      0,
+      "1408 mm"
+     ],
+     "lift": 0,
+     "hand": false,
+     "hold": "999 s"
+    },
+    {
+     "t": "10.448 s",
+     "for": "0.141 s",
+     "change": "linie2_11",
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "t": "10.638 s",
+     "for": "0.25 s",
+     "drive": "lift",
+     "to": "11 deg",
+     "hold": "999 s"
+    },
+    {
+     "t": "10.638 s",
+     "for": "0.25 s",
+     "change": "pen_2",
+     "shift": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "t": "10.638 s",
+     "for": "0.25 s",
+     "change": "sleeves[0]",
+     "shift": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "t": "10.638 s",
+     "for": "0.25 s",
+     "change": "nut_2",
+     "shift": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "t": "10.638 s",
+     "for": "0.25 s",
+     "change": "nut_number_2",
+     "shift": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "t": "10.638 s",
+     "for": "0.25 s",
+     "change": "inserts[0]",
+     "shift": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "t": "10.638 s",
+     "for": "0.25 s",
+     "change": "rings[0]",
+     "shift": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "t": "10.908 s",
+     "for": "2 s",
+     "drive": "crank",
+     "to": "-540 deg",
+     "hold": "999 s"
+    },
+    {
+     "t": "13.008 s",
+     "for": "0.947 s",
+     "carry": "design",
+     "to": [
+      "180 mm",
+      0,
+      "1200 mm"
+     ],
+     "lift": 0,
+     "hand": false,
+     "hold": "999 s"
+    },
+    {
+     "t": "14.006 s",
+     "for": "0.25 s",
+     "drive": "lift",
+     "to": "-12 deg",
+     "hold": "999 s"
+    },
+    {
+     "t": "14.006 s",
+     "for": "0.25 s",
+     "change": "pen_3",
+     "shift": [
+      0,
+      "8 mm",
+      0
+     ]
+    },
+    {
+     "t": "14.006 s",
+     "for": "0.25 s",
+     "change": "sleeves[1]",
+     "shift": [
+      0,
+      "8 mm",
+      0
+     ]
+    },
+    {
+     "t": "14.006 s",
+     "for": "0.25 s",
+     "change": "nut_3",
+     "shift": [
+      0,
+      "8 mm",
+      0
+     ]
+    },
+    {
+     "t": "14.006 s",
+     "for": "0.25 s",
+     "change": "nut_number_3",
+     "shift": [
+      0,
+      "8 mm",
+      0
+     ]
+    },
+    {
+     "t": "14.006 s",
+     "for": "0.25 s",
+     "change": "inserts[1]",
+     "shift": [
+      0,
+      "8 mm",
+      0
+     ]
+    },
+    {
+     "t": "14.006 s",
+     "for": "0.25 s",
+     "change": "rings[1]",
+     "shift": [
+      0,
+      0,
+      "-8 mm"
+     ]
+    },
+    {
+     "t": "14.276 s",
+     "for": "0.662 s",
+     "carry": "design",
+     "to": [
+      "90 mm",
+      0,
+      "1222 mm"
+     ],
+     "lift": 0,
+     "hand": false,
+     "hold": "999 s"
+    },
+    {
+     "t": "14.276 s",
+     "for": "0.662 s",
+     "change": "linie3_0",
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "t": "14.938 s",
+     "for": "0.671 s",
+     "carry": "design",
+     "to": [
+      0,
+      0,
+      "1195 mm"
+     ],
+     "lift": 0,
+     "hand": false,
+     "hold": "999 s"
+    },
+    {
+     "t": "14.938 s",
+     "for": "0.671 s",
+     "change": "linie3_1",
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "t": "15.609 s",
+     "for": "0.664 s",
+     "carry": "design",
+     "to": [
+      "-90 mm",
+      0,
+      "1218 mm"
+     ],
+     "lift": 0,
+     "hand": false,
+     "hold": "999 s"
+    },
+    {
+     "t": "15.609 s",
+     "for": "0.664 s",
+     "change": "linie3_2",
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "t": "16.272 s",
+     "for": "0.664 s",
+     "carry": "design",
+     "to": [
+      "-180 mm",
+      0,
+      "1195 mm"
+     ],
+     "lift": 0,
+     "hand": false,
+     "hold": "999 s"
+    },
+    {
+     "t": "16.272 s",
+     "for": "0.664 s",
+     "change": "linie3_3",
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "t": "16.986 s",
+     "for": "0.25 s",
+     "drive": "lift",
+     "to": "11 deg",
+     "hold": "999 s"
+    },
+    {
+     "t": "16.986 s",
+     "for": "0.25 s",
+     "change": "pen_3",
+     "shift": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "t": "16.986 s",
+     "for": "0.25 s",
+     "change": "sleeves[1]",
+     "shift": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "t": "16.986 s",
+     "for": "0.25 s",
+     "change": "nut_3",
+     "shift": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "t": "16.986 s",
+     "for": "0.25 s",
+     "change": "nut_number_3",
+     "shift": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "t": "16.986 s",
+     "for": "0.25 s",
+     "change": "inserts[1]",
+     "shift": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "t": "16.986 s",
+     "for": "0.25 s",
+     "change": "rings[1]",
+     "shift": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "t": "17.256 s",
+     "for": "1.531 s",
+     "carry": "design",
+     "to": [
+      0,
+      0,
+      "1550 mm"
+     ],
+     "lift": 0,
+     "hand": false,
+     "hold": "999 s"
+    }
+   ]
+  },
+  {
+   "title": "Change pen",
+   "duration": "22.1 s",
+   "expect": [
+    "joint of turret over 358 deg"
+   ],
+   "inputs": [
+    "drum.pens == 6"
+   ],
+   "design": {
+    "fixed": true,
+    "at": [
+     0,
+     0,
+     "1300 mm"
+    ],
+    "flexible": [
+     "springs",
+     "insert_1",
+     "inserts",
+     "insert_5",
+     "insert_6",
+     "active_nut",
+     "nut_2",
+     "nut_3",
+     "nut_4",
+     "nut_5",
+     "nut_6",
+     "nut_number_1",
+     "nut_number_2",
+     "nut_number_3",
+     "nut_number_4",
+     "nut_number_5",
+     "nut_number_6"
+    ]
+   },
+   "camera": {
+    "from": [
+     "-20 deg",
+     "-8 deg"
+    ],
+    "at": [
+     0,
+     "-50 mm",
+     "1255 mm"
+    ],
+    "span": "330 mm"
+   },
+   "props": {
+    "linie1_0": null,
+    "linie1_1": null,
+    "linie1_2": null,
+    "linie1_3": null,
+    "linie2_0": null,
+    "linie2_1": null,
+    "linie2_2": null,
+    "linie2_3": null,
+    "linie2_4": null,
+    "linie2_5": null,
+    "linie2_6": null,
+    "linie2_7": null,
+    "linie2_8": null,
+    "linie2_9": null,
+    "linie2_10": null,
+    "linie2_11": null,
+    "linie3_0": null,
+    "linie3_1": null,
+    "linie3_2": null,
+    "linie3_3": null
+   },
+   "steps": [
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "drive": "lift",
+     "to": "11 deg",
+     "hold": "999 s"
+    },
+    {
+     "t": "0.5 s",
+     "for": "3 s",
+     "drive": "crank",
+     "to": "-180 deg",
+     "button": "Next pen",
+     "hold": "999 s"
+    },
+    {
+     "t": "4.1 s",
+     "for": "3 s",
+     "drive": "crank",
+     "to": "-540 deg",
+     "button": "Next pen",
+     "hold": "999 s"
+    },
+    {
+     "t": "7.7 s",
+     "for": "3 s",
+     "drive": "crank",
+     "to": "-900 deg",
+     "button": "Next pen",
+     "hold": "999 s"
+    },
+    {
+     "t": "11.3 s",
+     "for": "3 s",
+     "drive": "crank",
+     "to": "-1260 deg",
+     "button": "Next pen",
+     "hold": "999 s"
+    },
+    {
+     "t": "14.9 s",
+     "for": "3 s",
+     "drive": "crank",
+     "to": "-1620 deg",
+     "button": "Next pen",
+     "hold": "999 s"
+    },
+    {
+     "t": "18.5 s",
+     "for": "3 s",
+     "drive": "crank",
+     "to": "-1980 deg",
+     "button": "Next pen",
+     "hold": "999 s"
+    }
+   ]
+  }
+ ]
+}

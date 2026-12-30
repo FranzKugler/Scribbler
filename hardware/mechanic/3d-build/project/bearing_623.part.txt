@@ -1,0 +1,11 @@
+partdown 3
+part "Ball bearing 623ZZ" {
+  color "#c4c7cb"
+  material "1018 steel"
+  bought
+  designation "623ZZ, 3 x 10 x 4"
+  sketch plan on xy { ring_shape = circle(d: 10 mm) - circle(d: 3 mm) }
+  body = extrude(plan, 4 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame outer = place(origin: [0, 0, 4 mm], z: [0, 0, 1], x: [1, 0, 0])
+}

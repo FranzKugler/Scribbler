@@ -1,0 +1,55 @@
+partdown 3
+part "Lift tower" {
+  material "ABS"
+  color "#e6e2d8"
+  made by print(walls: 4, infill: 30)
+  or made by print(walls: 4, infill: 30), material "PETG"
+  param axis_z: length = 32 mm in 31..34 mm "Height of the lever axis"
+  param axis_d: length = 75.5 mm in 74..77 mm "Distance of the lever axis from the wall"
+  param eye_d: length = 6.5 mm in 5..8 mm "Eye for the safety cord"
+  // Foot on the deck
+  // why: the foot extends past the deck as a safety eye, the pull runs along the print lines
+  sketch base_plan on xz(32 mm) {
+    plate = rect(44 mm, 24 mm, center: [1 mm, 30.5 mm], corner: 4 mm)
+    lug = slot(from: [0, 34 mm], to: [0, 53 mm], width: 34 mm, end_width: 19 mm)
+    foot = plate + lug
+  }
+  base = extrude(base_plan, 6 mm)
+  // Fills the notch in the top wall of the cover left and right of the foot
+  // why: no deeper than this, otherwise the step weakens the foot below the roof
+  sketch notch_plan on xz(32 mm) { notch_fill = rect(39.2 mm, 2.8 mm, center: [0, 45.6 mm]) }
+  notch_filler = extrude(notch_plan, 6.7 mm)
+  eye_hole = hole(base.front, at: [0, 53 mm], d: eye_d)
+  // Rounded edge so that the cord does not chafe
+  eye_soft = fillet(edges(base.front, eye_hole.wall), 1.5 mm)
+  // Cheek that carries the lift servo
+  sketch cheek_plan on xz(32 mm) { cheek = rect(4 mm, 21.5 mm, center: [11.5 mm, 31.75 mm]) }
+  cheek = extrude(cheek_plan, 57 mm)
+  // Roof stiffens the cheek and tapers off
+  // why: it ends early above the lever, so that the lever can swing up and the drum pulls straight off
+  sketch roof_plan on xy(39.5 mm) { roof = polygon([[-14 mm, -34 mm], [11 mm, -34 mm], [11 mm, -80 mm], [5.4 mm, -80 mm], [5.4 mm, -65 mm], [-1.196 mm, -65 mm]]) }
+  roof = extrude(roof_plan, 3 mm)
+  sketch rib_plan on xy(29 mm) { rib = polygon([[13 mm, -34 mm], [23 mm, -34 mm], [13 mm, -52 mm]]) }
+  rib = extrude(rib_plan, 2.6 mm)
+  sketch servo_plan on yz(9 mm) { case = rect(23.4 mm, 12.8 mm, center: [-(axis_d - 5.4 mm), axis_z]) }
+  servo_opening = cut(servo_plan)
+  // M2 countersunk screws from the lever side, nuts behind the servo flange
+  // why: the heads sit flush beside the lever, and the nuts hold better than threads cut into 4 mm of plastic
+  servo_screws = hole(cheek.left, at: [[axis_d + 8.5 mm, axis_z], [axis_d - 19.3 mm, axis_z]], d: 2.4 mm, countersink_d: 4.3 mm)
+  // M3 x 4 heat-set inserts, screwed from the rear of the deck
+  foot_inserts = hole(base.back, at: [[16 mm, 23 mm], [-18 mm, 23 mm], [16 mm, 36.5 mm], [-18 mm, 36.5 mm]], d: 4 mm, depth: 5.4 mm)
+  // Shaft for the servo cable, right beside the tower and down through the deck
+  // why: the user wants the cable guided past the right of the tower, a 3-pin plug fits through
+  sketch duct_plan on xz(32 mm) { duct_shape = rect(7.2 mm, 12.2 mm, center: [25.2 mm, 25.8 mm], corner: 1.6 mm) }
+  duct = extrude(duct_plan, 18 mm)
+  sketch duct_bore on xz(32 mm) { duct_room = rect(4 mm, 9 mm, center: [25.2 mm, 25.8 mm], corner: 0.8 mm) }
+  duct_hole = cut(duct_bore)
+  frame servo_seat = place(origin: [0, -axis_d, axis_z], z: [-1, 0, 0], x: [0, 1, 0])
+  frame lever_axis = place(origin: [0, -axis_d, axis_z], z: [-1, 0, 0], x: [0, 1, 0])
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame lift_screw_0 = place(origin: [9.5 mm, -84 mm, 32 mm], z: [-1, 0, 0], x: [0, 1, 0])
+  frame lift_screw_1 = place(origin: [9.5 mm, -56.2 mm, 32 mm], z: [-1, 0, 0], x: [0, 1, 0])
+  frame lift_nut_0 = place(origin: [16 mm, -84 mm, 32 mm], z: [1, 0, 0], x: [0, 0, 1])
+  frame lift_nut_1 = place(origin: [16 mm, -56.2 mm, 32 mm], z: [1, 0, 0], x: [0, 0, 1])
+  frame print_bed = place(base.back, at: [0, 0])
+}

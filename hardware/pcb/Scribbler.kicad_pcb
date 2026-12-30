@@ -15508,7 +15508,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "unconnected-(U7-OCSB-Pad10)")
 			(pinfunction "OCSB_10")
-			(pintype "input")
+			(pintype "input+no_connect")
 			(uuid "f3ac8a88-1873-43b5-8075-cec9cc419627")
 		)
 		(pad "11" smd rect
@@ -20471,7 +20471,7 @@
 				)
 			)
 		)
-		(property "FT Rotation Offset" "90"
+		(property "FT Rotation Offset" "0"
 			(at 0 0 270)
 			(unlocked yes)
 			(layer "F.Fab")

@@ -1,0 +1,14 @@
+partdown 3
+part "Glide" {
+  color "#f7f7f5"
+  material "PTFE" (density: 0.0022 g/mm3)
+  bought
+  // why: size the user can get
+  param glide_d: length = 20 mm in 14..20 mm "Diameter"
+  param glide_t: length = 6 mm in 2.5..6 mm "Thickness including adhesive"
+  designation "Self-adhesive PTFE furniture glide, {glide_d:mm} x {glide_t:mm} mm"
+  sketch plan on xy { disc = circle(d: glide_d) }
+  body = extrude(plan, glide_t)
+  soft = fillet(edges(body.end, body.sides), 0.8 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

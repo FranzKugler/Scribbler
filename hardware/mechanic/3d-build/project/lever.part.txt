@@ -1,0 +1,74 @@
+partdown 3
+part "Lift lever" {
+  material "ABS"
+  color "#e4572e"
+  made by print(walls: 4, infill: 100)
+  or made by print(process: "SLS"), material "PA12"
+  param reach: length = 22.6 mm in 22..23 mm "Lever length"
+  param blade_t: length = 1.8 mm in 1.2..2 mm "Thickness of the flexing blade"
+  // Horn of the lift servo, it differs from the horn of the turret servo. Arms and holes from a photo on 5 mm squared paper, the rest measured
+  param horn_face: length = 13.2 mm in 10.5..16 mm "Servo flange to outer face of the horn arms, measure it"
+  param horn_hole_r: length = 6.5 mm in 5.8..8 mm "Shaft centre to the outer hole of the short arm"
+  param horn_tip: length = 8.6 mm in 7..10 mm "Shaft centre to the tip of the short arm"
+  param horn_hub_d: length = 7 mm in 6..9 mm "Diameter of the raised ring around the centre"
+  param horn_bore: length = 5.4 mm in 4..6 mm "Bore for the centre screw, its 4.2 mm head sits on the horn"
+  param horn_hub_h: length = 0.5 mm in 0..2 mm "Height of the ring above the outer face of the arms"
+  param horn_arm_w: length = 3.7 mm in 3..6 mm "Width of the short arms of the horn"
+  param horn_long_w: length = 6.4 mm in 4..8 mm "Width of the arm with 7 holes 4 mm from the centre"
+  param horn_long_w3: length = 4.9 mm in 3..8 mm "Width of the arm with 7 holes at its fourth hole, 11.2 mm from the centre"
+  param horn_fit: length = 0.3 mm in 0.1..0.6 mm "Clearance of the arms in the pocket, both sides together"
+  param horn_long_hole_r: length = 9.1 mm in 7..10 mm "Shaft centre to the third hole of the arm with 7 holes"
+  param pilot: length = 1.4 mm in 1.2..1.6 mm "Pilot hole for a 1.7 mm self-tapping screw"
+  // The lever axis starts 13.5 mm in front of the servo flange
+  let floor = 13.5 mm - horn_face
+  // Hub on the servo horn, axis along X
+  sketch hub_plan on yz(-15.4 mm) { hub = circle(d: 13 mm) }
+  hub = extrude(hub_plan, 20 mm)
+  // Carries the screw in the short arm of the horn, towards the wall
+  sketch arm_plan on yz(-15.4 mm) { arm_block = slot(from: [0, 0], to: [8 mm, 0], width: 9 mm) }
+  arm_block = extrude(arm_plan, 17.9 mm + floor)
+  // Walls around the long arm that points down and the stub above it
+  sketch block_plan on yz(-15.4 mm) { long_block = rect(10.6 mm, 20.1 mm, center: [0, -3.55 mm], corner: 2 mm) }
+  long_block = extrude(block_plan, 17.9 mm + floor)
+  // Long flexing blade in front of the hub limits the pen force
+  sketch blade_plan on yz(-15.4 mm) {
+    blade = rect(blade_t, 24 mm, center: [-8.5 mm, -7 mm])
+    root = slot(from: [-3 mm, 4 mm], to: [-7.9 mm, 3.7 mm], width: 3 mm)
+    toe = slot(from: [-7.7 mm, -18.6 mm], to: [0, -reach], width: 3 mm)
+    blade_shape = blade + root + toe
+  }
+  blade = extrude(blade_plan, 20 mm)
+  // Round nose, touches the sleeve head above the pen
+  sketch nose_plan on yz(-15.4 mm) { nose = circle(d: 5 mm, center: [0, -reach]) }
+  nose = extrude(nose_plan, 22.4 mm)
+  // Room for the round tower of the servo around its shaft
+  // why: on many MG90S it stands 10 mm above the flange and would rub on the hub
+  sketch tower_plan on yz(4.6 mm) { tower_room = circle(d: 13.6 mm) }
+  tower_relief = cut(tower_plan, depth: 2.1 mm - floor)
+  // Half width of a long arm, it tapers from the hub outwards
+  let slope = (horn_long_w - horn_long_w3) / 7.2 mm / 2
+  let half = (horn_long_w + horn_fit) / 2
+  sketch horn_plan on yz(floor + 2.5 mm) { horn = slot(from: [0, 0], to: [horn_tip - horn_arm_w / 2 + 0.1 mm, 0], width: horn_arm_w + horn_fit) }
+  horn_pocket = cut(horn_plan, depth: 2.5 mm)
+  // The arm with 7 holes fits snugly and carries the torque, cut through its fourth hole 11.2 mm from the centre
+  sketch long_plan on yz(floor + 2.5 mm) { long_shape = polygon([[-half - 4 mm * slope, 0], [half + 4 mm * slope, 0], [half - 7.9 mm * slope, -11.9 mm], [-half + 7.9 mm * slope, -11.9 mm]]) }
+  long_pocket = cut(long_plan, depth: 2.5 mm)
+  // Room for the two arms that are cut off through their innermost holes, up to 5 mm from the centre
+  // why: the roof of the tower and the flexing blade leave no room for whole arms there
+  sketch stub_plan on yz(floor + 2.5 mm) { stub_room_shape = rect(horn_long_w + 0.9 mm, 5.2 mm, center: [0, 2.6 mm]) + rect(5 mm, horn_arm_w + 0.5 mm, center: [-2.5 mm, 0]) }
+  stub_room = cut(stub_plan, depth: 2.5 mm)
+  // Room for the raised ring, 0.2 mm all round, so that the horn rests on its arms
+  sketch hub_room_plan on yz(floor + 2.5 mm) { hub_room_shape = circle(d: horn_hub_d + 0.4 mm) }
+  hub_room = cut(hub_room_plan, depth: horn_hub_h + 2.7 mm)
+  // Two 1.7 x 6 self-tapping screws hold the horn, the pocket carries the torque
+  // why: nothing else keeps the lever on the horn, so the long arm gets a screw in its third hole too
+  sketch pilot_plan on yz(floor + 0.5 mm) { pilot_shape = circle(d: pilot, center: [horn_hole_r, 0]) + circle(d: pilot, center: [0, -horn_long_hole_r]) }
+  pilot_hole = cut(pilot_plan, depth: 5.5 mm)
+  // Centre screw of the servo, M2.5, thread 4 mm long
+  // why: open all the way, the short screw only reaches the shaft if its head sits on the horn
+  sketch access_plan on yz(floor + 2.5 mm) { access = circle(d: horn_bore) }
+  screw_access = cut(access_plan)
+  frame axle = place(origin: [0, 0, 0], z: [-1, 0, 0], x: [0, 1, 0])
+  frame horn_seat = place(origin: [floor, 0, 0], z: [-1, 0, 0], x: [0, 1, 0])
+  frame print_bed = place(hub.left, at: [0, 0])
+}

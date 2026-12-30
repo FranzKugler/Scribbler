@@ -13,7 +13,7 @@
  * the line of the pulley axes, which Mural's bot never does and its code
  * cannot express. At the default of 0 the two are the same model, and that is
  * the value the reference table is generated at - so the transcription stays
- * checkable while the pen changer uses a pen 40 mm lower. See the field.
+ * checkable for a bot that hangs its pen lower. See the field.
  *
  * Two solvers for the same model:
  *
@@ -81,11 +81,9 @@ namespace Kinematics
          *
          * Mural's 0 - pen exactly at the midpoint - is the only case its own
          * code and therefore test/test_kinematics/reference.h describe. The
-         * pen changer needs more: its working station has to come back to the
-         * same point every time, and with the pen on the axis line that point
-         * lies in the middle of the 47 mm gap between the two motor bodies,
-         * where no magazine circle of useful size fits. Dropping the pen puts
-         * the whole magazine below the motors. See hardware/scad.
+         * turret in hardware/mechanic has its active pen there too, so 0 is
+         * also this bot's value. The field was made for an earlier changer
+         * that hung its pens 40 mm lower, and stays for a bot that does.
          *
          * It enters the model in one place, _dp: the belt tangent points move
          * this much further above the pen. The torque balance is taken about
